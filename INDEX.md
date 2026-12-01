@@ -1,8 +1,8 @@
 # 📚 onclassbyJoel - 課程筆記與專題目錄總覽 (INDEX)
 
-> **最後更新時間**: 2026-11-20 07:35:00 (UTC+8)
-> **使用模型**: Gemini 4 Argon
-> **執行 Agent**: Antigravity
+> **最後更新時間**: 2026-12-01 10:13:31 (UTC+8)
+> **使用模型**: GPT-6
+> **執行 Agent**: Codex
 > **GitHub 儲存庫**: [joelhoty/onclassbyJoel](https://github.com/joelhoty/onclassbyJoel)
 > **變更記錄**: [CHANGELOG.md](./CHANGELOG.md)
 > **注意**: 本檔由 `tools/build_index.py` 產生，請勿手動修改。
@@ -11,6 +11,8 @@
 
 ## 🆕 最近更新 (10 篇)
 
+* `2026-12-01` | [NodeMCU-32S IoT × ACR 手繪圖卡](./ec/IOT/IoT_ACR_handdrawn.html) `📁 IOT/` · [MD](./ec/IOT/IoT_ACR_handdrawn.md) · 📎 [ACR_b02_01_oled_challenge.png](./ec/IOT/handdrawn/ACR_b02_01_oled_challenge.png)、[ACR_b02_02_acr_cycle.png](./ec/IOT/handdrawn/ACR_b02_02_acr_cycle.png)、[ACR_b02_03_verify_baseline.png](./ec/IOT/handdrawn/ACR_b02_03_verify_baseline.png)、[ACR_b02_04_threshold_test.png](./ec/IOT/handdrawn/ACR_b02_04_threshold_test.png)、[ACR_b02_05_review_up_down.png](./ec/IOT/handdrawn/ACR_b02_05_review_up_down.png)、[ACR_b02_06_retest_boundary.png](./ec/IOT/handdrawn/ACR_b02_06_retest_boundary.png)、[ACR_b02_07_evidence_next_round.png](./ec/IOT/handdrawn/ACR_b02_07_evidence_next_round.png)、[IoT_basic_b02_01_iot_roadmap.png](./ec/IOT/handdrawn/IoT_basic_b02_01_iot_roadmap.png)、[IoT_basic_b02_02_wifi_join.png](./ec/IOT/handdrawn/IoT_basic_b02_02_wifi_join.png)、[IoT_basic_b02_03_wifi_radio_security.png](./ec/IOT/handdrawn/IoT_basic_b02_03_wifi_radio_security.png)、[IoT_basic_b02_04_dhcp_subnet.png](./ec/IOT/handdrawn/IoT_basic_b02_04_dhcp_subnet.png)、[IoT_basic_b02_05_classroom_nat.png](./ec/IOT/handdrawn/IoT_basic_b02_05_classroom_nat.png)、[IoT_basic_b02_06_http_exchange.png](./ec/IOT/handdrawn/IoT_basic_b02_06_http_exchange.png)、[IoT_basic_b02_07_http_oled_dht22.png](./ec/IOT/handdrawn/IoT_basic_b02_07_http_oled_dht22.png)、[IoT_basic_b02_08_websocket_lifecycle.png](./ec/IOT/handdrawn/IoT_basic_b02_08_websocket_lifecycle.png)、[IoT_basic_b02_09_websocket_hardware.png](./ec/IOT/handdrawn/IoT_basic_b02_09_websocket_hardware.png)、[IoT_basic_b02_10_two_phone_sync.png](./ec/IOT/handdrawn/IoT_basic_b02_10_two_phone_sync.png)、[IoT_basic_b02_11_diagnostics_extensions.png](./ec/IOT/handdrawn/IoT_basic_b02_11_diagnostics_extensions.png)
+* `2026-12-01` | [用 NodeMCU-32S 學 IoT 網路基礎：從連上 Wi-Fi 到即時控制](./ec/IOT/IoT_basic_b02.md) `📁 IOT/`
 * `2026-11-20` | [🔄 NodeMCU-32S × Agent 建議 ACR 實作與學習流程（整合實戰版）](./ec/ACR_recommended_workflow.html) · [MD](./ec/ACR_recommended_workflow.md)
 * `2026-11-19` | [NodeMCU-32S × Agent：從實作出發的 ACR 學習模式](./ec/ACR_b02.md)
 * `2026-11-18` | [NodeMCU-32S (ESP32) + DHT22 + SEN0159 CO2 + SSD1306 OLED + Wi-Fi AJAX WebServer 智慧環境監測系統 1117-1](./ec/1117-1/note-1117.html) `📁 1117-1/` · [MD](./ec/1117-1/note-1117.md) · 📎 [1117-1.ino](./ec/1117-1/1117-1.ino)、[1117-1copy.txt](./ec/1117-1/1117-1copy.txt)、[1117.txt](./ec/1117-1/1117.txt)
@@ -19,8 +21,6 @@
 * `2026-11-18` | [🎙️ 使用 joelhoty/Whisper_WebUI 進行語音轉錄成文字稿：架構剖析、部署實戰與 AI 勘誤工作流指南](./AI/whisper_webui_speech_to_text_guide_1118.html) · [MD](./AI/whisper_webui_speech_to_text_guide_1118.md)
 * `2026-11-18` | [🚀 How Gemini 4 Argon & Carbon Were Built ft. DeepMind's Head of Gemini Product（中英對照與逐字稿勘誤還原）](./AI/gemini_4_argon_carbon_deepmind_transcript_1118.html) · [MD](./AI/gemini_4_argon_carbon_deepmind_transcript_1118.md)
 * `2026-11-17` | [程式碼導讀：1112-1.ino — ESP32 DHT 與 OLED 教學講義](./ec/AI_CodeReview/reviews/1112-1/CODE_REVIEW.html) `📁 AI_CodeReview/reviews/1112-1/` · [MD](./ec/AI_CodeReview/reviews/1112-1/CODE_REVIEW.md) · 📎 [1112-1.ino](./ec/AI_CodeReview/reviews/1112-1/1112-1.ino)
-* `2026-11-13` | [NodeMCU-32S (ESP32) + DHT 溫濕度 + SSD1306 128×64 OLED 符號與黃金三區版面設計 1112-1](./ec/nodemcu32s_dht_ssd1306_layout_1112.html) · [MD](./ec/nodemcu32s_dht_ssd1306_layout_1112.md) · 📎 [1112-1.ino](./ec/1112-1.ino)、[2026-11-12-1457-oled-display.jpg](./ec/2026-11-12-1457-oled-display.jpg)、[2026-11-12-1457-hardware-wiring.jpg](./ec/2026-11-12-1457-hardware-wiring.jpg)
-* `2026-11-12` | [尋找解決方案](./PBL_Agents/pbl/AGENTS.md)
 
 ---
 
@@ -103,6 +103,8 @@
 * `2026-09-08` | [紅色 LED 限流手冊](./ec/紅色%20LED%20限流電阻工程手冊與計算工具.pdf)
 
 #### 📻 其他主題
+* `2026-12-01` | [NodeMCU-32S IoT × ACR 手繪圖卡](./ec/IOT/IoT_ACR_handdrawn.html) `📁 IOT/` · [MD](./ec/IOT/IoT_ACR_handdrawn.md) · 📎 [ACR_b02_01_oled_challenge.png](./ec/IOT/handdrawn/ACR_b02_01_oled_challenge.png)、[ACR_b02_02_acr_cycle.png](./ec/IOT/handdrawn/ACR_b02_02_acr_cycle.png)、[ACR_b02_03_verify_baseline.png](./ec/IOT/handdrawn/ACR_b02_03_verify_baseline.png)、[ACR_b02_04_threshold_test.png](./ec/IOT/handdrawn/ACR_b02_04_threshold_test.png)、[ACR_b02_05_review_up_down.png](./ec/IOT/handdrawn/ACR_b02_05_review_up_down.png)、[ACR_b02_06_retest_boundary.png](./ec/IOT/handdrawn/ACR_b02_06_retest_boundary.png)、[ACR_b02_07_evidence_next_round.png](./ec/IOT/handdrawn/ACR_b02_07_evidence_next_round.png)、[IoT_basic_b02_01_iot_roadmap.png](./ec/IOT/handdrawn/IoT_basic_b02_01_iot_roadmap.png)、[IoT_basic_b02_02_wifi_join.png](./ec/IOT/handdrawn/IoT_basic_b02_02_wifi_join.png)、[IoT_basic_b02_03_wifi_radio_security.png](./ec/IOT/handdrawn/IoT_basic_b02_03_wifi_radio_security.png)、[IoT_basic_b02_04_dhcp_subnet.png](./ec/IOT/handdrawn/IoT_basic_b02_04_dhcp_subnet.png)、[IoT_basic_b02_05_classroom_nat.png](./ec/IOT/handdrawn/IoT_basic_b02_05_classroom_nat.png)、[IoT_basic_b02_06_http_exchange.png](./ec/IOT/handdrawn/IoT_basic_b02_06_http_exchange.png)、[IoT_basic_b02_07_http_oled_dht22.png](./ec/IOT/handdrawn/IoT_basic_b02_07_http_oled_dht22.png)、[IoT_basic_b02_08_websocket_lifecycle.png](./ec/IOT/handdrawn/IoT_basic_b02_08_websocket_lifecycle.png)、[IoT_basic_b02_09_websocket_hardware.png](./ec/IOT/handdrawn/IoT_basic_b02_09_websocket_hardware.png)、[IoT_basic_b02_10_two_phone_sync.png](./ec/IOT/handdrawn/IoT_basic_b02_10_two_phone_sync.png)、[IoT_basic_b02_11_diagnostics_extensions.png](./ec/IOT/handdrawn/IoT_basic_b02_11_diagnostics_extensions.png)
+* `2026-12-01` | [用 NodeMCU-32S 學 IoT 網路基礎：從連上 Wi-Fi 到即時控制](./ec/IOT/IoT_basic_b02.md) `📁 IOT/`
 * `2026-11-19` | [NodeMCU-32S × Agent：從實作出發的 ACR 學習模式](./ec/ACR_b02.md)
 * `2026-09-26` | [車用收音機事件廣播 14 頁 Marp 簡報 (Tech Theme)](./ec/car_radio_traffic_broadcast_rds_ta_tunnel_slides.html) · [MD](./ec/car_radio_traffic_broadcast_rds_ta_tunnel.marp.md) · 📎 [marp-theme-tech.css](./ec/marp-theme-tech.css)
 * `2026-09-24` | [車用收音機路況／事件廣播：隧道插播、RDS-TA 與相關技術](./ec/car_radio_traffic_broadcast_rds_ta_tunnel.html) · [MD](./ec/car_radio_traffic_broadcast_rds_ta_tunnel.md)

@@ -1422,6 +1422,98 @@
    "attachments": [],
    "category": "ec",
    "group": "flow"
+  },
+  {
+   "title": "NodeMCU-32S IoT × ACR 手繪圖卡",
+   "files": [
+    "ec/IOT/IoT_ACR_handdrawn.html",
+    "ec/IOT/IoT_ACR_handdrawn.md"
+   ],
+   "attachments": [
+    {
+     "path": "ec/IOT/handdrawn/ACR_b02_01_oled_challenge.png",
+     "title": "ACR_b02_01_oled_challenge.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/ACR_b02_02_acr_cycle.png",
+     "title": "ACR_b02_02_acr_cycle.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/ACR_b02_03_verify_baseline.png",
+     "title": "ACR_b02_03_verify_baseline.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/ACR_b02_04_threshold_test.png",
+     "title": "ACR_b02_04_threshold_test.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/ACR_b02_05_review_up_down.png",
+     "title": "ACR_b02_05_review_up_down.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/ACR_b02_06_retest_boundary.png",
+     "title": "ACR_b02_06_retest_boundary.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/ACR_b02_07_evidence_next_round.png",
+     "title": "ACR_b02_07_evidence_next_round.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/IoT_basic_b02_01_iot_roadmap.png",
+     "title": "IoT_basic_b02_01_iot_roadmap.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/IoT_basic_b02_02_wifi_join.png",
+     "title": "IoT_basic_b02_02_wifi_join.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/IoT_basic_b02_03_wifi_radio_security.png",
+     "title": "IoT_basic_b02_03_wifi_radio_security.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/IoT_basic_b02_04_dhcp_subnet.png",
+     "title": "IoT_basic_b02_04_dhcp_subnet.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/IoT_basic_b02_05_classroom_nat.png",
+     "title": "IoT_basic_b02_05_classroom_nat.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/IoT_basic_b02_06_http_exchange.png",
+     "title": "IoT_basic_b02_06_http_exchange.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/IoT_basic_b02_07_http_oled_dht22.png",
+     "title": "IoT_basic_b02_07_http_oled_dht22.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/IoT_basic_b02_08_websocket_lifecycle.png",
+     "title": "IoT_basic_b02_08_websocket_lifecycle.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/IoT_basic_b02_09_websocket_hardware.png",
+     "title": "IoT_basic_b02_09_websocket_hardware.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/IoT_basic_b02_10_two_phone_sync.png",
+     "title": "IoT_basic_b02_10_two_phone_sync.png"
+    },
+    {
+     "path": "ec/IOT/handdrawn/IoT_basic_b02_11_diagnostics_extensions.png",
+     "title": "IoT_basic_b02_11_diagnostics_extensions.png"
+    }
+   ],
+   "category": "ec",
+   "group": "other"
+  },
+  {
+   "title": "用 NodeMCU-32S 學 IoT 網路基礎：從連上 Wi-Fi 到即時控制",
+   "files": [
+    "ec/IOT/IoT_basic_b02.md"
+   ],
+   "attachments": [],
+   "category": "ec",
+   "group": "other"
   }
  ],
  "date_overrides": {
