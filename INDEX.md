@@ -1,6 +1,6 @@
 # 📚 onclassbyJoel - 課程筆記與專題目錄總覽 (INDEX)
 
-> **最後更新時間**: 2026-12-01 14:03:30 (UTC+8)
+> **最後更新時間**: 2026-12-01 16:08:00 (UTC+8)
 > **使用模型**: GPT-6
 > **執行 Agent**: Codex
 > **GitHub 儲存庫**: [joelhoty/onclassbyJoel](https://github.com/joelhoty/onclassbyJoel)
@@ -14,13 +14,13 @@
 * `2026-12-01` | [NodeMCU-32S IoT × ACR 手繪圖卡](./ec/IOT/IoT_ACR_handdrawn.html) `📁 IOT/` · [MD](./ec/IOT/IoT_ACR_handdrawn.md) · 📎 [ACR_b02_01_oled_challenge.png](./ec/IOT/handdrawn/ACR_b02_01_oled_challenge.png)、[ACR_b02_02_acr_cycle.png](./ec/IOT/handdrawn/ACR_b02_02_acr_cycle.png)、[ACR_b02_03_verify_baseline.png](./ec/IOT/handdrawn/ACR_b02_03_verify_baseline.png)、[ACR_b02_04_threshold_test.png](./ec/IOT/handdrawn/ACR_b02_04_threshold_test.png)、[ACR_b02_05_review_up_down.png](./ec/IOT/handdrawn/ACR_b02_05_review_up_down.png)、[ACR_b02_06_retest_boundary.png](./ec/IOT/handdrawn/ACR_b02_06_retest_boundary.png)、[ACR_b02_07_evidence_next_round.png](./ec/IOT/handdrawn/ACR_b02_07_evidence_next_round.png)、[IoT_basic_b02_01_iot_roadmap.png](./ec/IOT/handdrawn/IoT_basic_b02_01_iot_roadmap.png)、[IoT_basic_b02_02_wifi_join.png](./ec/IOT/handdrawn/IoT_basic_b02_02_wifi_join.png)、[IoT_basic_b02_03_wifi_radio_security.png](./ec/IOT/handdrawn/IoT_basic_b02_03_wifi_radio_security.png)、[IoT_basic_b02_04_dhcp_subnet.png](./ec/IOT/handdrawn/IoT_basic_b02_04_dhcp_subnet.png)、[IoT_basic_b02_05_classroom_nat.png](./ec/IOT/handdrawn/IoT_basic_b02_05_classroom_nat.png)、[IoT_basic_b02_06_http_exchange.png](./ec/IOT/handdrawn/IoT_basic_b02_06_http_exchange.png)、[IoT_basic_b02_07_http_oled_dht22.png](./ec/IOT/handdrawn/IoT_basic_b02_07_http_oled_dht22.png)、[IoT_basic_b02_08_websocket_lifecycle.png](./ec/IOT/handdrawn/IoT_basic_b02_08_websocket_lifecycle.png)、[IoT_basic_b02_09_websocket_hardware.png](./ec/IOT/handdrawn/IoT_basic_b02_09_websocket_hardware.png)、[IoT_basic_b02_10_two_phone_sync.png](./ec/IOT/handdrawn/IoT_basic_b02_10_two_phone_sync.png)、[IoT_basic_b02_11_diagnostics_extensions.png](./ec/IOT/handdrawn/IoT_basic_b02_11_diagnostics_extensions.png)
 * `2026-12-01` | [用 NodeMCU-32S 學 IoT 網路基礎：從連上 Wi-Fi 到即時控制](./ec/IOT/IoT_basic_b02.md) `📁 IOT/`
 * `2026-12-01` | [NodeMCU-32S IoT × ACR 黑板圖卡](./ec/IOT/IoT_ACR_blackboard.html) `📁 IOT/` · [MD](./ec/IOT/IoT_ACR_blackboard.md) · 📎 [ACR_b02_board_01_task_and_cycle.png](./ec/IOT/blackboard/ACR_b02_board_01_task_and_cycle.png)、[ACR_b02_board_02_baseline.png](./ec/IOT/blackboard/ACR_b02_board_02_baseline.png)、[ACR_b02_board_03_boundary_tests.png](./ec/IOT/blackboard/ACR_b02_board_03_boundary_tests.png)、[ACR_b02_board_04_review_up_down.png](./ec/IOT/blackboard/ACR_b02_board_04_review_up_down.png)、[ACR_b02_board_05_evidence.png](./ec/IOT/blackboard/ACR_b02_board_05_evidence.png)、[IoT_basic_b02_board_01_sensor_to_screens.png](./ec/IOT/blackboard/IoT_basic_b02_board_01_sensor_to_screens.png)、[IoT_basic_b02_board_02_join_wifi.png](./ec/IOT/blackboard/IoT_basic_b02_board_02_join_wifi.png)、[IoT_basic_b02_board_03_lan_nat.png](./ec/IOT/blackboard/IoT_basic_b02_board_03_lan_nat.png)、[IoT_basic_b02_board_04_http.png](./ec/IOT/blackboard/IoT_basic_b02_board_04_http.png)、[IoT_basic_b02_board_05_websocket.png](./ec/IOT/blackboard/IoT_basic_b02_board_05_websocket.png)、[IoT_basic_b02_board_06_led_sync.png](./ec/IOT/blackboard/IoT_basic_b02_board_06_led_sync.png)、[IoT_basic_b02_board_07_debug_and_extend.png](./ec/IOT/blackboard/IoT_basic_b02_board_07_debug_and_extend.png)
+* `2026-12-01` | [NodeMCU-32S IoT 程式碼架構與左右對照解說](./ec/120201/viewer.html) `📁 120201/` · [MD](./ec/120201/readme.md) · 📎 [plan.md](./ec/120201/plan.md)、[promtps.log](./ec/120201/promtps.log)
+* `2026-12-01` | [程式碼導讀：iot.ino — NodeMCU-32S 溫濕度與即時網頁](./ec/120201/iot/CODE_REVIEW.html) `📁 120201/iot/` · [MD](./ec/120201/iot/CODE_REVIEW.md) · 📎 [iot.ino](./ec/120201/iot/iot.ino)
 * `2026-11-20` | [🔄 NodeMCU-32S × Agent 建議 ACR 實作與學習流程（整合實戰版）](./ec/ACR_recommended_workflow.html) · [MD](./ec/ACR_recommended_workflow.md)
 * `2026-11-19` | [NodeMCU-32S × Agent：從實作出發的 ACR 學習模式](./ec/ACR_b02.md)
 * `2026-11-18` | [NodeMCU-32S (ESP32) + DHT22 + SEN0159 CO2 + SSD1306 OLED + Wi-Fi AJAX WebServer 智慧環境監測系統 1117-1](./ec/1117-1/note-1117.html) `📁 1117-1/` · [MD](./ec/1117-1/note-1117.md) · 📎 [1117-1.ino](./ec/1117-1/1117-1.ino)、[1117-1copy.txt](./ec/1117-1/1117-1copy.txt)、[1117.txt](./ec/1117-1/1117.txt)
 * `2026-11-18` | [🏛️ 黃叔精讀李飛飛：人類最強的提示詞工程師死了 2400 年（逐字稿整理與勘誤還原）](./AI/feifei_li_socrates_prompter_transcript_1118.html) · [MD](./AI/feifei_li_socrates_prompter_transcript_1118.md)
 * `2026-11-18` | [🧠 把手機調成黑白模式每年竟憑空多出 15 天清醒生命：柏克萊腦科學家治好腦霧的逆向神經術｜薩哈爾·尤瑟夫｜第一期](./AI/sahar_yousef_grayscale_brain_fog_transcript_1118.html) · [MD](./AI/sahar_yousef_grayscale_brain_fog_transcript_1118.md) · 📎 [mark_2005_no_task_left_behind.pdf](./AI/references/sahar_yousef_1118/mark_2005_no_task_left_behind.pdf)、[wilson_2014_just_think.pdf](./AI/references/sahar_yousef_1118/wilson_2014_just_think.pdf)、[ward_2017_brain_drain.pdf](./AI/references/sahar_yousef_1118/ward_2017_brain_drain.pdf)
-* `2026-11-18` | [🎙️ 使用 joelhoty/Whisper_WebUI 進行語音轉錄成文字稿：架構剖析、部署實戰與 AI 勘誤工作流指南](./AI/whisper_webui_speech_to_text_guide_1118.html) · [MD](./AI/whisper_webui_speech_to_text_guide_1118.md)
-* `2026-11-18` | [🚀 How Gemini 4 Argon & Carbon Were Built ft. DeepMind's Head of Gemini Product（中英對照與逐字稿勘誤還原）](./AI/gemini_4_argon_carbon_deepmind_transcript_1118.html) · [MD](./AI/gemini_4_argon_carbon_deepmind_transcript_1118.md)
 
 ---
 
@@ -78,6 +78,8 @@
 * `2026-10-01` | [Arduino IDE 開發環境與 I2C LCD 1602 實體接線指南](./ec/arduino_ide_i2c_lcd1602_guide.html) · [MD](./ec/arduino_ide_i2c_lcd1602_guide.md) · 📎 [2026-10-01-145140.jpg](./ec/2026-10-01-145140.jpg)、[i2c_lcd1602.ino](./ec/i2c_lcd1602.ino)
 
 #### 🔍 AI 程式碼導讀
+* `2026-12-01` | [NodeMCU-32S IoT 程式碼架構與左右對照解說](./ec/120201/viewer.html) `📁 120201/` · [MD](./ec/120201/readme.md) · 📎 [plan.md](./ec/120201/plan.md)、[promtps.log](./ec/120201/promtps.log)
+* `2026-12-01` | [程式碼導讀：iot.ino — NodeMCU-32S 溫濕度與即時網頁](./ec/120201/iot/CODE_REVIEW.html) `📁 120201/iot/` · [MD](./ec/120201/iot/CODE_REVIEW.md) · 📎 [iot.ino](./ec/120201/iot/iot.ino)
 * `2026-11-17` | [程式碼導讀：1112-1.ino — ESP32 DHT 與 OLED 教學講義](./ec/AI_CodeReview/reviews/1112-1/CODE_REVIEW.html) `📁 AI_CodeReview/reviews/1112-1/` · [MD](./ec/AI_CodeReview/reviews/1112-1/CODE_REVIEW.md) · 📎 [1112-1.ino](./ec/AI_CodeReview/reviews/1112-1/1112-1.ino)
 
 #### 🌡️ DHT11／LCD／OLED 顯示

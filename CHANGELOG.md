@@ -1,6 +1,6 @@
 # 📝 onclassbyJoel - 全站提示詞歷史與變更記錄 (CHANGELOG)
 
-> **最後更新時間**: 2026-12-01 14:03:30 (UTC+8)
+> **最後更新時間**: 2026-12-01 16:08:00 (UTC+8)
 > **使用模型**: GPT-6
 > **執行 Agent**: Codex
 
@@ -927,3 +927,11 @@ $code-review-for-learning 'C:\Users\User\Desktop\onclass\1112-1\1112-1.ino'
   git commit and push
   ```
 - **變更摘要**: 收錄 12 張粉筆黑板 PNG 與 Markdown、HTML 總覽。HTML 支援同頁放大、切換圖卡、查看原尺寸、下載和 PDF 匯出。同步重建全站索引，將圖卡歸入黑板版總覽的附件。
+
+### 🔹 [2026-12-01 16:08:00] [GPT-6 / Codex] 收錄 NodeMCU-32S IoT 程式與對照教材
+- **模型/Agent**: GPT-6 / Codex
+- **Prompt 原文**:
+  ```text
+  git commit and push
+  ```
+- **變更摘要**: 收錄 `ec/120201/` 的 Arduino 草稿、左右對照檢視器、程式碼導讀及開發規劃與紀錄。公開檔使用 Wi-Fi 範例值，原始檔保存在本機。同步更新教材相對連結與列印、複製控制，並重建索引。

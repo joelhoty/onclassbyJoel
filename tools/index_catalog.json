@@ -1573,6 +1573,40 @@
    ],
    "category": "ec",
    "group": "other"
+  },
+  {
+   "title": "NodeMCU-32S IoT 程式碼架構與左右對照解說",
+   "files": [
+    "ec/120201/viewer.html",
+    "ec/120201/readme.md"
+   ],
+   "attachments": [
+    {
+     "path": "ec/120201/plan.md",
+     "title": "IoT 實作規劃"
+    },
+    {
+     "path": "ec/120201/promtps.log",
+     "title": "開發討論與提示詞紀錄"
+    }
+   ],
+   "category": "ec",
+   "group": "codereview"
+  },
+  {
+   "title": "程式碼導讀：iot.ino — NodeMCU-32S 溫濕度與即時網頁",
+   "files": [
+    "ec/120201/iot/CODE_REVIEW.html",
+    "ec/120201/iot/CODE_REVIEW.md"
+   ],
+   "attachments": [
+    {
+     "path": "ec/120201/iot/iot.ino",
+     "title": "Arduino 原始碼（512 行）"
+    }
+   ],
+   "category": "ec",
+   "group": "codereview"
   }
  ],
  "date_overrides": {

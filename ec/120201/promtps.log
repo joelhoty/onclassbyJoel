@@ -1,0 +1,108 @@
+# 開發討論與 Prompts 紀錄 (2026-12-01)
+
+專案目錄：ec/120201
+目標硬體：NodeMCU-32S (ESP32)、SSD1306 I2C 128x64 OLED、DHT22 (GPIO 16)
+
+========================================================================
+[1] 2026-12-01 15:18
+USER PROMPT:
+根據 plan.md的 第一點，完成程式，儲存為 iot.ino
+
+討論與處理摘要:
+- 讀取 plan.md 第 1 點：「在nodemuc32s上利用u8g2程式庫，顯示hello, 螢幕是ssd1306 i2c 128x64」。
+- 建立 iot.ino，使用 U8G2_SSD1306_128X64_NONAME_F_HW_I2C（預設硬體 I2C 腳位 SDA=GPIO 21、SCL=GPIO 22），在 setup() 中初始化並顯示 "hello"。
+
+產出檔案:
+- iot.ino
+
+========================================================================
+[2] 2026-12-01 15:24
+USER PROMPT:
+跟據 plan.md 的第二行更新  iot.ino
+
+討論與處理摘要:
+- 讀取 plan.md 第 2 點：「增加dht22 使用 https://github.com/adafruit/DHT-sensor-library gpio 16，讓溫溼度顯示在螢幕上，並能對應符號改變」。
+- 在 iot.ino 引入 DHT.h（DHTPIN=16, DHTTYPE=DHT22），保留開機 hello 畫面後，每 2 秒讀取一次溫濕度（含 NaN 錯誤處理）。
+- 開啟 u8g2.enableUTF8Print() 顯示 °C 與 %，並實作 drawTempSymbol()（>28°C 太陽、<18°C 雪花、18~28°C 笑臉）與 drawHumSymbol()（>70% 水滴、<40% 驚嘆號、40~70% 打勾）依數值動態切換符號。
+
+更新檔案:
+- iot.ino
+
+========================================================================
+[3] 2026-12-01 15:26
+USER PROMPT:
+iot.ino位置移動到 iot/
+iot.ino位置已經移動到 iot/
+
+討論與處理摘要:
+- 確認 iot.ino 已移至 iot/iot.ino，後續更新與文件參照皆以此路徑為準。
+
+========================================================================
+[4] 2026-12-01 15:30
+USER PROMPT:
+根據 plan.md 完成3-5,更新iot.ino程式碼
+
+討論與處理摘要:
+- 讀取 plan.md 第 3–5 點：
+  3. 連線到 SSID "YOUR_WIFI_SSID" (WPA2: "YOUR_WIFI_PASSWORD")，自動取得 IP 並顯示於 SSD1306。
+  4. 建立 Web Server 顯示溫濕度、系統資訊與資源狀態。
+  5. 增加 WebSocket 功能即時更新資訊。
+- 更新 iot/iot.ino（共 512 行）：
+  - 新增 connectWiFi() 與 drawHeaderIP()，於 OLED 顯示連線進度、IP 與標題列 IP。
+  - 新增 WebServer server(80) 與存於 PROGMEM 的 INDEX_HTML 監控儀表板。
+  - 新增 WebSocketsServer webSocket(81)、buildStatusJson() 與 onWebSocketEvent()，每 2 秒推播 JSON 至前端 connectWS() / updateUI()（含斷線自動重連）。
+- 列出需安裝程式庫：U8g2、DHT sensor library (Adafruit)、WebSockets (Links2004)。
+
+更新檔案:
+- iot/iot.ino
+
+========================================================================
+[5] 2026-12-01 15:36
+USER PROMPT:
+根據目前的 iot.ino檔，建立一個程式碼說明(函數 資料流 程式架構) readme.md
+
+討論與處理摘要:
+- 依據 iot/iot.ino 建立 readme.md，包含：
+  - 程式架構（Mermaid 架構圖與硬體/網路設定表）。
+  - 資料流（Mermaid 循序圖與 WebSocket JSON 欄位說明）。
+  - 函數說明（初始化與主迴圈、Wi-Fi 與網路通訊、OLED 顯示與符號繪製、前端 JS）。
+
+產出檔案:
+- readme.md
+
+========================================================================
+[6] 2026-12-01 15:38
+USER PROMPT:
+在readme.md 讓程式碼原始檔顯示在右邊，左邊是說明，可以動態對照並解說
+
+討論與處理摘要:
+- 將 readme.md 改為左右雙欄 HTML 表格對照格式：左欄為 8 個區塊的功能與資料流解說，右欄為對應原始碼與可點擊跳轉的行號連結（#L1-L512）。
+- 說明純 Markdown（.md）預覽器基於安全限制不執行 <script>，若需滑鼠點擊即時高亮聯動，需透過獨立 HTML 檔案實現。
+
+更新檔案:
+- readme.md
+
+========================================================================
+[7] 2026-12-01 15:39
+USER PROMPT:
+儲存為 html
+
+討論與處理摘要:
+- 建立互動式網頁 viewer.html：
+  - 左欄顯示程式架構/資料流摘要與 8 個解說卡片。
+  - 右欄顯示完整 iot/iot.ino 原始碼（512 行，含行號與語法著色）。
+  - 支援雙向點擊聯動（點擊左側卡片高亮並捲動右側對應行數；點擊右側程式碼行定位左側解說卡片）與「上一段 / 下一段」導覽。
+
+產出檔案:
+- viewer.html
+
+========================================================================
+[8] 2026-12-01 15:43
+USER PROMPT:
+把以上的討論跟 prompts 整理成 promtps.log
+
+討論與處理摘要:
+- 彙整本對話所有 User Prompts、技術決策與產出/更新檔案紀錄，儲存為 promtps.log。
+
+產出檔案:
+- promtps.log

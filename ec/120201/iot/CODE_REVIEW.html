@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<!-- 產生時間：2026-12-01 16:00 (UTC+08:00)｜模型：Gemini 4 Hydrogen (Medium)｜原始檔：iot.ino（512 行）｜用途：自學版 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="產生時間：2026-12-01 16:00 (UTC+08:00)｜模型：Gemini 4 Hydrogen (Medium)｜原始檔：iot.ino（512 行）｜用途：自學版">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>程式碼導讀：iot.ino</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* 版面：左欄固定的程式碼面板，右欄導讀（閱讀寬度）；窄螢幕時程式碼面板固定在上方 */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#1b2430; --muted:#5d6878; --line:#d9dee6;
+  --accent:#0f6b8f; --mark:#ffe9a8; --warn-bg:#fff1d6; --warn-ink:#8a5200; --code-bg:#fbfcfd;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-head:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --f-code:"JetBrains Mono","SFMono-Regular",Consolas,"Noto Sans Mono CJK TC",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#12161c; --surface:#1a2029; --ink:#e4e9f0; --muted:#98a3b3; --line:#2e3744;
+    --accent:#6cc3e4; --mark:#5a4a12; --warn-bg:#40300e; --warn-ink:#ffd58a; --code-bg:#161b22;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#12161c; --surface:#1a2029; --ink:#e4e9f0; --muted:#98a3b3; --line:#2e3744;
+  --accent:#6cc3e4; --mark:#5a4a12; --warn-bg:#40300e; --warn-ink:#ffd58a; --code-bg:#161b22;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 var(--f-body)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100%}
+main{overflow-y:auto;padding:28px 28px 80px;scroll-behavior:smooth}
+article{max-width:46rem;margin:0 auto}
+aside{order:-1;border-right:1px solid var(--line);background:var(--code-bg);display:flex;flex-direction:column;min-height:0}
+.bar{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);
+  font:600 13px/1.4 var(--f-code);color:var(--muted)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 10px 0;border-bottom:1px solid var(--line);flex:none}
+.tab{flex:none;padding:4px 10px;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;
+  background:transparent;color:var(--muted);font:500 12.5px/1.4 var(--f-code);cursor:pointer}
+.tab:hover,.tab:focus-visible{color:var(--accent);outline:none}
+.tab.on{background:var(--surface);color:var(--ink);box-shadow:inset 0 2px 0 var(--accent)}
+.code{overflow:auto;flex:1;padding:8px 0 40px;font:400 13px/1.6 var(--f-code)}
+.code[hidden]{display:none}
+.row{display:flex;white-space:pre}
+.no{flex:none;width:4.2em;padding-right:1em;text-align:right;color:var(--muted);user-select:none;font-variant-numeric:tabular-nums}
+.tx{padding-right:16px}
+.cm{color:var(--muted)}
+.row.hit{background:var(--mark);box-shadow:inset 3px 0 0 var(--accent)}
+.row.has{cursor:pointer}
+.row.key .no{color:var(--accent);font-weight:600}
+.row.has:hover{background:var(--surface)}
+.row.has.hit:hover{background:var(--mark)}
+.lab{margin:10px 0 2px;padding:3px 16px;border-top:1px solid var(--line);font:500 12px/1.5 var(--f-body);color:var(--accent);cursor:pointer;white-space:normal}
+.lab:hover{text-decoration:underline}
+.flash{background:var(--mark);border-radius:3px}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;line-height:1.35}
+h1{font-size:1.9rem;margin:0 0 .4em}
+h2{font-size:1.4rem;margin:2.4em 0 .6em;padding-top:.8em;border-top:2px solid var(--ink)}
+h3{font-size:1.08rem;margin:1.8em 0 .4em}
+p,ul,ol{margin:.6em 0}
+p.ex{display:inline-block;margin:.2em 0 .6em;padding:1px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surface);font-size:.86rem}
+blockquote{margin:.8em 0;padding:.2em .9em;border-left:3px solid var(--accent);color:var(--muted);font-size:.88rem}
+a{color:var(--accent)}
+a.lr{text-decoration:none;border-bottom:1px dashed var(--accent);font-variant-numeric:tabular-nums;cursor:pointer}
+a.lr:hover,a.lr:focus-visible{background:var(--mark);outline:none}
+code{font:400 .88em var(--f-code);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:.05em .35em}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto}
+pre code{border:0;padding:0;background:none}
+pre.mermaid{text-align:center}
+.tw{overflow-x:auto;margin:.8em 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top;min-width:3.6em}
+th{font-weight:700;white-space:nowrap}
+.tbc{background:var(--warn-bg);color:var(--warn-ink);border-radius:4px;padding:0 .35em;font-size:.86em;font-weight:500;white-space:nowrap}
+nav.toc{margin:0 0 1.6em;font-size:.9rem}
+nav.toc ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px}
+nav.toc ul ul{display:none}
+nav.toc a{display:block;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);text-decoration:none;color:var(--ink)}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+@media (max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:38% minmax(0,1fr)}
+  aside{border-right:0;border-bottom:1px solid var(--line)}
+  main{padding:20px 16px 60px}
+}
+@media (prefers-reduced-motion:reduce){main{scroll-behavior:auto}}
+
+.publication-meta { font-size: .8rem; opacity: .86; margin: .25rem 0; }
+.publication-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin: .5rem 0; }
+.publication-actions button { cursor: pointer; font: inherit; padding: .3rem .6rem; }
+.publication-archive { margin: 1rem 0; padding: .7rem; }
+@media print {
+  .publication-actions, .publication-archive { display: none; }
+}
+
+@media print {
+  .wrap, main, aside, .code { display: block; height: auto; max-height: none; overflow: visible; }
+  nav.toc { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main><article>
+<nav class="toc" aria-label="章節"><div class="toc">
+<ul>
+<li><a href="#0">0. 我的預測</a></li>
+<li><a href="#1">1. 全覽</a></li>
+<li><a href="#2">2. 函式庫</a></li>
+<li><a href="#3">3. 類別與物件</a></li>
+<li><a href="#4">4. 常數與全域變數</a></li>
+<li><a href="#5">5. 主程式結構</a></li>
+<li><a href="#6">6. 流程控制</a></li>
+<li><a href="#7">7. 自訂函式</a></li>
+<li><a href="#8">8. 資料流與變數追蹤</a></li>
+<li><a href="#9">9. 查證與問題</a></li>
+<li><a href="#10">10. 改進</a></li>
+<li><a href="#11">11. 應用與延伸</a></li>
+<li><a href="#12">12. 自我檢核與反思</a></li>
+</ul>
+</div>
+</nav>
+<h1 id="iotino">程式碼導讀：iot.ino</h1>
+<p class="publication-meta"><strong>最後更新時間</strong> 2026-12-01 16:06:32 (UTC+8) ｜ <strong>使用模型</strong> GPT-6 ｜ <strong>執行 Agent</strong> Codex</p>
+<p>這份教材的 Wi‑Fi 設定使用範例值。實機測試前，請在自己的 Arduino 草稿中填入網路名稱與密碼。</p>
+<div class="publication-actions">
+  <button type="button" id="publication-print">匯出成 PDF</button>
+  <button type="button" id="publication-copy">複製原始碼</button>
+</div>
+<blockquote>
+<p>產生時間：2026-12-01 16:00 (UTC+08:00)｜模型：Gemini 4 Hydrogen (Medium)｜原始檔：iot.ino（512 行）｜用途：自學版</p>
+</blockquote>
+<p>規模：單檔（1 個 Arduino 檔，512 行），採十三節完整導讀。</p>
+<p>說明：本導讀為靜態閱讀結果（未實際連接硬體或燒錄執行）。</p>
+<h2 id="0">0. 我的預測</h2>
+<p>只看檔名、開頭註解與 <code>#include</code>（ 第 <a class="lr" href="#L1" data-a="1" data-b="7">1–7</a> 行 ）能得到的線索如下：</p>
+<ul>
+<li>檔名 <code>iot.ino</code>：代表這是一支 Arduino 架構的物聯網（IoT）程式。</li>
+<li>第 <a class="lr" href="#L1" data-a="1" data-b="2">1–2</a> 行 <code>#include &lt;Arduino.h&gt;</code> 與 <code>#include &lt;Wire.h&gt;</code>：使用 Arduino 核心功能與 I2C 通訊介面。</li>
+<li>第 <a class="lr" href="#L3" data-a="3" data-b="5">3–5</a> 行 <code>WiFi.h</code>、<code>WebServer.h</code>、<code>WebSocketsServer.h</code>：裝置會連上 Wi-Fi，並同時啟動網頁伺服器（HTTP）與 WebSocket 即時通訊伺服器。</li>
+<li>第 <a class="lr" href="#L6" data-a="6" data-b="6">6</a> 行 <code>U8g2lib.h</code> 與 第 <a class="lr" href="#L14" data-a="14" data-b="14">14</a> 行 註解：會驅動一塊 SSD1306 128x64 的 OLED 螢幕。</li>
+<li>第 <a class="lr" href="#L7" data-a="7" data-b="7">7</a> 行 <code>DHT.h</code> 與 第 <a class="lr" href="#L17" data-a="17" data-b="17">17</a> 行 註解：會讀取 DHT22 溫濕度感測器。</li>
+</ul>
+<p>綜合預測：這支程式會用 ESP32 開發板讀取 DHT22 溫濕度，把結果畫在 OLED 螢幕上，同時透過網頁與 WebSocket 把資料即時送到瀏覽器儀表板。這個預測在 第 1 節（全覽）與 第 5 節（主程式結構）中得到完全驗證，並補充發現它還會回報 ESP32 本身的系統與記憶體資訊。</p>
+<h2 id="1">1. 全覽</h2>
+<p>一句話摘要：這是一支執行在 NodeMCU-32S (ESP32) 上的 IoT 監控程式，每 2 秒讀取一次 DHT22 溫濕度，在 SSD1306 OLED 螢幕上以文字與圖示顯示，並透過內建網頁與 WebSocket 即時推播溫濕度及系統資源狀態給瀏覽器。</p>
+<h3 id="_1">執行環境</h3>
+<ul>
+<li>開發板：NodeMCU-32S (ESP32)，見 第 <a class="lr" href="#L13" data-a="13" data-b="13">13</a> 行 註解。</li>
+<li>螢幕與接線：SSD1306 I2C 128x64 OLED，使用 ESP32 預設硬體 I2C 腳位（SDA = GPIO 21、SCL = GPIO 22），無獨立 reset 腳位（ <code>U8X8_PIN_NONE</code> ），見 第 <a class="lr" href="#L13" data-a="13" data-b="15">13–15</a> 行。</li>
+<li>感測器與接線：DHT22 接在 GPIO 16（ <code>#define DHTPIN 16</code> ），見 第 <a class="lr" href="#L17" data-a="17" data-b="20">17–20</a> 行。</li>
+<li>網路環境：需連接至 SSID 為 <code>YOUR_WIFI_SSID</code> 的 Wi-Fi 基地台，見 第 <a class="lr" href="#L10" data-a="10" data-b="11">10–11</a> 行。</li>
+<li>需安裝的外部函式庫（第 <a class="lr" href="#L5" data-a="5" data-b="7">5–7</a> 行）：<code>WebSockets</code>（提供 <code>WebSocketsServer.h</code>）、<code>U8g2</code>（提供 <code>U8g2lib.h</code>）、<code>DHT sensor library</code>（提供 <code>DHT.h</code>，註解於 第 <a class="lr" href="#L17" data-a="17" data-b="17">17</a> 行 提及 <code>Adafruit DHT-sensor-library</code>）。<code>Arduino.h</code>、<code>Wire.h</code>、<code>WiFi.h</code>、<code>WebServer.h</code> 為 ESP32 Arduino Core 內建。</li>
+</ul>
+<h3 id="_2">區段地圖</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>區段名稱</th>
+<th>行號範圍</th>
+<th>類別</th>
+<th>一句話作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>函式庫引入</td>
+<td>第 <a class="lr" href="#L1" data-a="1" data-b="7">1–7</a> 行</td>
+<td>設定</td>
+<td>引入 Arduino、I2C、Wi-Fi、網頁/WebSocket 伺服器、OLED 與 DHT22 函式庫</td>
+</tr>
+<tr>
+<td>硬體與網路設定、全域狀態</td>
+<td>第 <a class="lr" href="#L9" data-a="9" data-b="32">9–32</a> 行</td>
+<td>設定／資料</td>
+<td>定義 Wi-Fi 帳密、建立 OLED/DHT/伺服器物件，宣告更新間隔與感測器全域狀態</td>
+</tr>
+<tr>
+<td>內嵌網頁儀表板</td>
+<td>第 <a class="lr" href="#L34" data-a="34" data-b="281">34–281</a> 行</td>
+<td>資料／顯示</td>
+<td>以 <code>PROGMEM</code> 字串儲存完整的 HTML/CSS/JS 即時監控儀表板</td>
+</tr>
+<tr>
+<td>OLED 符號繪製函式</td>
+<td>第 <a class="lr" href="#L283" data-a="283" data-b="336">283–336</a> 行</td>
+<td>顯示</td>
+<td>依溫度與濕度數值在指定座標繪製 16x16 像素圖示</td>
+</tr>
+<tr>
+<td>OLED 畫面組裝函式</td>
+<td>第 <a class="lr" href="#L338" data-a="338" data-b="378">338–378</a> 行</td>
+<td>顯示</td>
+<td>繪製上方 IP 狀態列、溫濕度主畫面或讀取失敗畫面</td>
+</tr>
+<tr>
+<td>JSON 組裝與 WebSocket 事件</td>
+<td>第 <a class="lr" href="#L380" data-a="380" data-b="422">380–422</a> 行</td>
+<td>資料／輸入輸出</td>
+<td>將感測器與 ESP32 系統資訊打包成 JSON，並處理新連線客戶端</td>
+</tr>
+<tr>
+<td>Wi-Fi 連線函式</td>
+<td>第 <a class="lr" href="#L424" data-a="424" data-b="458">424–458</a> 行</td>
+<td>輸入輸出</td>
+<td>嘗試連線 Wi-Fi 最多 15 秒，並在 OLED 上顯示連線進度與結果</td>
+</tr>
+<tr>
+<td>主程式進入點與迴圈</td>
+<td>第 <a class="lr" href="#L460" data-a="460" data-b="512">460–512</a> 行</td>
+<td>主流程</td>
+<td><code>setup()</code> 初始化硬體與伺服器，<code>loop()</code> 處理連線請求並每 2 秒更新與廣播資料</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2">2. 函式庫</h2>
+<p class="ex">對照程式：第 <a class="lr" href="#L1" data-a="1" data-b="7">1–7</a> 行</p>
+<h3 id="_3">引入的函式庫</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>函式庫</th>
+<th>來源</th>
+<th>在本程式的用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Arduino.h</code></td>
+<td>ESP32 Arduino Core 內建</td>
+<td>提供 <code>Serial</code>、<code>millis()</code>、<code>delay()</code>、<code>isnan()</code>、<code>String</code> 等基礎 API</td>
+</tr>
+<tr>
+<td><code>Wire.h</code></td>
+<td>ESP32 Arduino Core 內建</td>
+<td>提供硬體 I2C 通訊底層（供 <code>U8g2lib</code> 使用）</td>
+</tr>
+<tr>
+<td><code>WiFi.h</code></td>
+<td>ESP32 Arduino Core 內建</td>
+<td>連線 Wi-Fi 基地台並取得 IP、MAC、RSSI 等網路狀態</td>
+</tr>
+<tr>
+<td><code>WebServer.h</code></td>
+<td>ESP32 Arduino Core 內建</td>
+<td>在 Port 80 提供 HTTP 網頁伺服器，回傳儀表板 HTML</td>
+</tr>
+<tr>
+<td><code>WebSocketsServer.h</code></td>
+<td>第三方套件（Links2004/arduinoWebSockets，<span class="tbc">待查證</span>實際安裝版本）</td>
+<td>在 Port 81 提供 WebSocket 伺服器，即時推播 JSON 資料</td>
+</tr>
+<tr>
+<td><code>U8g2lib.h</code></td>
+<td>第三方套件（olikraus/U8g2，<span class="tbc">待查證</span>實際安裝版本）</td>
+<td>控制 SSD1306 128x64 OLED 螢幕繪製文字與幾何圖形</td>
+</tr>
+<tr>
+<td><code>DHT.h</code></td>
+<td>第三方套件（Adafruit DHT-sensor-library，見 第 <a class="lr" href="#L17" data-a="17" data-b="17">17</a> 行）</td>
+<td>讀取 DHT22 感測器的溫度與濕度</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_4">實際呼叫到的函式</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>函式</th>
+<th>所屬函式庫 / 類別</th>
+<th>做什麼</th>
+<th>行號</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>u8g2.drawDisc()</code> / <code>drawCircle()</code> / <code>drawLine()</code> / <code>drawTriangle()</code> / <code>drawHLine()</code></td>
+<td><code>U8g2lib</code></td>
+<td>在緩衝區繪製實心圓、空心圓、線段、三角形、水平線</td>
+<td>第 <a class="lr" href="#L290" data-a="290" data-b="334">290–334</a> 行 、 第 <a class="lr" href="#L346" data-a="346" data-b="346">346</a> 行</td>
+</tr>
+<tr>
+<td><code>u8g2.setFont()</code></td>
+<td><code>U8g2lib</code></td>
+<td>設定接下來繪製文字所使用的字型</td>
+<td>第 <a class="lr" href="#L339" data-a="339" data-b="339">339</a>、<a class="lr" href="#L354" data-a="354" data-b="354">354</a>、<a class="lr" href="#L374" data-a="374" data-b="374">374</a>、<a class="lr" href="#L433" data-a="433" data-b="433">433</a>、<a class="lr" href="#L447" data-a="447" data-b="447">447</a>、<a class="lr" href="#L468" data-a="468" data-b="468">468</a> 行</td>
+</tr>
+<tr>
+<td><code>u8g2.drawStr()</code></td>
+<td><code>U8g2lib</code></td>
+<td>在指定座標繪製 ASCII 字串</td>
+<td>第 <a class="lr" href="#L342" data-a="342" data-b="342">342</a>、<a class="lr" href="#L344" data-a="344" data-b="344">344</a>、<a class="lr" href="#L375" data-a="375" data-b="376">375–376</a>、<a class="lr" href="#L434" data-a="434" data-b="439">434–439</a>、<a class="lr" href="#L449" data-a="449" data-b="454">449–454</a>、<a class="lr" href="#L469" data-a="469" data-b="469">469</a> 行</td>
+</tr>
+<tr>
+<td><code>u8g2.clearBuffer()</code> / <code>sendBuffer()</code></td>
+<td><code>U8g2lib</code></td>
+<td>清空記憶體畫布 / 將畫布一次傳送到 OLED 顯示</td>
+<td>第 <a class="lr" href="#L350" data-a="350" data-b="350">350</a>、<a class="lr" href="#L368" data-a="368" data-b="368">368</a>、<a class="lr" href="#L372" data-a="372" data-b="372">372</a>、<a class="lr" href="#L377" data-a="377" data-b="377">377</a>、<a class="lr" href="#L432" data-a="432" data-b="432">432</a>、<a class="lr" href="#L440" data-a="440" data-b="440">440</a>、<a class="lr" href="#L446" data-a="446" data-b="446">446</a>、<a class="lr" href="#L456" data-a="456" data-b="456">456</a>、<a class="lr" href="#L467" data-a="467" data-b="467">467</a>、<a class="lr" href="#L470" data-a="470" data-b="470">470</a> 行</td>
+</tr>
+<tr>
+<td><code>u8g2.setCursor()</code> / <code>print()</code></td>
+<td><code>U8g2lib</code></td>
+<td>設定文字游標位置並輸出支援 UTF-8 的數值與符號</td>
+<td>第 <a class="lr" href="#L356" data-a="356" data-b="365">356–365</a> 行</td>
+</tr>
+<tr>
+<td><code>u8g2.begin()</code> / <code>enableUTF8Print()</code></td>
+<td><code>U8g2lib</code></td>
+<td>初始化 OLED 螢幕與啟用 UTF-8 字元列印（用於 <code>°C</code>）</td>
+<td>第 <a class="lr" href="#L463" data-a="463" data-b="464">463–464</a> 行</td>
+</tr>
+<tr>
+<td><code>WiFi.status()</code> / <code>localIP()</code> / <code>macAddress()</code> / <code>RSSI()</code></td>
+<td><code>WiFi</code></td>
+<td>取得連線狀態、本地 IP、MAC 位址與訊號強度（dBm）</td>
+<td>第 <a class="lr" href="#L340" data-a="340" data-b="341">340–341</a>、<a class="lr" href="#L382" data-a="382" data-b="384">382–384</a>、<a class="lr" href="#L431" data-a="431" data-b="431">431</a>、<a class="lr" href="#L448" data-a="448" data-b="448">448</a>、<a class="lr" href="#L451" data-a="451" data-b="451">451</a> 行</td>
+</tr>
+<tr>
+<td><code>WiFi.mode()</code> / <code>WiFi.begin()</code></td>
+<td><code>WiFi</code></td>
+<td>設定為工作站模式（<code>WIFI_STA</code>）並開始連線</td>
+<td>第 <a class="lr" href="#L425" data-a="425" data-b="426">425–426</a> 行</td>
+</tr>
+<tr>
+<td><code>millis()</code> / <code>delay()</code></td>
+<td><code>Arduino.h</code></td>
+<td>取得開機後的毫秒數 / 暫停執行指定毫秒</td>
+<td>第 <a class="lr" href="#L401" data-a="401" data-b="401">401</a>、<a class="lr" href="#L428" data-a="428" data-b="428">428</a>、<a class="lr" href="#L431" data-a="431" data-b="431">431</a>、<a class="lr" href="#L443" data-a="443" data-b="443">443</a>、<a class="lr" href="#L457" data-a="457" data-b="457">457</a>、<a class="lr" href="#L471" data-a="471" data-b="471">471</a>、<a class="lr" href="#L491" data-a="491" data-b="491">491</a> 行</td>
+</tr>
+<tr>
+<td><code>snprintf()</code></td>
+<td>C 標準函式庫（經由 <code>Arduino.h</code> 引入）</td>
+<td>依格式字串安全地將資料寫入固定長度的字元陣列 <code>json</code></td>
+<td>第 <a class="lr" href="#L386" data-a="386" data-b="412">386–412</a> 行</td>
+</tr>
+<tr>
+<td><code>ESP.getChipModel()</code> 等 9 個 <code>ESP.get*()</code></td>
+<td><code>Esp.h</code>（ESP32 Core 內建 <code>ESP</code> 物件）</td>
+<td>讀取晶片型號、版本、CPU 頻率、SDK 版本、Heap 與 Flash 空間資訊</td>
+<td>第 <a class="lr" href="#L402" data-a="402" data-b="411">402–411</a> 行</td>
+</tr>
+<tr>
+<td><code>webSocket.sendTXT()</code> / <code>broadcastTXT()</code></td>
+<td><code>WebSocketsServer</code></td>
+<td>傳送文字給單一客戶端 / 廣播給所有已連線客戶端</td>
+<td>第 <a class="lr" href="#L420" data-a="420" data-b="420">420</a>、<a class="lr" href="#L510" data-a="510" data-b="510">510</a> 行</td>
+</tr>
+<tr>
+<td><code>webSocket.begin()</code> / <code>onEvent()</code> / <code>loop()</code></td>
+<td><code>WebSocketsServer</code></td>
+<td>啟動伺服器、註冊事件回呼、處理 WebSocket 收發</td>
+<td>第 <a class="lr" href="#L483" data-a="483" data-b="484">483–484</a>、<a class="lr" href="#L489" data-a="489" data-b="489">489</a> 行</td>
+</tr>
+<tr>
+<td><code>Serial.begin()</code></td>
+<td><code>Arduino.h</code></td>
+<td>啟動序列埠通訊（鮑率 115200）</td>
+<td>第 <a class="lr" href="#L461" data-a="461" data-b="461">461</a> 行</td>
+</tr>
+<tr>
+<td><code>dht.begin()</code> / <code>readHumidity()</code> / <code>readTemperature()</code></td>
+<td><code>DHT</code></td>
+<td>初始化感測器並讀取濕度與攝氏溫度</td>
+<td>第 <a class="lr" href="#L473" data-a="473" data-b="473">473</a>、<a class="lr" href="#L495" data-a="495" data-b="496">495–496</a> 行</td>
+</tr>
+<tr>
+<td><code>server.on()</code> / <code>send_P()</code> / <code>begin()</code> / <code>handleClient()</code></td>
+<td><code>WebServer</code></td>
+<td>設定路由、從 <code>PROGMEM</code> 回傳網頁、啟動伺服器、處理 HTTP 請求</td>
+<td>第 <a class="lr" href="#L477" data-a="477" data-b="480">477–480</a>、<a class="lr" href="#L488" data-a="488" data-b="488">488</a> 行</td>
+</tr>
+<tr>
+<td><code>isnan()</code></td>
+<td><code>Arduino.h</code> / <code>math.h</code></td>
+<td>判斷浮點數是否為 NaN（Not a Number，代表讀取失敗）</td>
+<td>第 <a class="lr" href="#L498" data-a="498" data-b="498">498</a> 行</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_5">看不出意義的名稱與數字</h3>
+<ul>
+<li><code>U8G2_R0</code>（ 第 <a class="lr" href="#L15" data-a="15" data-b="15">15</a> 行 ）：螢幕旋轉方向為 0 度（不旋轉）；可至 U8g2 官方文件 <code>u8g2setupc</code> 查詢。</li>
+<li><code>U8X8_PIN_NONE</code>（ 第 <a class="lr" href="#L15" data-a="15" data-b="15">15</a> 行 ）：表示硬體沒有接獨立的 Reset 腳位。</li>
+<li><code>u8g2_font_helvB08_tr</code>、<code>u8g2_font_helvB10_tr</code>、<code>u8g2_font_helvB12_tf</code>、<code>u8g2_font_ncenB14_tr</code>（ 第 <a class="lr" href="#L339" data-a="339" data-b="339">339</a>、<a class="lr" href="#L354" data-a="354" data-b="354">354</a>、<a class="lr" href="#L374" data-a="374" data-b="374">374</a>、<a class="lr" href="#L433" data-a="433" data-b="433">433</a>、<a class="lr" href="#L447" data-a="447" data-b="447">447</a>、<a class="lr" href="#L468" data-a="468" data-b="468">468</a> 行 ）：U8g2 內建字型名稱。<code>helvB</code> 為 Helvetica Bold、<code>ncenB</code> 為 New Century Schoolbook Bold，數字代表像素高度；字尾 <code>_tr</code> 表示透明背景、僅含基礎 ASCII 字集，<code>_tf</code> 表示含完整字集（支援 UTF-8 符號如 <code>°</code>）。可至 U8g2 字型清單（fntlistall）查詢。</li>
+<li><code>28.0</code> / <code>18.0</code> 與 <code>70.0</code> / <code>40.0</code>（ 第 <a class="lr" href="#L288" data-a="288" data-b="288">288</a>、<a class="lr" href="#L299" data-a="299" data-b="299">299</a>、<a class="lr" href="#L321" data-a="321" data-b="321">321</a>、<a class="lr" href="#L325" data-a="325" data-b="325">325</a> 行 及網頁 第 <a class="lr" href="#L212" data-a="212" data-b="218">212–218</a> 行 ）：自訂的體感舒適度門檻（溫度 &gt;28°C 炎熱、&lt;18°C 寒冷；濕度 &gt;70% 潮濕、&lt;40% 乾燥）。</li>
+<li><code>WL_CONNECTED</code>（ 第 <a class="lr" href="#L340" data-a="340" data-b="340">340</a>、<a class="lr" href="#L382" data-a="382" data-b="382">382</a>、<a class="lr" href="#L384" data-a="384" data-b="384">384</a>、<a class="lr" href="#L431" data-a="431" data-b="431">431</a>、<a class="lr" href="#L448" data-a="448" data-b="448">448</a> 行 ）：ESP32 <code>WiFi.h</code> 定義的常數，表示已成功連上 Wi-Fi。</li>
+<li><code>WStype_CONNECTED</code>（ 第 <a class="lr" href="#L418" data-a="418" data-b="418">418</a> 行 ）：<code>WebSocketsServer.h</code> 定義的事件列舉值，代表有新客戶端連上。</li>
+<li><code>WIFI_STA</code>（ 第 <a class="lr" href="#L425" data-a="425" data-b="425">425</a> 行 ）：Station 模式，讓 ESP32 作為一般裝置連上現有路由器。</li>
+<li><code>HTTP_GET</code>（ 第 <a class="lr" href="#L477" data-a="477" data-b="477">477</a> 行 ）：<code>WebServer.h</code> 定義的 HTTP 方法常數，對應瀏覽器的 GET 請求。</li>
+</ul>
+<h2 id="3">3. 類別與物件</h2>
+<p>**類別（Class）**就像是設計藍圖，定義了一種裝置或服務有哪些資料與功能；**物件（Object）**是依照藍圖實際建立出來的實體；**建構式（Constructor）**則是在建立物件時執行的初始化設定，用來告訴物件「你的腳位或通訊埠是多少」。</p>
+<p class="ex">對照程式：第 <a class="lr" href="#L15" data-a="15" data-b="15">15</a> 行</p>
+<p class="ex">對照程式：第 <a class="lr" href="#L20" data-a="20" data-b="20">20</a> 行</p>
+<p class="ex">對照程式：第 <a class="lr" href="#L23" data-a="23" data-b="24">23–24</a> 行</p>
+<h3 id="_6">物件表</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>物件名稱</th>
+<th>類別</th>
+<th>建立位置</th>
+<th>建構參數與意義</th>
+<th>代表什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>u8g2</code></td>
+<td><code>U8G2_SSD1306_128X64_NONAME_F_HW_I2C</code></td>
+<td>第 <a class="lr" href="#L15" data-a="15" data-b="15">15</a> 行</td>
+<td><code>U8G2_R0</code>（不旋轉）、<code>U8X8_PIN_NONE</code>（無 reset 腳）</td>
+<td>128x64 SSD1306 OLED 螢幕控制物件（使用全緩衝區 <code>_F_</code> 與硬體 I2C <code>_HW_I2C</code>）</td>
+</tr>
+<tr>
+<td><code>dht</code></td>
+<td><code>DHT</code></td>
+<td>第 <a class="lr" href="#L20" data-a="20" data-b="20">20</a> 行</td>
+<td><code>DHTPIN</code>（16）、<code>DHTTYPE</code>（<code>DHT22</code>）</td>
+<td>接在 GPIO 16 的 DHT22 溫濕度感測器物件</td>
+</tr>
+<tr>
+<td><code>server</code></td>
+<td><code>WebServer</code></td>
+<td>第 <a class="lr" href="#L23" data-a="23" data-b="23">23</a> 行</td>
+<td><code>80</code>（HTTP 預設埠號）</td>
+<td>負責提供網頁 HTML 的 HTTP 伺服器</td>
+</tr>
+<tr>
+<td><code>webSocket</code></td>
+<td><code>WebSocketsServer</code></td>
+<td>第 <a class="lr" href="#L24" data-a="24" data-b="24">24</a> 行</td>
+<td><code>81</code>（WebSocket 通訊埠號）</td>
+<td>負責即時雙向推播 JSON 的 WebSocket 伺服器</td>
+</tr>
+<tr>
+<td><code>WiFi</code></td>
+<td><code>WiFiClass</code></td>
+<td>內建全域物件（<code>WiFi.h</code>）</td>
+<td>無（函式庫預先建立）</td>
+<td>ESP32 的 Wi-Fi 網路介面卡控制物件</td>
+</tr>
+<tr>
+<td><code>Serial</code></td>
+<td><code>HardwareSerial</code></td>
+<td>內建全域物件（<code>Arduino.h</code>）</td>
+<td>無（函式庫預先建立）</td>
+<td>透過 USB 連接電腦的序列埠通訊物件</td>
+</tr>
+<tr>
+<td><code>ESP</code></td>
+<td><code>EspClass</code></td>
+<td>內建全域物件（<code>Esp.h</code>）</td>
+<td>無（函式庫預先建立）</td>
+<td>用來查詢 ESP32 晶片規格與記憶體狀態的工具物件</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_7">「建立物件」與「啟動」的差別</h3>
+<p>在 Arduino 中，全域物件在開機最早期（進入 <code>setup()</code> 之前）就已經依建構式建立好，但此時硬體周邊（如 I2C 時脈、感測器電源穩定、TCP 監聽埠）還沒有準備好，因此需要在 <code>setup()</code> 裡呼叫 <code>.begin()</code> 真正啟動硬體或服務。例如：</p>
+<ul>
+<li>第 <a class="lr" href="#L20" data-a="20" data-b="20">20</a> 行 <code>DHT dht(DHTPIN, DHTTYPE);</code> 只是記住腳位 16 與型號 DHT22；直到 第 <a class="lr" href="#L473" data-a="473" data-b="473">473</a> 行 <code>dht.begin();</code> 才設定該腳位並初始化通訊。</li>
+<li>第 <a class="lr" href="#L24" data-a="24" data-b="24">24</a> 行 <code>WebSocketsServer webSocket(81);</code> 只是設定好埠號 81；直到 第 <a class="lr" href="#L483" data-a="483" data-b="483">483</a> 行 <code>webSocket.begin();</code> 才開始在網路上監聽連線。</li>
+</ul>
+<p>我們使用 <code>物件.方法()</code> 的語法來操作物件的功能，例如 第 <a class="lr" href="#L350" data-a="350" data-b="350">350</a> 行 <code>u8g2.clearBuffer();</code> 就是請 <code>u8g2</code> 這個螢幕物件清空它的繪圖緩衝區。</p>
+<h3 id="_8">只有資料的型別（結構）</h3>
+<p>本程式沒有自訂 <code>struct</code> 或 <code>class</code>。</p>
+<h2 id="4">4. 常數與全域變數</h2>
+<p class="ex">對照程式：第 <a class="lr" href="#L9" data-a="9" data-b="11">9–11</a> 行</p>
+<p class="ex">對照程式：第 <a class="lr" href="#L18" data-a="18" data-b="19">18–19</a> 行</p>
+<p class="ex">對照程式：第 <a class="lr" href="#L26" data-a="26" data-b="32">26–32</a> 行</p>
+<p class="ex">對照程式：第 <a class="lr" href="#L35" data-a="35" data-b="35">35</a> 行</p>
+<h3 id="_9">常數表</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>名稱</th>
+<th>值</th>
+<th>行號</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WIFI_SSID</code></td>
+<td><code>"YOUR_WIFI_SSID"</code></td>
+<td>第 <a class="lr" href="#L10" data-a="10" data-b="10">10</a> 行</td>
+<td>要連線的 Wi-Fi 名稱（型別為指標 <code>const char*</code>，指向唯讀字串）</td>
+</tr>
+<tr>
+<td><code>WIFI_PASS</code></td>
+<td><code>"YOUR_WIFI_PASSWORD"</code></td>
+<td>第 <a class="lr" href="#L11" data-a="11" data-b="11">11</a> 行</td>
+<td>Wi-Fi 密碼</td>
+</tr>
+<tr>
+<td><code>DHTPIN</code></td>
+<td><code>16</code></td>
+<td>第 <a class="lr" href="#L18" data-a="18" data-b="18">18</a> 行</td>
+<td>巨集常數，DHT22 資料腳位連接的 GPIO 編號</td>
+</tr>
+<tr>
+<td><code>DHTTYPE</code></td>
+<td><code>DHT22</code></td>
+<td>第 <a class="lr" href="#L19" data-a="19" data-b="19">19</a> 行</td>
+<td>巨集常數，指定感測器型號為 DHT22</td>
+</tr>
+<tr>
+<td><code>READ_INTERVAL_MS</code></td>
+<td><code>2000</code></td>
+<td>第 <a class="lr" href="#L27" data-a="27" data-b="27">27</a> 行</td>
+<td>感測器讀取與推播的間隔時間（毫秒，即 2 秒）</td>
+</tr>
+<tr>
+<td><code>INDEX_HTML</code></td>
+<td>（完整 HTML 網頁字串）</td>
+<td>第 <a class="lr" href="#L35" data-a="35" data-b="281">35–281</a> 行</td>
+<td>存在 Flash 記憶體（<code>PROGMEM</code>）中的前端監控網頁內容</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_10">全域變數表</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>名稱</th>
+<th>型別</th>
+<th>宣告位置與初值</th>
+<th>在哪裡寫入</th>
+<th>在哪裡讀取</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lastReadTime</code></td>
+<td><code>unsigned long</code></td>
+<td>第 <a class="lr" href="#L28" data-a="28" data-b="28">28</a> 行 ，初值 <code>0</code></td>
+<td>第 <a class="lr" href="#L493" data-a="493" data-b="493">493</a> 行</td>
+<td>第 <a class="lr" href="#L492" data-a="492" data-b="492">492</a> 行</td>
+<td>記錄上一次讀取感測器的 <code>millis()</code> 時間戳記</td>
+</tr>
+<tr>
+<td><code>currentTemp</code></td>
+<td><code>float</code></td>
+<td>第 <a class="lr" href="#L30" data-a="30" data-b="30">30</a> 行 ，初值 <code>0.0</code></td>
+<td>第 <a class="lr" href="#L503" data-a="503" data-b="503">503</a> 行</td>
+<td>第 <a class="lr" href="#L395" data-a="395" data-b="395">395</a> 行 、 第 <a class="lr" href="#L505" data-a="505" data-b="505">505</a> 行</td>
+<td>保存最近一次成功讀到的攝氏溫度</td>
+</tr>
+<tr>
+<td><code>currentHum</code></td>
+<td><code>float</code></td>
+<td>第 <a class="lr" href="#L31" data-a="31" data-b="31">31</a> 行 ，初值 <code>0.0</code></td>
+<td>第 <a class="lr" href="#L504" data-a="504" data-b="504">504</a> 行</td>
+<td>第 <a class="lr" href="#L396" data-a="396" data-b="396">396</a> 行 、 第 <a class="lr" href="#L505" data-a="505" data-b="505">505</a> 行</td>
+<td>保存最近一次成功讀到的相對濕度</td>
+</tr>
+<tr>
+<td><code>sensorOk</code></td>
+<td><code>bool</code></td>
+<td>第 <a class="lr" href="#L32" data-a="32" data-b="32">32</a> 行 ，初值 <code>false</code></td>
+<td>第 <a class="lr" href="#L499" data-a="499" data-b="499">499</a> 行 、 第 <a class="lr" href="#L502" data-a="502" data-b="502">502</a> 行</td>
+<td>第 <a class="lr" href="#L394" data-a="394" data-b="394">394</a> 行</td>
+<td>標記最近一次讀取感測器是否成功</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_11">為什麼需要是全域變數，以及初值的用意</h3>
+<ul>
+<li><code>lastReadTime</code> 必須在 <code>loop()</code> 每次結束後保留下來，下一圈才能知道距離上次讀取過了多久；初值設為 <code>0</code> 搭配 第 <a class="lr" href="#L492" data-a="492" data-b="492">492</a> 行 <code>lastReadTime == 0</code>，讓開機後第一圈 <code>loop()</code> 不用等 2 秒就能立刻讀取一次。</li>
+<li><code>currentTemp</code>、<code>currentHum</code> 與 <code>sensorOk</code> 除了在 <code>loop()</code> 中更新與顯示外，當有新瀏覽器透過 WebSocket 連上時，回呼函式 <code>onWebSocketEvent()</code>（ 第 <a class="lr" href="#L417" data-a="417" data-b="417">417</a> 行 ）會呼叫 <code>buildStatusJson()</code>（ 第 <a class="lr" href="#L380" data-a="380" data-b="380">380</a> 行 ）立刻把目前最新的感測狀態傳給該瀏覽器，因此需要全域變數跨函式共享。<code>sensorOk</code> 初值為 <code>false</code>，確保在還沒讀到第一筆有效資料前，若有人連線不會誤以為感測器已就緒。</li>
+</ul>
+<h3 id="_12">值得注意的區域變數</h3>
+<ul>
+<li><code>char json[512];</code>（ 第 <a class="lr" href="#L381" data-a="381" data-b="381">381</a> 行 ）：位於 <code>buildStatusJson()</code> 內的固定大小堆疊（stack）字元陣列，用來承接 <code>snprintf()</code> 組出來的 JSON 字串，再轉成 <code>String</code> 回傳。需注意 JSON 內容長度不可超過 511 字元以免被截斷。</li>
+<li><code>unsigned long now = millis();</code>（ 第 <a class="lr" href="#L491" data-a="491" data-b="491">491</a> 行 ）與 <code>unsigned long startAttempt = millis();</code>（ 第 <a class="lr" href="#L428" data-a="428" data-b="428">428</a> 行 ）：使用無號長整數 <code>unsigned long</code> 配合減法 <code>now - lastReadTime</code>，即使 <code>millis()</code> 在開機約 49.7 天後溢位歸零，無號減法仍能算出正確的時間差。</li>
+</ul>
+<h2 id="5">5. 主程式結構</h2>
+<h3 id="setup">初始化：<code>setup()</code></h3>
+<p class="ex">對照程式：第 <a class="lr" href="#L460" data-a="460" data-b="485">460–485</a> 行</p>
+<p><code>setup()</code> 依序執行以下動作：
+1. 第 <a class="lr" href="#L461" data-a="461" data-b="461">461</a> 行：啟動序列埠（115200 bps），但本程式其他地方實際上沒有印出任何序列埠訊息。
+2. 第 <a class="lr" href="#L463" data-a="463" data-b="471">463–471</a> 行：初始化 OLED 螢幕並啟用 UTF-8 列印，在螢幕顯示 <code>"hello"</code> 並停頓 1 秒。
+3. 第 <a class="lr" href="#L473" data-a="473" data-b="474">473–474</a> 行：初始化 DHT22 感測器，接著呼叫 <code>connectWiFi()</code> 嘗試連上 Wi-Fi（最多等 15 秒，結果會再顯示 2 秒）。
+4. 第 <a class="lr" href="#L477" data-a="477" data-b="480">477–480</a> 行：設定網頁根目錄 <code>/</code> 的 GET 路由，回傳 <code>INDEX_HTML</code>，並啟動 HTTP 伺服器。
+5. 第 <a class="lr" href="#L483" data-a="483" data-b="484">483–484</a> 行：啟動 WebSocket 伺服器並綁定事件處理函式 <code>onWebSocketEvent</code>。</p>
+<h3 id="loop">主迴圈：<code>loop()</code></h3>
+<p class="ex">對照程式：第 <a class="lr" href="#L487" data-a="487" data-b="512">487–512</a> 行</p>
+<p><code>loop()</code> 每一圈依序執行：
+1. 第 <a class="lr" href="#L488" data-a="488" data-b="488">488</a> 行：呼叫 <code>server.handleClient()</code> 處理待回應的 HTTP 網頁請求。
+2. 第 <a class="lr" href="#L489" data-a="489" data-b="489">489</a> 行：呼叫 <code>webSocket.loop()</code> 處理 WebSocket 連線握手、心跳與訊息。
+3. 第 <a class="lr" href="#L491" data-a="491" data-b="493">491–493</a> 行：取得目前時間 <code>now</code>，若距離上次讀取已滿 2000 毫秒或尚未讀取過（<code>lastReadTime == 0</code>），更新 <code>lastReadTime</code> 並進入讀取流程。
+4. 第 <a class="lr" href="#L495" data-a="495" data-b="506">495–506</a> 行：向 DHT22 讀取濕度與溫度。若任一值為 <code>NaN</code>，設 <code>sensorOk = false</code> 並在 OLED 顯示錯誤；否則更新 <code>currentTemp</code>、<code>currentHum</code>、<code>sensorOk = true</code> 並更新 OLED 畫面。
+5. 第 <a class="lr" href="#L509" data-a="509" data-b="510">509–510</a> 行：組裝 JSON 狀態字串並透過 <code>webSocket.broadcastTXT()</code> 廣播給所有連線中的網頁客戶端。</p>
+<h3 id="_13">時間行為表</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>動作</th>
+<th>多久做一次</th>
+<th>是否會卡住程式</th>
+<th>行號</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>開機 <code>"hello"</code> 畫面停留</td>
+<td>僅開機一次</td>
+<td>會，使用 <code>delay(1000)</code> 卡住 1 秒</td>
+<td>第 <a class="lr" href="#L471" data-a="471" data-b="471">471</a> 行</td>
+</tr>
+<tr>
+<td>Wi-Fi 連線等待與結果顯示</td>
+<td>僅開機一次</td>
+<td>會，<code>while</code> 迴圈內每圈 <code>delay(500)</code>（最多 15 秒），結束後 <code>delay(2000)</code></td>
+<td>第 <a class="lr" href="#L431" data-a="431" data-b="457">431–457</a> 行</td>
+</tr>
+<tr>
+<td>處理 HTTP 與 WebSocket 事件</td>
+<td>每一圈 <code>loop()</code>（極快，微秒至數毫秒級）</td>
+<td>否（非阻塞輪詢）</td>
+<td>第 <a class="lr" href="#L488" data-a="488" data-b="489">488–489</a> 行</td>
+</tr>
+<tr>
+<td>讀取 DHT22、更新 OLED 與廣播 JSON</td>
+<td>每 2000 毫秒一次（以 <code>millis()</code> 控制）</td>
+<td>短暫同步 I/O（DHT22 通訊與 I2C 傳送畫面約數十毫秒，<span class="tbc">待查證</span>實際耗時）</td>
+<td>第 <a class="lr" href="#L492" data-a="492" data-b="511">492–511</a> 行</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6">6. 流程控制</h2>
+<h3 id="_14">總覽表</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>種類</th>
+<th>出現次數（C++ 端）</th>
+<th>行號</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>循序</td>
+<td>遍布各函式</td>
+<td>例如 第 <a class="lr" href="#L461" data-a="461" data-b="484">461–484</a> 行</td>
+</tr>
+<tr>
+<td><code>if</code></td>
+<td>2 次</td>
+<td>第 <a class="lr" href="#L418" data-a="418" data-b="418">418</a> 行 、 第 <a class="lr" href="#L492" data-a="492" data-b="492">492</a> 行</td>
+</tr>
+<tr>
+<td><code>if / else</code></td>
+<td>3 次</td>
+<td>第 <a class="lr" href="#L340" data-a="340" data-b="345">340–345</a> 行 、 第 <a class="lr" href="#L448" data-a="448" data-b="455">448–455</a> 行 、 第 <a class="lr" href="#L498" data-a="498" data-b="506">498–506</a> 行</td>
+</tr>
+<tr>
+<td><code>else if</code> 鏈</td>
+<td>2 次</td>
+<td>第 <a class="lr" href="#L288" data-a="288" data-b="313">288–313</a> 行 、 第 <a class="lr" href="#L321" data-a="321" data-b="335">321–335</a> 行</td>
+</tr>
+<tr>
+<td><code>switch</code></td>
+<td>0 次</td>
+<td>本程式沒有用到</td>
+</tr>
+<tr>
+<td><code>for</code></td>
+<td>1 次</td>
+<td>第 <a class="lr" href="#L438" data-a="438" data-b="438">438</a> 行</td>
+</tr>
+<tr>
+<td><code>while</code></td>
+<td>1 次</td>
+<td>第 <a class="lr" href="#L431" data-a="431" data-b="444">431–444</a> 行</td>
+</tr>
+<tr>
+<td><code>do … while</code></td>
+<td>0 次</td>
+<td>本程式沒有用到</td>
+</tr>
+<tr>
+<td>主迴圈（<code>loop()</code>）</td>
+<td>1 次</td>
+<td>第 <a class="lr" href="#L487" data-a="487" data-b="512">487–512</a> 行</td>
+</tr>
+<tr>
+<td>提早離開（<code>return</code> / <code>break</code> / <code>continue</code>）</td>
+<td>0 次（僅函式結尾回傳 <code>return String(json);</code>）</td>
+<td>第 <a class="lr" href="#L414" data-a="414" data-b="414">414</a> 行</td>
+</tr>
+</tbody>
+</table></div>
+<p>（註：第 <a class="lr" href="#L382" data-a="382" data-b="382">382</a>、<a class="lr" href="#L384" data-a="384" data-b="384">384</a>、<a class="lr" href="#L394" data-a="394" data-b="394">394</a> 行 使用了三元運算子 <code>?:</code>，屬於運算式層級的二選一，功能與 <code>if / else</code> 類似。）</p>
+<h3 id="1-if">1. 單向條件 <code>if</code></h3>
+<p>一句話解釋：條件成立時才執行大括號內的程式，否則直接跳過。
+最具代表性的一處： 第 <a class="lr" href="#L492" data-a="492" data-b="492">492</a> 行 <code>if (now - lastReadTime &gt;= READ_INTERVAL_MS || lastReadTime == 0)</code>。
+判斷條件：<code>now - lastReadTime &gt;= 2000</code> 或 <code>lastReadTime == 0</code>。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>情境</th>
+<th><code>now</code></th>
+<th><code>lastReadTime</code></th>
+<th><code>now - lastReadTime &gt;= 2000</code></th>
+<th><code>lastReadTime == 0</code></th>
+<th>最後結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>剛開機第一圈</td>
+<td>18500</td>
+<td>0</td>
+<td>true（18500 &gt;= 2000）</td>
+<td>true</td>
+<td>進入 <code>if</code>，讀取 DHT22</td>
+</tr>
+<tr>
+<td>1 秒後再進來</td>
+<td>19500</td>
+<td>18500</td>
+<td>false（1000 &lt; 2000）</td>
+<td>false</td>
+<td>跳過 <code>if</code></td>
+</tr>
+<tr>
+<td>剛好滿 2 秒</td>
+<td>20500</td>
+<td>18500</td>
+<td>true（2000 &gt;= 2000）</td>
+<td>false</td>
+<td>進入 <code>if</code>，讀取 DHT22</td>
+</tr>
+</tbody>
+</table></div>
+<p>常見錯誤：把 <code>now - lastReadTime &gt;= 2000</code> 寫成 <code>now &gt;= lastReadTime + 2000</code>，在 <code>millis()</code> 溢位接近最大值時會出錯；本程式寫法正確。</p>
+<h3 id="2-if-else">2. 二選一 <code>if / else</code></h3>
+<p>一句話解釋：條件成立做第一段，不成立做第二段，兩者必執行其一。
+最具代表性的一處： 第 <a class="lr" href="#L498" data-a="498" data-b="506">498–506</a> 行 <code>if (isnan(humidity) || isnan(temperature))</code>。
+判斷條件：濕度或溫度任一為 <code>NaN</code>。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>情境</th>
+<th><code>humidity</code></th>
+<th><code>temperature</code></th>
+<th><code>isnan(humidity)</code></th>
+<th><code>isnan(temperature)</code></th>
+<th>最後結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正常讀取</td>
+<td>55.2</td>
+<td>26.4</td>
+<td>false</td>
+<td>false</td>
+<td>執行 <code>else</code>，設 <code>sensorOk = true</code> 並顯示數值</td>
+</tr>
+<tr>
+<td>溫度讀取失敗</td>
+<td>55.2</td>
+<td>NaN</td>
+<td>false</td>
+<td>true</td>
+<td>執行 <code>if</code>，設 <code>sensorOk = false</code> 並顯示錯誤</td>
+</tr>
+<tr>
+<td>兩者皆失敗（未接線）</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>true</td>
+<td>true</td>
+<td>執行 <code>if</code>，設 <code>sensorOk = false</code> 並顯示錯誤</td>
+</tr>
+</tbody>
+</table></div>
+<p>常見錯誤：只檢查其中一個數值（例如只檢查 <code>isnan(temperature)</code>），若剛好只有濕度失敗就會把 <code>NaN</code> 存進去。本程式兩者都有檢查。</p>
+<h3 id="3-else-if">3. 多重分支 <code>else if</code> 鏈</h3>
+<p>一句話解釋：依序檢查多個互斥條件，命中第一個為真的分支後就不再往下檢查。
+最具代表性的一處： 第 <a class="lr" href="#L288" data-a="288" data-b="313">288–313</a> 行 <code>drawTempSymbol()</code> 的溫度區間判斷。
+判斷條件：先比 <code>temp &gt; 28.0</code>，否則比 <code>temp &lt; 18.0</code>，其餘走 <code>else</code>。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>情境</th>
+<th><code>temp</code></th>
+<th><code>temp &gt; 28.0</code></th>
+<th><code>temp &lt; 18.0</code></th>
+<th>最後結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>高溫</td>
+<td>30.5</td>
+<td>true</td>
+<td>（不檢查）</td>
+<td>畫太陽符號</td>
+</tr>
+<tr>
+<td>臨界高溫</td>
+<td>28.0</td>
+<td>false</td>
+<td>false</td>
+<td>走 <code>else</code>，畫笑臉符號</td>
+</tr>
+<tr>
+<td>低溫</td>
+<td>15.0</td>
+<td>false</td>
+<td>true</td>
+<td>畫雪花符號</td>
+</tr>
+</tbody>
+</table></div>
+<p>常見錯誤：範圍條件順序寫反（例如先寫 <code>temp &gt; 18</code> 再寫 <code>temp &gt; 28</code> 會導致 <code>temp &gt; 28</code> 永遠進不去），或邊界值 <code>&lt;</code> / <code>&lt;=</code> 與需求不符。</p>
+<h3 id="4-for">4. 計數迴圈 <code>for</code></h3>
+<p>一句話解釋：已知重複次數時，透過計數變數控制重複執行。
+最具代表性的一處： 第 <a class="lr" href="#L438" data-a="438" data-b="438">438</a> 行 <code>for (int i = 0; i &lt;= dots; i++) progress += ".";</code>。
+判斷條件：<code>i &lt;= dots</code>，每圈 <code>i++</code>。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th><code>dots</code> 值</th>
+<th>迴圈執行的 <code>i</code> 值</th>
+<th>結束條件</th>
+<th>最終 <code>progress</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td><code>i = 1</code> 時 <code>1 &lt;= 0</code> 為 false</td>
+<td><code>"."</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>0, 1, 2</td>
+<td><code>i = 3</code> 時 <code>3 &lt;= 2</code> 為 false</td>
+<td><code>"..."</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>常見錯誤：把 <code>&lt;=</code> 寫成 <code>&lt;</code> 導致少跑一圈（差一錯誤 off-by-one）。</p>
+<h3 id="5-while">5. 條件迴圈 <code>while</code></h3>
+<p>一句話解釋：只要條件持續為真就一直重複，直到條件變假才離開。
+最具代表性的一處： 第 <a class="lr" href="#L431" data-a="431" data-b="444">431–444</a> 行 <code>while (WiFi.status() != WL_CONNECTED &amp;&amp; millis() - startAttempt &lt; 15000)</code>。
+判斷條件：尚未連上 Wi-Fi 且嘗試時間未超過 15 秒。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th><code>WiFi.status()</code></th>
+<th><code>millis() - startAttempt</code></th>
+<th>尚未連線</th>
+<th>未超時（&lt; 15000）</th>
+<th>最後結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WL_DISCONNECTED</code></td>
+<td>3000</td>
+<td>true</td>
+<td>true</td>
+<td>繼續畫進度點並等 500ms</td>
+</tr>
+<tr>
+<td><code>WL_CONNECTED</code></td>
+<td>4500</td>
+<td>false</td>
+<td>true</td>
+<td>立刻離開 <code>while</code></td>
+</tr>
+<tr>
+<td><code>WL_DISCONNECTED</code></td>
+<td>15000</td>
+<td>true</td>
+<td>false</td>
+<td>超時離開 <code>while</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>常見錯誤：忘記加上超時條件（<code>millis() - startAttempt &lt; 15000</code>），導致密碼打錯時程式永遠卡在迴圈裡出不來。</p>
+<h3 id="_15">慣用寫法</h3>
+<ul>
+<li><strong>非阻塞定時器（Non-blocking Timer）</strong>：見 第 <a class="lr" href="#L491" data-a="491" data-b="493">491–493</a> 行 ，搭配 <code>lastReadTime == 0</code> 實現「開機立刻執行一次，之後每 2 秒執行一次」且不影響 <code>server.handleClient()</code> 與 <code>webSocket.loop()</code> 的即時回應。</li>
+<li><strong>狀態旗標（State Flag）</strong>：用全域布林變數 <code>sensorOk</code> 記住上一次硬體讀取成敗，供不同模組（OLED 與 JSON 廣播）共用判斷。</li>
+</ul>
+<h2 id="7">7. 自訂函式</h2>
+<h3 id="_16">呼叫關係圖</h3>
+<pre class="mermaid">flowchart TD
+    Setup[&quot;setup()&quot;] --&gt; ConnectWiFi[&quot;connectWiFi()&quot;]
+    Setup --&gt; OnEvent[&quot;註冊 onWebSocketEvent()&quot;]
+    Loop[&quot;loop()&quot;] --&gt; DisplayErr[&quot;displayError()&quot;]
+    Loop --&gt; DisplayData[&quot;displaySensorData()&quot;]
+    Loop --&gt; BuildJson[&quot;buildStatusJson()&quot;]
+    OnEvent --&gt; BuildJson
+    DisplayErr --&gt; DrawIP[&quot;drawHeaderIP()&quot;]
+    DisplayData --&gt; DrawIP
+    DisplayData --&gt; DrawTemp[&quot;drawTempSymbol()&quot;]
+    DisplayData --&gt; DrawHum[&quot;drawHumSymbol()&quot;]
+</pre>
+<hr />
+<h3 id="drawtempsymbolint-x-int-y-float-temp"><code>drawTempSymbol(int x, int y, float temp)</code></h3>
+<pre><code class="language-cpp">284 | void drawTempSymbol(int x, int y, float temp) {
+285 |   int cx = x + 8;
+286 |   int cy = y + 8;
+287 | 
+288 |   if (temp &gt; 28.0) {
+...
+313 |   }
+314 | }
+</code></pre>
+<ul>
+<li>作用：依據溫度在 <code>(x, y)</code> 為左上角的 16x16 區域內繪製太陽、雪花或笑臉圖示。</li>
+<li>輸入：參數 <code>x</code>、<code>y</code>（左上角座標）、<code>temp</code>（攝氏溫度）。</li>
+<li>輸出：無回傳值；直接繪製到 <code>u8g2</code> 畫面緩衝區。</li>
+<li>關鍵行： 第 <a class="lr" href="#L285" data-a="285" data-b="286">285–286</a> 行 算出中心點 <code>(cx, cy)</code>； 第 <a class="lr" href="#L288" data-a="288" data-b="288">288</a> 行 與 第 <a class="lr" href="#L299" data-a="299" data-b="299">299</a> 行 依溫度門檻分流繪圖。</li>
+<li>練習：若 <code>temp</code> 剛好等於 <code>18.0</code>，會畫出哪一個符號？
+  答：會畫出笑臉符號（<code>else</code> 分支），因為 <code>temp &gt; 28.0</code>（ 第 <a class="lr" href="#L288" data-a="288" data-b="288">288</a> 行 ）與 <code>temp &lt; 18.0</code>（ 第 <a class="lr" href="#L299" data-a="299" data-b="299">299</a> 行 ）都不成立。</li>
+</ul>
+<h3 id="drawhumsymbolint-x-int-y-float-hum"><code>drawHumSymbol(int x, int y, float hum)</code></h3>
+<pre><code class="language-cpp">317 | void drawHumSymbol(int x, int y, float hum) {
+318 |   int cx = x + 8;
+319 |   int cy = y + 8;
+320 | 
+321 |   if (hum &gt; 70.0) {
+...
+335 |   }
+336 | }
+</code></pre>
+<ul>
+<li>作用：依據濕度在 <code>(x, y)</code> 為左上角的 16x16 區域內繪製水滴、驚嘆號或打勾圖示。</li>
+<li>輸入：參數 <code>x</code>、<code>y</code>、<code>hum</code>（相對濕度 %）。</li>
+<li>輸出：無回傳值；直接繪製到 <code>u8g2</code> 畫面緩衝區。</li>
+<li>關鍵行： 第 <a class="lr" href="#L321" data-a="321" data-b="321">321</a> 行 判斷潮濕、 第 <a class="lr" href="#L325" data-a="325" data-b="325">325</a> 行 判斷乾燥、 第 <a class="lr" href="#L330" data-a="330" data-b="330">330</a> 行 畫適中打勾。</li>
+<li>練習：為什麼畫水滴時（ 第 <a class="lr" href="#L323" data-a="323" data-b="324">323–324</a> 行 ）使用的是 <code>y</code> 而不是 <code>cy</code>？
+  答：因為 <code>y</code> 是 16x16 方格的頂部邊界，<code>y + 1</code> 代表水滴尖端靠近頂端、<code>y + 10</code> 代表下方圓弧中心，作者以頂部基準排版比用中心點 <code>cy</code> 更直覺。</li>
+</ul>
+<h3 id="drawheaderip"><code>drawHeaderIP()</code></h3>
+<p class="ex">對照程式：第 <a class="lr" href="#L338" data-a="338" data-b="347">338–347</a> 行</p>
+<ul>
+<li>作用：在 OLED 最上方繪製 Wi-Fi IP 位址或斷線提示，並畫一條水平分隔線。</li>
+<li>輸入：無參數；讀取 <code>WiFi.status()</code> 與 <code>WiFi.localIP()</code>。</li>
+<li>輸出：無回傳值；繪製到 <code>u8g2</code> 緩衝區（第 0–13 像素列）。</li>
+<li>關鍵行： 第 <a class="lr" href="#L340" data-a="340" data-b="345">340–345</a> 行 依連線狀態決定顯示字串； 第 <a class="lr" href="#L346" data-a="346" data-b="346">346</a> 行 畫出寬度 128 像素的分隔線。</li>
+<li>練習：呼叫 <code>drawHeaderIP()</code> 之後，螢幕上會立刻看到 IP 嗎？
+  答：不會，因為這個函式沒有呼叫 <code>u8g2.sendBuffer()</code>，必須等外層的 <code>displaySensorData()</code>（ 第 <a class="lr" href="#L368" data-a="368" data-b="368">368</a> 行 ）或 <code>displayError()</code>（ 第 <a class="lr" href="#L377" data-a="377" data-b="377">377</a> 行 ）送出緩衝區才會顯示。</li>
+</ul>
+<h3 id="displaysensordatafloat-temp-float-hum"><code>displaySensorData(float temp, float hum)</code></h3>
+<pre><code class="language-cpp">349 | void displaySensorData(float temp, float hum) {
+350 |   u8g2.clearBuffer();
+351 |   drawHeaderIP();
+...
+368 |   u8g2.sendBuffer();
+369 | }
+</code></pre>
+<ul>
+<li>作用：清空 OLED 畫布並繪製 IP 標頭、溫濕度數值（含小數點後一位）與對應圖示，最後送出顯示。</li>
+<li>輸入：參數 <code>temp</code>、<code>hum</code>。</li>
+<li>輸出：無回傳值；更新 OLED 實體螢幕畫面。</li>
+<li>關鍵行： 第 <a class="lr" href="#L350" data-a="350" data-b="351">350–351</a> 行 清空並畫標頭； 第 <a class="lr" href="#L358" data-a="358" data-b="366">358–366</a> 行 輸出文字與呼叫符號函式； 第 <a class="lr" href="#L368" data-a="368" data-b="368">368</a> 行 送出畫面。</li>
+<li>練習：為什麼溫度與濕度用 <code>u8g2.print()</code>（ 第 <a class="lr" href="#L357" data-a="357" data-b="365">357–365</a> 行 ），而不是像標頭一樣用 <code>u8g2.drawStr()</code>？
+  答：因為 <code>u8g2.print()</code> 可直接印出浮點數並指定小數位數（<code>temp, 1</code>），且搭配 <code>enableUTF8Print()</code>（ 第 <a class="lr" href="#L464" data-a="464" data-b="464">464</a> 行 ）能正確顯示 UTF-8 符號 <code>°C</code>。</li>
+</ul>
+<h3 id="displayerror"><code>displayError()</code></h3>
+<p class="ex">對照程式：第 <a class="lr" href="#L371" data-a="371" data-b="378">371–378</a> 行</p>
+<ul>
+<li>作用：當感測器讀取失敗時，在 OLED 顯示 IP 標頭與 <code>"DHT22 Read Failed!"</code> 錯誤訊息。</li>
+<li>輸入：無。</li>
+<li>輸出：無回傳值；更新 OLED 實體螢幕畫面。</li>
+<li>關鍵行： 第 <a class="lr" href="#L372" data-a="372" data-b="373">372–373</a> 行 清空畫布並保留 IP 標頭； 第 <a class="lr" href="#L375" data-a="375" data-b="376">375–376</a> 行 寫入兩行錯誤訊息； 第 <a class="lr" href="#L377" data-a="377" data-b="377">377</a> 行 送出畫面。</li>
+<li>練習：感測器讀取失敗時，原本畫面上顯示的 IP 位址會一起消失嗎？
+  答：不會消失，因為 第 <a class="lr" href="#L373" data-a="373" data-b="373">373</a> 行 還是有呼叫 <code>drawHeaderIP()</code> 重新畫出上方狀態列。</li>
+</ul>
+<h3 id="buildstatusjson"><code>buildStatusJson()</code></h3>
+<pre><code class="language-cpp">380 | String buildStatusJson() {
+381 |   char json[512];
+382 |   String ip = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP().toString() : &quot;0.0.0.0&quot;;
+...
+414 |   return String(json);
+415 | }
+</code></pre>
+<ul>
+<li>作用：收集感測器狀態與 ESP32 晶片、網路、記憶體資訊，組裝成單一 JSON 字串回傳。</li>
+<li>輸入：無參數；讀取全域變數 <code>sensorOk</code>、<code>currentTemp</code>、<code>currentHum</code>、<code>WIFI_SSID</code>，以及 <code>WiFi</code>、<code>ESP</code>、<code>millis()</code>。</li>
+<li>輸出：回傳組裝完成的 <code>String</code>（JSON 格式）。</li>
+<li>關鍵行： 第 <a class="lr" href="#L381" data-a="381" data-b="381">381</a> 行 宣告 512 bytes 緩衝區； 第 <a class="lr" href="#L386" data-a="386" data-b="412">386–412</a> 行 用 <code>snprintf()</code> 格式化所有欄位； 第 <a class="lr" href="#L414" data-a="414" data-b="414">414</a> 行 轉成 <code>String</code> 回傳。</li>
+<li>練習：如果尚未連上 Wi-Fi，JSON 裡的 <code>ip</code> 和 <code>rssi</code> 會是什麼值？
+  答：依據 第 <a class="lr" href="#L382" data-a="382" data-b="382">382</a> 行 與 第 <a class="lr" href="#L384" data-a="384" data-b="384">384</a> 行 ，<code>ip</code> 會是 <code>"0.0.0.0"</code>，<code>rssi</code> 會是 <code>0</code>。</li>
+</ul>
+<h3 id="onwebsocketeventuint8_t-num-wstype_t-type-uint8_t-payload-size_t-length"><code>onWebSocketEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length)</code></h3>
+<p class="ex">對照程式：第 <a class="lr" href="#L417" data-a="417" data-b="422">417–422</a> 行</p>
+<ul>
+<li>作用：當有瀏覽器剛連上 WebSocket 時，立刻傳送目前最新一份 JSON 狀態給該客戶端。</li>
+<li>輸入：參數 <code>num</code>（客戶端編號）、<code>type</code>（事件類型）、<code>payload</code>、<code>length</code>（後兩者未使用）。</li>
+<li>輸出：無回傳值；透過 <code>webSocket.sendTXT()</code> 傳送資料給編號 <code>num</code> 的客戶端。</li>
+<li>關鍵行： 第 <a class="lr" href="#L418" data-a="418" data-b="421">418–421</a> 行 只處理 <code>WStype_CONNECTED</code> 事件並單播 JSON。</li>
+<li>練習：為什麼剛連上時要另外送一次 JSON，不能等 <code>loop()</code> 的 2 秒廣播就好？
+  答：若剛開網頁就剛好錯過廣播，使用者最多要等近 2 秒才會看到數字（期間顯示 <code>-- °C</code>），連上即送能讓網頁瞬間顯示最新狀態。</li>
+</ul>
+<h3 id="connectwifi"><code>connectWiFi()</code></h3>
+<pre><code class="language-cpp">424 | void connectWiFi() {
+425 |   WiFi.mode(WIFI_STA);
+426 |   WiFi.begin(WIFI_SSID, WIFI_PASS);
+...
+457 |   delay(2000);
+458 | }
+</code></pre>
+<ul>
+<li>作用：以工作站模式連線至指定 Wi-Fi，期間在 OLED 顯示進度點，最多嘗試 15 秒並顯示成功 IP 或失敗訊息。</li>
+<li>輸入：無參數；讀取常數 <code>WIFI_SSID</code>、<code>WIFI_PASS</code> 與 <code>WiFi.status()</code>。</li>
+<li>輸出：無回傳值；設定 <code>WiFi</code> 連線狀態並更新 OLED 畫面。</li>
+<li>關鍵行： 第 <a class="lr" href="#L425" data-a="425" data-b="426">425–426</a> 行 發起連線； 第 <a class="lr" href="#L431" data-a="431" data-b="444">431–444</a> 行 等待連線與動畫迴圈； 第 <a class="lr" href="#L448" data-a="448" data-b="457">448–457</a> 行 顯示最終結果並停留 2 秒。</li>
+<li>練習：如果 Wi-Fi 密碼設錯，這個函式總共會花大約幾秒才結束？
+  答：大約 17 秒（<code>while</code> 迴圈最多 15 秒加上最後 第 <a class="lr" href="#L457" data-a="457" data-b="457">457</a> 行 的 <code>delay(2000)</code> 2 秒）。</li>
+</ul>
+<h2 id="8">8. 資料流與變數追蹤</h2>
+<h3 id="_17">資料流向圖</h3>
+<pre class="mermaid">flowchart LR
+    DHT[&quot;DHT22 感測器&quot;] --&gt;|&quot;readHumidity / readTemperature&quot;| LocalVars[&quot;區域變數 humidity / temperature&quot;]
+    LocalVars --&gt;|&quot;isnan 檢查失敗&quot;| ErrBranch[&quot;sensorOk = false&quot;]
+    ErrBranch --&gt; OLED_Err[&quot;displayError() 顯示錯誤&quot;]
+    LocalVars --&gt;|&quot;isnan 檢查成功&quot;| OkBranch[&quot;寫入 currentTemp / currentHum / sensorOk = true&quot;]
+    OkBranch --&gt; OLED_Ok[&quot;displaySensorData() 顯示數值與圖示&quot;]
+    OkBranch --&gt; Json[&quot;buildStatusJson()&quot;]
+    ErrBranch --&gt; Json
+    ESP[&quot;ESP / WiFi / millis 系統資訊&quot;] --&gt; Json
+    Json --&gt;|&quot;broadcastTXT 或 sendTXT&quot;| WS[&quot;WebSocket 客戶端 (瀏覽器 updateUI)&quot;]
+</pre>
+<h3 id="_18">資料旅程表</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>資料從哪裡到哪裡</th>
+<th>行號</th>
+<th>發生什麼事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>DHT22 硬體 → <code>humidity</code>、<code>temperature</code></td>
+<td>第 <a class="lr" href="#L495" data-a="495" data-b="496">495–496</a> 行</td>
+<td>透過單線通訊讀取目前濕度與攝氏溫度</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>humidity</code>、<code>temperature</code> → 全域變數</td>
+<td>第 <a class="lr" href="#L498" data-a="498" data-b="505">498–505</a> 行</td>
+<td>若非 <code>NaN</code> 則寫入 <code>currentTemp</code>、<code>currentHum</code> 並設 <code>sensorOk = true</code>，否則設 <code>sensorOk = false</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>全域變數 → <code>u8g2</code> 緩衝區 → OLED</td>
+<td>第 <a class="lr" href="#L500" data-a="500" data-b="500">500</a>、<a class="lr" href="#L505" data-a="505" data-b="505">505</a> 行</td>
+<td>依成功或失敗呼叫對應顯示函式更新 OLED</td>
+</tr>
+<tr>
+<td>4</td>
+<td>全域變數 + <code>ESP</code>/<code>WiFi</code>/<code>millis()</code> → <code>json</code></td>
+<td>第 <a class="lr" href="#L509" data-a="509" data-b="509">509</a> 行 （ 第 <a class="lr" href="#L380" data-a="380" data-b="415">380–415</a> 行 ）</td>
+<td>透過 <code>snprintf()</code> 格式化為單一 JSON 字串</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>json</code> → WebSocket → 瀏覽器 DOM</td>
+<td>第 <a class="lr" href="#L510" data-a="510" data-b="510">510</a> 行 、 第 <a class="lr" href="#L257" data-a="257" data-b="260">257–260</a> 行</td>
+<td>ESP32 廣播後，瀏覽器 <code>ws.onmessage</code> 解析 JSON 並呼叫 <code>updateUI(data)</code> 更新網頁畫面</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="1-vs">變數追蹤表 1：一次輸入造成的變化（感測器讀取成功 vs 失敗）</h3>
+<p>假設初始狀態：<code>lastReadTime = 0</code>、<code>currentTemp = 0.0</code>、<code>currentHum = 0.0</code>、<code>sensorOk = false</code>，此時 <code>millis()</code> 為 <code>18000</code>。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>情境</th>
+<th>行號</th>
+<th><code>lastReadTime</code></th>
+<th><code>humidity</code></th>
+<th><code>temperature</code></th>
+<th><code>sensorOk</code></th>
+<th><code>currentTemp</code></th>
+<th><code>currentHum</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>進入前</td>
+<td>第 <a class="lr" href="#L491" data-a="491" data-b="491">491</a> 行</td>
+<td>0</td>
+<td>-</td>
+<td>-</td>
+<td>false</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr>
+<td>情境 A：讀到 62.5%, 29.1°C</td>
+<td>第 <a class="lr" href="#L493" data-a="493" data-b="505">493–505</a> 行</td>
+<td>18000</td>
+<td>62.5</td>
+<td>29.1</td>
+<td>true</td>
+<td>29.1</td>
+<td>62.5</td>
+</tr>
+<tr>
+<td>情境 B：感測器鬆脫（NaN）</td>
+<td>第 <a class="lr" href="#L493" data-a="493" data-b="500">493–500</a> 行</td>
+<td>18000</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>false</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2_1">變數追蹤表 2：跨圈變化（時間控制與狀態延續）</h3>
+<p>承上表情境 A 後，假設在第 20000 毫秒時感測器突然失敗一次，接著在第 22000 毫秒恢復為 <code>58.0%</code>, <code>25.0°C</code>。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>圈數 / 時間 <code>now</code></th>
+<th>條件 第 <a class="lr" href="#L492" data-a="492" data-b="492">492</a> 行</th>
+<th><code>lastReadTime</code></th>
+<th><code>sensorOk</code></th>
+<th><code>currentTemp</code></th>
+<th><code>currentHum</code></th>
+<th>JSON 輸出重點</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>now = 18500</code></td>
+<td>false（差 500 &lt; 2000）</td>
+<td>18000</td>
+<td>true</td>
+<td>29.1</td>
+<td>62.5</td>
+<td>不廣播</td>
+</tr>
+<tr>
+<td><code>now = 20000</code></td>
+<td>true（差 2000 &gt;= 2000）</td>
+<td>20000</td>
+<td>false</td>
+<td>29.1（保留舊值）</td>
+<td>62.5（保留舊值）</td>
+<td><code>"sensorOk":false,"temp":29.1,"hum":62.5</code></td>
+</tr>
+<tr>
+<td><code>now = 22000</code></td>
+<td>true（差 2000 &gt;= 2000）</td>
+<td>22000</td>
+<td>true</td>
+<td>25.0</td>
+<td>58.0</td>
+<td><code>"sensorOk":true,"temp":25.0,"hum":58.0</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="3connectwifi">變數追蹤表 3：函式內部區域變數逐行追蹤（<code>connectWiFi()</code>）</h3>
+<p>假設 Wi-Fi 在第 2 次迴圈（約 1000 ms 後）連線成功，取得 IP <code>192.168.1.50</code>。</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>行號</th>
+<th>變數 <code>startAttempt</code></th>
+<th><code>dots</code></th>
+<th><code>i</code></th>
+<th><code>progress</code></th>
+<th>畫面 / 動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 <a class="lr" href="#L428" data-a="428" data-b="429">428–429</a> 行</td>
+<td>1200</td>
+<td>0</td>
+<td>-</td>
+<td>-</td>
+<td>記錄起點時間 1200</td>
+</tr>
+<tr>
+<td>第 <a class="lr" href="#L431" data-a="431" data-b="431">431</a> 行（第1圈）</td>
+<td>1200</td>
+<td>0</td>
+<td>-</td>
+<td>-</td>
+<td>尚未連線且 <code>1200-1200 &lt; 15000</code>，進入迴圈</td>
+</tr>
+<tr>
+<td>第 <a class="lr" href="#L437" data-a="437" data-b="438">437–438</a> 行</td>
+<td>1200</td>
+<td>0</td>
+<td>0 → 1</td>
+<td><code>"."</code></td>
+<td><code>i=0</code> 跑一次，畫出 <code>"."</code></td>
+</tr>
+<tr>
+<td>第 <a class="lr" href="#L442" data-a="442" data-b="443">442–443</a> 行</td>
+<td>1200</td>
+<td>1</td>
+<td>-</td>
+<td>-</td>
+<td>等待 500ms</td>
+</tr>
+<tr>
+<td>第 <a class="lr" href="#L431" data-a="431" data-b="431">431</a> 行（第2圈）</td>
+<td>1200</td>
+<td>1</td>
+<td>-</td>
+<td>-</td>
+<td>假設此時仍未連上，進入第 2 圈</td>
+</tr>
+<tr>
+<td>第 <a class="lr" href="#L437" data-a="437" data-b="438">437–438</a> 行</td>
+<td>1200</td>
+<td>1</td>
+<td>0 → 1 → 2</td>
+<td><code>".."</code></td>
+<td>畫出 <code>".."</code></td>
+</tr>
+<tr>
+<td>第 <a class="lr" href="#L442" data-a="442" data-b="443">442–443</a> 行</td>
+<td>1200</td>
+<td>2</td>
+<td>-</td>
+<td>-</td>
+<td>等待 500ms，期間連上 Wi-Fi</td>
+</tr>
+<tr>
+<td>第 <a class="lr" href="#L431" data-a="431" data-b="431">431</a> 行（第3次檢查）</td>
+<td>1200</td>
+<td>2</td>
+<td>-</td>
+<td>-</td>
+<td><code>WiFi.status() == WL_CONNECTED</code>，離開 <code>while</code></td>
+</tr>
+<tr>
+<td>第 <a class="lr" href="#L448" data-a="448" data-b="457">448–457</a> 行</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>OLED 顯示 <code>"WiFi Connected!"</code> 與 <code>192.168.1.50</code> 並停留 2 秒</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_19">暫時不一致或意外改寫的時間點</h3>
+<ul>
+<li>觀察追蹤表 2：當感測器讀取失敗時（ 第 <a class="lr" href="#L499" data-a="499" data-b="499">499</a> 行 ），<code>sensorOk</code> 變成 <code>false</code>，但 <code>currentTemp</code> 與 <code>currentHum</code> <strong>沒有歸零或清除</strong>，仍保留上一次的數值。雖然網頁端（ 第 <a class="lr" href="#L208" data-a="208" data-b="208">208</a> 行 ）與 OLED（ 第 <a class="lr" href="#L500" data-a="500" data-b="500">500</a> 行 ）都會先看 <code>sensorOk</code> 或直接呼叫 <code>displayError()</code> 而不會顯示舊值，但 JSON 裡仍帶著舊的數字。</li>
+<li>若有瀏覽器在 <code>setup()</code> 剛啟動 <code>webSocket</code>（ 第 <a class="lr" href="#L483" data-a="483" data-b="483">483</a> 行 ）到第一圈 <code>loop()</code> 執行 第 <a class="lr" href="#L495" data-a="495" data-b="495">495</a> 行 之間的極短瞬間連上，此時 <code>sensorOk</code> 為初值 <code>false</code>，網頁會短暫看到 1~2 秒的 <code>"DHT22 讀取失敗"</code>，直到第一圈 <code>loop()</code> 跑完才變正常。</li>
+</ul>
+<h3 id="_20">練習題</h3>
+<ol>
+<li>若把 第 <a class="lr" href="#L28" data-a="28" data-b="28">28</a> 行 的初值改成 <code>unsigned long lastReadTime = 1;</code>，開機進到 <code>loop()</code> 的第一圈會立刻讀取 DHT22 嗎？（假設剛進 <code>loop()</code> 時 <code>millis()</code> 為 <code>18500</code>）
+   答：會立刻讀取。因為 <code>18500 - 1 = 18499 &gt;= 2000</code> 為真（ 第 <a class="lr" href="#L492" data-a="492" data-b="492">492</a> 行 ），即使 <code>lastReadTime == 0</code> 為假，整個 OR 條件依然成立。</li>
+<li>在 <code>connectWiFi()</code>（ 第 <a class="lr" href="#L442" data-a="442" data-b="442">442</a> 行 ）中，當 <code>dots</code> 變成 <code>5</code> 之後，下一次執行 <code>dots = (dots + 1) % 6;</code> 會變成多少？最多會印出幾個點？
+   答：<code>(5 + 1) % 6 = 0</code>，所以會歸零。當 <code>dots = 5</code> 時， 第 <a class="lr" href="#L438" data-a="438" data-b="438">438</a> 行 的 <code>for (int i = 0; i &lt;= 5; i++)</code> 會跑 <code>0, 1, 2, 3, 4, 5</code> 共 6 次，因此畫面上最多會印出 6 個點（<code>"......"</code>）。</li>
+</ol>
+<h2 id="9">9. 查證與問題</h2>
+<h3 id="_21">錯誤</h3>
+<p>本程式在靜態閱讀下<strong>沒有發現必定導致當機或邏輯崩潰的嚴重錯誤</strong>，整體結構清晰且能正常編譯邏輯。</p>
+<h3 id="_22">風險</h3>
+<ul>
+<li>
+<p><strong>Q1｜Wi-Fi 斷線後不會自動重連</strong>
+  行號： 第 <a class="lr" href="#L424" data-a="424" data-b="458">424–458</a> 行 、 第 <a class="lr" href="#L487" data-a="487" data-b="512">487–512</a> 行 。
+  現象：<code>connectWiFi()</code> 只在 <code>setup()</code> 呼叫一次；進入 <code>loop()</code> 後若路由器重開或訊號斷線，程式不會重新呼叫連線。
+  為什麼是問題：ESP32 在無人看管的 IoT 場域一旦斷線就會永遠處於離線狀態（<span class="tbc">待查證</span>：ESP32 Arduino Core 預設是否開啟 <code>WiFi.setAutoReconnect(true)</code> 及其在斷線重連失敗後的行為）。
+  驗證方法：在連線運作中關閉基地台 30 秒再開啟，觀察 OLED 上方 IP 是否恢復或持續顯示 <code>"WiFi Disconnected"</code>。</p>
+</li>
+<li>
+<p><strong>Q2｜JSON 緩衝區大小固定 512 bytes，擴充欄位時可能截斷</strong>
+  行號： 第 <a class="lr" href="#L381" data-a="381" data-b="381">381</a>、<a class="lr" href="#L386" data-a="386" data-b="412">386–412</a> 行 。
+  現象：<code>char json[512];</code> 以 <code>snprintf()</code> 寫入 18 個欄位，目前實測約 300 多字元雖足夠，但若日後 <code>WIFI_SSID</code> 較長或新增欄位，可能超過 511 字元而被 <code>snprintf()</code> 截斷，導致前端 <code>JSON.parse()</code> 失敗（ 第 <a class="lr" href="#L259" data-a="259" data-b="263">259–263</a> 行 ）。
+  為什麼是問題：截斷後的 JSON 缺少結尾 <code>}</code>，網頁會完全無法更新。
+  驗證方法：將 <code>WIFI_SSID</code> 暫時改為超長測試字串或新增數個欄位，觀察瀏覽器開發者工具 Console 是否印出 <code>"JSON 解析錯誤"</code>。</p>
+</li>
+<li>
+<p><strong>Q3｜<code>buildStatusJson()</code> 內頻繁建立動態 <code>String</code> 可能造成 Heap 碎片化</strong>
+  行號： 第 <a class="lr" href="#L380" data-a="380" data-b="380">380</a>、<a class="lr" href="#L382" data-a="382" data-b="382">382</a>、<a class="lr" href="#L383" data-a="383" data-b="383">383</a>、<a class="lr" href="#L414" data-a="414" data-b="414">414</a>、<a class="lr" href="#L509" data-a="509" data-b="509">509</a> 行 。
+  現象：每 2 秒呼叫一次 <code>buildStatusJson()</code>，每次都會配置多個區域 <code>String</code> 並回傳一個新的 <code>String</code>。
+  為什麼是問題：在長期運作（數天至數週）的嵌入式裝置上，頻繁配置與釋放動態記憶體容易導致 Heap 碎片化（<span class="tbc">待查證</span>：實際連續運行數日的 <code>minFreeHeap</code> 下降幅度）。
+  驗證方法：持續開機運行數小時，透過網頁上的「歷史最小可用 Heap」（<code>minFreeHeap</code>）欄位觀察可用記憶體是否持續降低。</p>
+</li>
+</ul>
+<h3 id="_23">錯誤處理</h3>
+<ul>
+<li><strong>正面示範</strong>： 第 <a class="lr" href="#L498" data-a="498" data-b="500">498–500</a> 行 與網頁 第 <a class="lr" href="#L208" data-a="208" data-b="224">208–224</a> 行 都有完整檢查 <code>isnan()</code> 並透過 <code>sensorOk</code> 回報失敗狀態，沒有把錯誤吞掉。</li>
+<li><strong>Q4｜Wi-Fi 連線失敗時僅顯示提示，未提供 AP 配網或重試機制</strong>
+  行號： 第 <a class="lr" href="#L452" data-a="452" data-b="455">452–455</a> 行 。
+  現象：若 15 秒內沒連上，顯示 <code>"Check SSID/Password"</code> 2 秒後就直接進入 <code>loop()</code> 繼續跑單機顯示。
+  為什麼是問題：雖然 OLED 仍能看溫濕度，但網路功能完全失效且沒有提示使用者如何重試。
+  驗證方法：故意將 <code>WIFI_PASS</code> 改錯一碼燒錄測試，觀察 17 秒後的系統行為。</li>
+</ul>
+<h3 id="_24">資源與時間</h3>
+<ul>
+<li>
+<p><strong>Q5｜<code>setup()</code> 與 <code>connectWiFi()</code> 使用阻塞式 <code>delay()</code></strong>
+  行號： 第 <a class="lr" href="#L443" data-a="443" data-b="443">443</a>、<a class="lr" href="#L457" data-a="457" data-b="457">457</a>、<a class="lr" href="#L471" data-a="471" data-b="471">471</a> 行 。
+  現象：開機 <code>hello</code> 等 1 秒、Wi-Fi 連線中每 500ms 卡一次、結果顯示等 2 秒。
+  為什麼是問題：若在 <code>setup()</code> 中只是啟動流程尚可接受，但連線期間共會卡住最多 17 秒無法做其他事；<code>loop()</code> 本身則已正確改用非阻塞 <code>millis()</code>，表現良好。
+  驗證方法：計時從按下 Reset 鈕到 OLED 第一次出現溫濕度數值的總秒數。</p>
+</li>
+<li>
+<p><strong>Q6｜開機啟動 <code>Serial.begin(115200)</code> 卻完全沒有序列埠輸出</strong>
+  行號： 第 <a class="lr" href="#L461" data-a="461" data-b="461">461</a> 行 。
+  現象：初始化了序列埠，但全檔案找不到任何 <code>Serial.print</code> 或 <code>Serial.println</code>。
+  為什麼是問題：除錯時若沒有接 OLED 螢幕，序列埠監控視窗會一片空白，無法得知目前卡在哪一步或 IP 是多少。
+  驗證方法：打開 Arduino IDE 序列埠監控視窗（115200 baud）並按開發板 Reset 鈕，觀察視窗是否完全無輸出。</p>
+</li>
+</ul>
+<h3 id="_25">硬體介面</h3>
+<ul>
+<li><strong>Q7｜DHT22 上拉電阻與電源雜訊未在註解說明</strong>
+  行號： 第 <a class="lr" href="#L17" data-a="17" data-b="20">17–20</a> 行 。
+  現象：程式假設 GPIO 16 接有 DHT22，但未說明使用的是 3-pin 模組（通常內建上拉電阻）還是 4-pin 裸晶片（需外接 4.7kΩ–10kΩ 上拉電阻）。
+  為什麼是問題：初學者若用 4-pin 裸元件直接接 GPIO 16，極易頻繁出現 <code>"DHT22 Read Failed!"</code>。
+  驗證方法：確認實體電路的 DHT22 腳位與上拉電阻配置（<span class="tbc">待查證</span>實體接線）。</li>
+</ul>
+<h3 id="_26">相依性</h3>
+<ul>
+<li><strong>Q8｜未記錄第三方函式庫版本與開發板套件版本</strong>
+  行號： 第 <a class="lr" href="#L5" data-a="5" data-b="7">5–7</a>、<a class="lr" href="#L17" data-a="17" data-b="17">17</a> 行 。
+  現象：只寫了函式庫名稱與 <code>Adafruit DHT-sensor-library</code>，未標明測試通過的版本號（例如 <code>U8g2</code>、<code>WebSockets</code>、<code>esp32</code> core 版本）。
+  為什麼是問題：不同版本的 <code>WebSocketsServer</code> 或 <code>ESP</code> API（例如 <code>ESP.getChipModel()</code> 在極早期 ESP32 Core 版本不存在）可能導致編譯失敗。
+  驗證方法：檢查 Arduino IDE 的 Library Manager 與 Boards Manager 已安裝版本並記錄於註解。</li>
+</ul>
+<h3 id="_27">不一致</h3>
+<ul>
+<li><strong>Q9｜OLED 畫溫度時使用 <code>drawTempSymbol</code>，但網頁端沒有對應的狀態圖示，僅有文字</strong>
+  行號： 第 <a class="lr" href="#L212" data-a="212" data-b="218">212–218</a> 行 、 第 <a class="lr" href="#L284" data-a="284" data-b="336">284–336</a> 行 。
+  現象：兩邊門檻完全一致（<code>&gt; 28</code>、<code>&gt; 70</code> 等），但呈現方式不同，且門檻數字寫死在前後端兩處（魔術數字）。
+  為什麼是問題：未來若想把「炎熱」標準從 28°C 改成 30°C，必須同時修改 C++ 與嵌入式 HTML 的 JS 兩處，容易漏改造成兩邊狀態不同步。
+  驗證方法：搜尋全檔 <code>28</code>、<code>18</code>、<code>70</code>、<code>40</code>，確認前後端各自寫死一份。</li>
+</ul>
+<h3 id="_28">可讀性</h3>
+<ul>
+<li><strong>Q10｜缺少函式說明註解（docstring）與魔術數字集中定義</strong>
+  行號： 第 <a class="lr" href="#L284" data-a="284" data-b="458">284–458</a> 行 。
+  現象：僅 <code>drawTempSymbol</code> 與 <code>drawHumSymbol</code> 有一行註解，其餘 6 個自訂函式皆無說明；且 <code>15000</code>（連線超時）、<code>28.0</code>、<code>18.0</code>、<code>70.0</code>、<code>40.0</code> 等數值散落在程式碼中。
+  為什麼是問題：對初學者來說，不進去看函式內容就不容易一眼掌握參數意義與可調整的設定值。
+  驗證方法：閱讀 第 <a class="lr" href="#L338" data-a="338" data-b="458">338–458</a> 行 函式定義前是否有用途與參數說明。</li>
+</ul>
+<h3 id="_29">安全性</h3>
+<ul>
+<li><strong>Q11｜Wi-Fi SSID 與密碼明文寫死在原始碼中</strong>
+  行號： 第 <a class="lr" href="#L10" data-a="10" data-b="11">10–11</a> 行 。
+  現象：<code>WIFI_SSID = "YOUR_WIFI_SSID"</code> 與 <code>WIFI_PASS = "YOUR_WIFI_PASSWORD"</code> 直接以明文寫在 <code>iot.ino</code> 內。
+  為什麼是問題：若將程式上傳至 GitHub 等公開平台，網路密碼會直接外洩。
+  驗證方法：檢視 第 <a class="lr" href="#L10" data-a="10" data-b="11">10–11</a> 行 內容。</li>
+</ul>
+<h3 id="_30">測試</h3>
+<p>本專案沒有測試檔（Arduino 單檔常見情況）。若有單元測試，可自動抓到 <code>buildStatusJson()</code> 在長字串下的緩衝區邊界問題（Q2）與溫濕度臨界值判斷。</p>
+<h3 id="_31">看起來可疑、其實正確</h3>
+<ul>
+<li><strong><code>lastReadTime == 0</code> 與 <code>now - lastReadTime &gt;= READ_INTERVAL_MS</code> 並用</strong>（ 第 <a class="lr" href="#L492" data-a="492" data-b="492">492</a> 行 ）：初看可能覺得多此一舉，但若剛開機時 <code>connectWiFi()</code> 秒連成功且 <code>millis()</code> 剛好小於 2000，加上 <code>lastReadTime == 0</code> 就能保證進 <code>loop()</code> 第一圈立刻讀一次感測器，不用乾等。</li>
+<li><strong>使用 <code>server.send_P(200, "text/html", INDEX_HTML)</code></strong>（ 第 <a class="lr" href="#L478" data-a="478" data-b="478">478</a> 行 ）：初看可能不熟 <code>_P</code> 結尾，這是專門搭配 第 <a class="lr" href="#L35" data-a="35" data-b="35">35</a> 行 <code>PROGMEM</code> 的寫法，能直接從 Flash 傳送大段網頁字串而不用先複製進珍貴的 RAM。</li>
+<li><strong><code>onWebSocketEvent</code> 未使用的參數 <code>payload</code> 與 <code>length</code></strong>（ 第 <a class="lr" href="#L417" data-a="417" data-b="417">417</a> 行 ）：雖然函式內沒用到這兩個參數，但這是 <code>WebSocketsServer::onEvent()</code> 規定的標準回呼函式簽名，不能刪減參數。</li>
+</ul>
+<h3 id="_32">測試案例表</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>編號</th>
+<th>輸入或操作</th>
+<th>預期結果</th>
+<th>依據的行號</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>正常讀取：溫度 25.0°C、濕度 55.0%</td>
+<td>OLED 顯示數值與笑臉、打勾；網頁顯示「舒適」「適中」</td>
+<td>第 <a class="lr" href="#L214" data-a="214" data-b="214">214</a>、<a class="lr" href="#L218" data-a="218" data-b="218">218</a>、<a class="lr" href="#L306" data-a="306" data-b="306">306</a>、<a class="lr" href="#L331" data-a="331" data-b="331">331</a>、<a class="lr" href="#L502" data-a="502" data-b="506">502–506</a> 行</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>邊界值：溫度剛好 28.0°C、濕度剛好 70.0%</td>
+<td>OLED 顯示笑臉與打勾（因條件為嚴格大於 <code>&gt;</code>）；網頁顯示「舒適」「適中」</td>
+<td>第 <a class="lr" href="#L212" data-a="212" data-b="212">212</a>、<a class="lr" href="#L216" data-a="216" data-b="216">216</a>、<a class="lr" href="#L288" data-a="288" data-b="288">288</a>、<a class="lr" href="#L321" data-a="321" data-b="321">321</a> 行</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>邊界值：溫度 28.1°C、濕度 39.9%</td>
+<td>OLED 顯示太陽與驚嘆號；網頁顯示「炎熱」「乾燥」</td>
+<td>第 <a class="lr" href="#L212" data-a="212" data-b="212">212</a>、<a class="lr" href="#L217" data-a="217" data-b="217">217</a>、<a class="lr" href="#L288" data-a="288" data-b="288">288</a>、<a class="lr" href="#L325" data-a="325" data-b="325">325</a> 行</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>失敗情況：拔除 DHT22 資料線（讀出 <code>NaN</code>）</td>
+<td><code>sensorOk</code> 變 <code>false</code>；OLED 顯示 <code>DHT22 Read Failed!</code>；網頁顯示 <code>Error</code></td>
+<td>第 <a class="lr" href="#L219" data-a="219" data-b="224">219–224</a>、<a class="lr" href="#L371" data-a="371" data-b="378">371–378</a>、<a class="lr" href="#L498" data-a="498" data-b="500">498–500</a> 行</td>
+</tr>
+<tr>
+<td>T5</td>
+<td>失敗情況：Wi-Fi 密碼錯誤</td>
+<td>嘗試 15 秒後 OLED 顯示 <code>WiFi Connect Failed</code> 2 秒，接著進入 <code>loop()</code> 顯示 <code>WiFi Disconnected</code></td>
+<td>第 <a class="lr" href="#L344" data-a="344" data-b="344">344</a>、<a class="lr" href="#L431" data-a="431" data-b="431">431</a>、<a class="lr" href="#L452" data-a="452" data-b="457">452–457</a> 行</td>
+</tr>
+<tr>
+<td>T6</td>
+<td>瀏覽器開啟網頁後等待超過 2 秒</td>
+<td>連上瞬間收到第一份 JSON，之後每 2 秒自動更新一次「運行時間」與感測數值</td>
+<td>第 <a class="lr" href="#L257" data-a="257" data-b="260">257–260</a>、<a class="lr" href="#L418" data-a="418" data-b="421">418–421</a>、<a class="lr" href="#L492" data-a="492" data-b="492">492</a>、<a class="lr" href="#L510" data-a="510" data-b="510">510</a> 行</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_33">審查結論</h3>
+<p>這是一支架構非常乾淨、實用的 ESP32 物聯網教學範例：成功結合了非阻塞定時讀取、<code>PROGMEM</code> 省記憶體網頁、以及 WebSocket 即時推播。主要改進空間在於「斷線後的韌性」與「設定值集中管理」。</p>
+<p>建議優先序：
+1. <strong>高優先</strong>：Q11（分享程式碼前先移除真實 Wi-Fi 密碼）、Q1（加上斷線重連保護）。
+2. <strong>中優先</strong>：Q6（補上關鍵步驟的序列埠除錯訊息）、Q9 &amp; Q10（集中定義溫濕度門檻常數並補齊函式說明）。
+3. <strong>低優先</strong>：Q2 &amp; Q3（改用 <code>char[]</code> 全域或靜態緩衝區減少 <code>String</code> 配置並加上長度檢查）、Q8（標註函式庫版本）。</p>
+<h2 id="10">10. 改進</h2>
+<h3 id="_34">工程角度（好讀、好改）</h3>
+<h4 id="1-q9q10">1. 抽出溫濕度門檻常數與連線超時常數（對應 Q9、Q10）</h4>
+<ul>
+<li>改什麼：將散落在程式中的 <code>28.0</code>、<code>18.0</code>、<code>70.0</code>、<code>40.0</code>、<code>15000</code> 集中宣告為檔案開頭的 <code>const</code> 常數，並在註解說明用途。</li>
+<li>為什麼：集中管理後，要調整舒適度門檻或連線超時只需改一個地方，不再漏改。</li>
+<li>怎麼驗證：修改常數值後重新編譯，確認 OLED 圖示切換點隨之改變。</li>
+</ul>
+<p>建議修改：</p>
+<pre><code class="language-cpp">// 舒適度判斷門檻與連線超時設定
+const float TEMP_HOT_THRESHOLD = 28.0;
+const float TEMP_COLD_THRESHOLD = 18.0;
+const float HUM_WET_THRESHOLD = 70.0;
+const float HUM_DRY_THRESHOLD = 40.0;
+const unsigned long WIFI_TIMEOUT_MS = 15000;
+</code></pre>
+<h4 id="2-q10">2. 為自訂函式補上說明註解（對應 Q10）</h4>
+<ul>
+<li>改什麼：在 <code>drawHeaderIP()</code>、<code>buildStatusJson()</code>、<code>connectWiFi()</code> 等函式上方加上簡短的註解說明功能、參數與回傳值。</li>
+<li>為什麼：讓初學者不用逐行讀內部實作就能看懂函式角色。</li>
+<li>怎麼驗證：從頭瀏覽函式定義，確認每個函式都有清楚的一句話用途。</li>
+</ul>
+<p>建議修改：</p>
+<pre><code class="language-cpp">/**
+ * 將目前感測器狀態與 ESP32 系統/記憶體資訊組裝為 JSON 字串。
+ * @return 格式化的 JSON 字串（長度上限 511 字元）
+ */
+String buildStatusJson() {
+  // ...
+}
+</code></pre>
+<h4 id="3-wi-fi-q8q11">3. 保護 Wi-Fi 憑證與記錄相依套件版本（對應 Q8、Q11）</h4>
+<ul>
+<li>改什麼：在檔案開頭註解補上測試過的函式庫版本，並將 <code>WIFI_SSID</code> / <code>WIFI_PASS</code> 抽離至獨立的 <code>secrets.h</code>（加入 <code>.gitignore</code>），或使用佔位字串提醒更換。</li>
+<li>為什麼：避免上傳程式碼時意外洩漏密碼，並確保日後他人重現環境時版本一致。</li>
+<li>怎麼驗證：檢查主程式檔中不再出現真實密碼明文。</li>
+</ul>
+<p>建議修改：</p>
+<pre><code class="language-cpp">// 建議將真實帳密移至 secrets.h，主程式僅保留引入：
+// #include &quot;secrets.h&quot;
+const char* WIFI_SSID = &quot;YOUR_WIFI_SSID&quot;;
+const char* WIFI_PASS = &quot;YOUR_WIFI_PASSWORD&quot;;
+</code></pre>
+<h3 id="_35">實際運作角度（跑起來的表現）</h3>
+<h4 id="4-q6">4. 加上序列埠除錯輸出（對應 Q6）</h4>
+<ul>
+<li>改什麼：在 <code>connectWiFi()</code> 與 <code>loop()</code> 讀取失敗時加上 <code>Serial.println()</code> 印出 IP 位址與錯誤提示。</li>
+<li>為什麼：在沒有接 OLED 螢幕或螢幕接觸不良時，仍可透過電腦序列埠確認程式執行狀態與取得網頁 IP。</li>
+<li>怎麼驗證：打開序列埠監控視窗（115200 bps），重開機後應能看到連線結果與 IP。</li>
+</ul>
+<p>建議修改：</p>
+<pre><code class="language-cpp">  if (WiFi.status() == WL_CONNECTED) {
+    Serial.print(&quot;WiFi Connected! IP: &quot;);
+    Serial.println(WiFi.localIP());
+    u8g2.drawStr(0, 18, &quot;WiFi Connected!&quot;);
+    u8g2.drawStr(0, 36, &quot;IP Address:&quot;);
+    u8g2.drawStr(0, 52, WiFi.localIP().toString().c_str());
+  } else {
+    Serial.println(&quot;WiFi Connect Failed!&quot;);
+    u8g2.drawStr(0, 28, &quot;WiFi Connect Failed&quot;);
+    u8g2.drawStr(0, 46, &quot;Check SSID/Password&quot;);
+  }
+</code></pre>
+<h4 id="5-wi-fi-snprintf-q1q2">5. 加上 Wi-Fi 自動重連與 <code>snprintf</code> 溢位警示（對應 Q1、Q2）</h4>
+<ul>
+<li>改什麼：在 <code>connectWiFi()</code> 啟用 <code>WiFi.setAutoReconnect(true)</code>，並在 <code>buildStatusJson()</code> 檢查 <code>snprintf()</code> 回傳值是否超過緩衝區大小。</li>
+<li>為什麼：確保短暫斷線後能自動恢復連線，且當 JSON 欄位過長被截斷時能從序列埠立刻發現。</li>
+<li>怎麼驗證：暫時關閉基地台再重開，觀察能否自動連回；或將 <code>json</code> 緩衝區暫時調小測試是否印出警告。</li>
+</ul>
+<p>建議修改：</p>
+<pre><code class="language-cpp">void connectWiFi() {
+  WiFi.mode(WIFI_STA);
+  WiFi.setAutoReconnect(true);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  // ...
+}
+</code></pre>
+<pre><code class="language-cpp">  int written = snprintf(
+    json, sizeof(json),
+    // ...
+  );
+  if (written &lt; 0 || written &gt;= (int)sizeof(json)) {
+    Serial.println(&quot;Warning: JSON buffer truncated!&quot;);
+  }
+</code></pre>
+<h3 id="_36">建議執行順序</h3>
+<ol>
+<li>先執行 <strong>保護 Wi-Fi 憑證（第 3 項）</strong> 與 <strong>加上序列埠除錯輸出（第 4 項）</strong>，確保開發與分享安全、除錯方便。</li>
+<li>接著執行 <strong>Wi-Fi 自動重連與緩衝區檢查（第 5 項）</strong>，提升長期運作穩定度。</li>
+<li>最後執行 <strong>抽出常數與補齊函式註解（第 1、2 項）</strong>，完成程式碼整理。</li>
+</ol>
+<h2 id="11">11. 應用與延伸</h2>
+<h3 id="_37">動手實驗（預測 → 修改 → 觀察）</h3>
+<ol>
+<li><strong>改變更新頻率</strong>：把 第 <a class="lr" href="#L27" data-a="27" data-b="27">27</a> 行 <code>const unsigned long READ_INTERVAL_MS = 2000;</code> 改成 <code>5000</code>。</li>
+<li>預期結果與原因：OLED 畫面與網頁上的「運行時間」會變成每 5 秒才跳動一次，但網頁連線與開啟速度依然很快，因為 <code>server.handleClient()</code> 和 <code>webSocket.loop()</code> 沒有被卡住，仍每圈都在跑。</li>
+<li><strong>隱藏開機畫面或縮短等待</strong>：把 第 <a class="lr" href="#L471" data-a="471" data-b="471">471</a> 行 <code>delay(1000);</code> 改成 <code>delay(100);</code>。</li>
+<li>預期結果與原因：開機後 <code>"hello"</code> 一閃而過（只停留 0.1 秒），整體開機進入 Wi-Fi 連線的時間快了 0.9 秒。</li>
+<li><strong>測試感測器錯誤畫面</strong>：不改程式，拔掉接在 GPIO 16 的 DHT22 資料線（或將 第 <a class="lr" href="#L18" data-a="18" data-b="18">18</a> 行 <code>#define DHTPIN 16</code> 改成一個空腳位如 <code>17</code>）。</li>
+<li>預期結果與原因：<code>dht.readHumidity()</code> 與 <code>readTemperature()</code> 會回傳 <code>NaN</code>，觸發 第 <a class="lr" href="#L498" data-a="498" data-b="498">498</a> 行 的錯誤分支，OLED 顯示 <code>"DHT22 Read Failed!"</code>，同時網頁溫度濕度變成 <code>"Error"</code>。</li>
+</ol>
+<h3 id="_38">延伸思考</h3>
+<ol>
+<li><strong>為什麼 <code>loop()</code> 裡不能直接寫 <code>delay(2000)</code> 來取代 <code>millis()</code> 計時？</strong>
+   答：如果把 第 <a class="lr" href="#L491" data-a="491" data-b="493">491–493</a> 行 的 <code>millis()</code> 判斷換成在 <code>loop()</code> 最後加上 <code>delay(2000)</code>，ESP32 會整整 2 秒停在原地，這 2 秒內無法執行 第 <a class="lr" href="#L488" data-a="488" data-b="488">488</a> 行 <code>server.handleClient()</code> 與 第 <a class="lr" href="#L489" data-a="489" data-b="489">489</a> 行 <code>webSocket.loop()</code>，導致瀏覽器開網頁會感覺很卡頓甚至連線逾時。驗證方法：暫時把 <code>millis()</code> 改為 <code>delay(2000)</code> 並同時重新整理網頁，觀察載入延遲。</li>
+<li><strong>如果在 <code>buildStatusJson()</code> 裡把 <code>WIFI_SSID</code> 換成一個包含雙引號 <code>"</code> 的 Wi-Fi 名稱，會發生什麼事？</strong>
+   答：在 第 <a class="lr" href="#L389" data-a="389" data-b="389">389</a> 行 <code>"\"ssid\":\"%s\""</code> 中，直接把字串塞進雙引號會破壞 JSON 格式（例如變成 <code>"ssid":"my"wifi"</code>），導致瀏覽器 第 <a class="lr" href="#L259" data-a="259" data-b="259">259</a> 行 <code>JSON.parse()</code> 拋出錯誤而無法更新任何畫面。驗證方法：在測試環境將 <code>WIFI_SSID</code> 暫設為含引號的字串，觀察瀏覽器 Console 的報錯訊息。</li>
+</ol>
+<h3 id="_39">延伸應用</h3>
+<ol>
+<li><strong>新增歷史趨勢折線圖</strong>：在 <code>INDEX_HTML</code>（ 第 <a class="lr" href="#L35" data-a="35" data-b="281">35–281</a> 行 ）引入輕量圖表函式庫（如 Chart.js）或用 HTML <code>&lt;canvas&gt;</code> 自行繪製，每次 <code>ws.onmessage</code> 收到資料時將最近 30 筆溫濕度推進陣列並重繪折線圖。</li>
+<li><strong>超過門檻自動觸發蜂鳴器或繼電器</strong>：在 <code>loop()</code> 的 第 <a class="lr" href="#L505" data-a="505" data-b="505">505</a> 行 之後加入判斷，當 <code>currentTemp &gt; 28.0</code> 時將某個 GPIO（例如控制風扇的繼電器腳位）設為 <code>HIGH</code>，即可從純監控升級為自動溫控系統。</li>
+</ol>
+<h2 id="12">12. 自我檢核與反思</h2>
+<h3 id="_40">自我檢核題</h3>
+<ol>
+<li><strong>結構題</strong>：網頁儀表板 <code>INDEX_HTML</code> 為什麼要加上 <code>PROGMEM</code>（ 第 <a class="lr" href="#L35" data-a="35" data-b="35">35</a> 行 ），且用 <code>server.send_P</code>（ 第 <a class="lr" href="#L478" data-a="478" data-b="478">478</a> 行 ）送出？
+   答：因為 ESP32 的 RAM 空間有限，把長達兩百多行的 HTML 網頁放在 Flash 程式記憶體（<code>PROGMEM</code>）中可以節省寶貴的 RAM，並搭配 <code>send_P()</code> 直接從 Flash 讀取傳送給瀏覽器。</li>
+<li><strong>函式庫題</strong>：為了讓 OLED 螢幕能正確顯示攝氏符號 <code>°C</code>，程式中除了使用支援完整字集的字型 <code>u8g2_font_helvB12_tf</code>（ 第 <a class="lr" href="#L354" data-a="354" data-b="354">354</a> 行 ），還需要在 <code>setup()</code> 呼叫哪一個函式？
+   答：需要呼叫 第 <a class="lr" href="#L464" data-a="464" data-b="464">464</a> 行 的 <code>u8g2.enableUTF8Print();</code>，並搭配 第 <a class="lr" href="#L359" data-a="359" data-b="359">359</a> 行 的 <code>u8g2.print(" °C");</code> 才能正確輸出 UTF-8 字元。</li>
+<li><strong>流程題</strong>：請說明 <code>setup()</code> 中的 <code>connectWiFi()</code>（ 第 <a class="lr" href="#L431" data-a="431" data-b="431">431</a> 行 ）在什麼情況下會結束 <code>while</code> 迴圈？
+   答：有兩種情況會結束：第一是成功連上 Wi-Fi（<code>WiFi.status() == WL_CONNECTED</code>）；第二是嘗試時間達到或超過 15 秒（<code>millis() - startAttempt &gt;= 15000</code>）。</li>
+<li><strong>變數題</strong>：為什麼感測器讀取失敗時（ 第 <a class="lr" href="#L499" data-a="499" data-b="499">499</a> 行 ），程式不需要清空 <code>currentTemp</code> 與 <code>currentHum</code> 也能讓網頁知道資料無效？
+   答：因為程式同時把全域旗標 <code>sensorOk</code> 設為 <code>false</code> 並打包進 JSON；網頁端的 <code>updateUI()</code>（ 第 <a class="lr" href="#L208" data-a="208" data-b="208">208</a> 行 ）會先檢查 <code>data.sensorOk</code>，若為 <code>false</code> 就直接顯示 <code>"Error"</code> 與 <code>"DHT22 讀取失敗"</code>，不會讀取舊的溫度與濕度數值。</li>
+<li><strong>除錯題</strong>：當網頁右上角一直顯示 <code>"WebSocket 已斷線，重連中..."</code>（ 第 <a class="lr" href="#L268" data-a="268" data-b="268">268</a> 行 ），但網頁本身打得開時，應該檢查程式的哪幾個地方？
+   答：應檢查 第 <a class="lr" href="#L24" data-a="24" data-b="24">24</a> 行 <code>WebSocketsServer webSocket(81);</code> 與 第 <a class="lr" href="#L483" data-a="483" data-b="483">483</a> 行 <code>webSocket.begin();</code> 是否正常啟動、 第 <a class="lr" href="#L489" data-a="489" data-b="489">489</a> 行 <code>loop()</code> 中是否有持續呼叫 <code>webSocket.loop()</code>，以及區網防火牆是否阻擋了 Port 81。</li>
+</ol>
+<h3 id="_41">反思（自學參考想法）</h3>
+<ul>
+<li><strong>哪一個問題是只看註解不會發現的？</strong>
+  第 <a class="lr" href="#L461" data-a="461" data-b="461">461</a> 行 <code>Serial.begin(115200);</code> 看起來有啟動序列埠，但實際往下讀才會發現整支程式完全沒有任何 <code>Serial.print()</code> 輸出；另外 第 <a class="lr" href="#L424" data-a="424" data-b="424">424</a> 行 <code>connectWiFi()</code> 沒有斷線重連機制也是看整個 <code>loop()</code> 結構才會發現。</li>
+<li><strong>為什麼前後端要共用同樣的門檻判斷？</strong>
+  OLED 顯示圖示（ 第 <a class="lr" href="#L288" data-a="288" data-b="335">288–335</a> 行 ）與網頁顯示狀態文字（ 第 <a class="lr" href="#L212" data-a="212" data-b="218">212–218</a> 行 ）都各寫了一次 <code>28</code>、<code>18</code>、<code>70</code>、<code>40</code>，實作上更穩健的做法是由 ESP32 端統一計算狀態或把門檻值放進 JSON 傳給前端，確保單一事實來源（Single Source of Truth）。</li>
+<li><strong>這支程式最值得學習的技巧是什麼？</strong>
+  <code>loop()</code> 中結合 <code>millis()</code> 非阻塞定時器與 <code>WebSocketsServer</code> 雙向推播，讓單核心/雙核心微控制器既能定時讀感測器，又能毫秒級回應網頁與 WebSocket 請求。</li>
+</ul>
+
+<details class="publication-archive">
+  <summary>📝 提示詞歷史與變更記錄 (Prompt Archive)</summary>
+  <h2>🔹 [2026-12-01 16:06:32] Codex／GPT-6 變更紀錄</h2>
+  <p><strong>模型/Agent</strong> GPT-6 / Codex</p>
+  <p><strong>Prompt 原文</strong></p>
+  <pre><code>git commit and push</code></pre>
+  <p><strong>變更摘要</strong> 將 Wi‑Fi 設定統一為範例值，更新公開版原始碼連結與教材的列印、複製控制。</p>
+</details>
+</article></main>
+<aside aria-label="原始程式碼">
+<div class="bar"><span>iot.ino</span><span id="where">點右邊的行號看程式，點左邊的行號看說明</span></div>
+<div class="code" id="code"><div class="row" id="L1"><span class="no">1</span><span class="tx">#include &lt;Arduino.h&gt;</span></div><div class="row" id="L2"><span class="no">2</span><span class="tx">#include &lt;Wire.h&gt;</span></div><div class="row" id="L3"><span class="no">3</span><span class="tx">#include &lt;WiFi.h&gt;</span></div><div class="row" id="L4"><span class="no">4</span><span class="tx">#include &lt;WebServer.h&gt;</span></div><div class="row" id="L5"><span class="no">5</span><span class="tx">#include &lt;WebSocketsServer.h&gt;</span></div><div class="row" id="L6"><span class="no">6</span><span class="tx">#include &lt;U8g2lib.h&gt;</span></div><div class="row" id="L7"><span class="no">7</span><span class="tx">#include &lt;DHT.h&gt;</span></div><div class="row" id="L8"><span class="no">8</span><span class="tx"> </span></div><div class="row" id="L9"><span class="no">9</span><span class="tx"><span class="cm">// Wi-Fi 設定</span></span></div><div class="row" id="L10"><span class="no">10</span><span class="tx">const char* WIFI_SSID = &quot;YOUR_WIFI_SSID&quot;;</span></div><div class="row" id="L11"><span class="no">11</span><span class="tx">const char* WIFI_PASS = &quot;YOUR_WIFI_PASSWORD&quot;;</span></div><div class="row" id="L12"><span class="no">12</span><span class="tx"> </span></div><div class="row" id="L13"><span class="no">13</span><span class="tx"><span class="cm">// NodeMCU-32S (ESP32) 預設硬體 I2C 腳位: SDA = GPIO 21, SCL = GPIO 22</span></span></div><div class="row" id="L14"><span class="no">14</span><span class="tx"><span class="cm">// 螢幕規格: SSD1306 I2C 128x64</span></span></div><div class="row" id="L15"><span class="no">15</span><span class="tx">U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE);</span></div><div class="row" id="L16"><span class="no">16</span><span class="tx"> </span></div><div class="row" id="L17"><span class="no">17</span><span class="tx"><span class="cm">// DHT22 感測器設定 (使用 Adafruit DHT-sensor-library)</span></span></div><div class="row" id="L18"><span class="no">18</span><span class="tx">#define DHTPIN 16</span></div><div class="row" id="L19"><span class="no">19</span><span class="tx">#define DHTTYPE DHT22</span></div><div class="row" id="L20"><span class="no">20</span><span class="tx">DHT dht(DHTPIN, DHTTYPE);</span></div><div class="row" id="L21"><span class="no">21</span><span class="tx"> </span></div><div class="row" id="L22"><span class="no">22</span><span class="tx"><span class="cm">// Web Server (Port 80) 與 WebSocket Server (Port 81)</span></span></div><div class="row" id="L23"><span class="no">23</span><span class="tx">WebServer server(80);</span></div><div class="row" id="L24"><span class="no">24</span><span class="tx">WebSocketsServer webSocket(81);</span></div><div class="row" id="L25"><span class="no">25</span><span class="tx"> </span></div><div class="row" id="L26"><span class="no">26</span><span class="tx"><span class="cm">// 更新間隔 (DHT22 建議至少間隔 2 秒)</span></span></div><div class="row" id="L27"><span class="no">27</span><span class="tx">const unsigned long READ_INTERVAL_MS = 2000;</span></div><div class="row" id="L28"><span class="no">28</span><span class="tx">unsigned long lastReadTime = 0;</span></div><div class="row" id="L29"><span class="no">29</span><span class="tx"> </span></div><div class="row" id="L30"><span class="no">30</span><span class="tx">float currentTemp = 0.0;</span></div><div class="row" id="L31"><span class="no">31</span><span class="tx">float currentHum = 0.0;</span></div><div class="row" id="L32"><span class="no">32</span><span class="tx">bool sensorOk = false;</span></div><div class="row" id="L33"><span class="no">33</span><span class="tx"> </span></div><div class="row" id="L34"><span class="no">34</span><span class="tx"><span class="cm">// 網頁 HTML (使用 PROGMEM 節省 RAM)</span></span></div><div class="row" id="L35"><span class="no">35</span><span class="tx">const char INDEX_HTML[] PROGMEM = R&quot;rawliteral(</span></div><div class="row" id="L36"><span class="no">36</span><span class="tx">&lt;!DOCTYPE html&gt;</span></div><div class="row" id="L37"><span class="no">37</span><span class="tx">&lt;html lang=&quot;zh-TW&quot;&gt;</span></div><div class="row" id="L38"><span class="no">38</span><span class="tx">&lt;head&gt;</span></div><div class="row" id="L39"><span class="no">39</span><span class="tx">  &lt;meta charset=&quot;UTF-8&quot; /&gt;</span></div><div class="row" id="L40"><span class="no">40</span><span class="tx">  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;</span></div><div class="row" id="L41"><span class="no">41</span><span class="tx">  &lt;title&gt;NodeMCU-32S IoT 監控儀表板&lt;/title&gt;</span></div><div class="row" id="L42"><span class="no">42</span><span class="tx">  &lt;style&gt;</span></div><div class="row" id="L43"><span class="no">43</span><span class="tx">    :root {</span></div><div class="row" id="L44"><span class="no">44</span><span class="tx">      --bg: #0f172a;</span></div><div class="row" id="L45"><span class="no">45</span><span class="tx">      --card: #1e293b;</span></div><div class="row" id="L46"><span class="no">46</span><span class="tx">      --text: #f8fafc;</span></div><div class="row" id="L47"><span class="no">47</span><span class="tx">      --muted: #94a3b8;</span></div><div class="row" id="L48"><span class="no">48</span><span class="tx">      --accent: #38bdf8;</span></div><div class="row" id="L49"><span class="no">49</span><span class="tx">      --ok: #22c55e;</span></div><div class="row" id="L50"><span class="no">50</span><span class="tx">      --warn: #f59e0b;</span></div><div class="row" id="L51"><span class="no">51</span><span class="tx">      --err: #ef4444;</span></div><div class="row" id="L52"><span class="no">52</span><span class="tx">      --border: #334155;</span></div><div class="row" id="L53"><span class="no">53</span><span class="tx">    }</span></div><div class="row" id="L54"><span class="no">54</span><span class="tx">    * { box-sizing: border-box; margin: 0; padding: 0; }</span></div><div class="row" id="L55"><span class="no">55</span><span class="tx">    body {</span></div><div class="row" id="L56"><span class="no">56</span><span class="tx">      font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;</span></div><div class="row" id="L57"><span class="no">57</span><span class="tx">      background: var(--bg);</span></div><div class="row" id="L58"><span class="no">58</span><span class="tx">      color: var(--text);</span></div><div class="row" id="L59"><span class="no">59</span><span class="tx">      padding: 20px;</span></div><div class="row" id="L60"><span class="no">60</span><span class="tx">      line-height: 1.5;</span></div><div class="row" id="L61"><span class="no">61</span><span class="tx">    }</span></div><div class="row" id="L62"><span class="no">62</span><span class="tx">    .container { max-width: 900px; margin: 0 auto; }</span></div><div class="row" id="L63"><span class="no">63</span><span class="tx">    header {</span></div><div class="row" id="L64"><span class="no">64</span><span class="tx">      display: flex;</span></div><div class="row" id="L65"><span class="no">65</span><span class="tx">      justify-content: space-between;</span></div><div class="row" id="L66"><span class="no">66</span><span class="tx">      align-items: center;</span></div><div class="row" id="L67"><span class="no">67</span><span class="tx">      margin-bottom: 20px;</span></div><div class="row" id="L68"><span class="no">68</span><span class="tx">      flex-wrap: wrap;</span></div><div class="row" id="L69"><span class="no">69</span><span class="tx">      gap: 10px;</span></div><div class="row" id="L70"><span class="no">70</span><span class="tx">    }</span></div><div class="row" id="L71"><span class="no">71</span><span class="tx">    h1 { font-size: 1.5rem; font-weight: 700; }</span></div><div class="row" id="L72"><span class="no">72</span><span class="tx">    .badge {</span></div><div class="row" id="L73"><span class="no">73</span><span class="tx">      display: inline-flex;</span></div><div class="row" id="L74"><span class="no">74</span><span class="tx">      align-items: center;</span></div><div class="row" id="L75"><span class="no">75</span><span class="tx">      gap: 6px;</span></div><div class="row" id="L76"><span class="no">76</span><span class="tx">      padding: 4px 12px;</span></div><div class="row" id="L77"><span class="no">77</span><span class="tx">      border-radius: 999px;</span></div><div class="row" id="L78"><span class="no">78</span><span class="tx">      font-size: 0.85rem;</span></div><div class="row" id="L79"><span class="no">79</span><span class="tx">      background: var(--card);</span></div><div class="row" id="L80"><span class="no">80</span><span class="tx">      border: 1px solid var(--border);</span></div><div class="row" id="L81"><span class="no">81</span><span class="tx">    }</span></div><div class="row" id="L82"><span class="no">82</span><span class="tx">    .dot {</span></div><div class="row" id="L83"><span class="no">83</span><span class="tx">      width: 9px;</span></div><div class="row" id="L84"><span class="no">84</span><span class="tx">      height: 9px;</span></div><div class="row" id="L85"><span class="no">85</span><span class="tx">      border-radius: 50%;</span></div><div class="row" id="L86"><span class="no">86</span><span class="tx">      background: var(--warn);</span></div><div class="row" id="L87"><span class="no">87</span><span class="tx">    }</span></div><div class="row" id="L88"><span class="no">88</span><span class="tx">    .dot.connected { background: var(--ok); }</span></div><div class="row" id="L89"><span class="no">89</span><span class="tx">    .dot.disconnected { background: var(--err); }</span></div><div class="row" id="L90"><span class="no">90</span><span class="tx">    .grid {</span></div><div class="row" id="L91"><span class="no">91</span><span class="tx">      display: grid;</span></div><div class="row" id="L92"><span class="no">92</span><span class="tx">      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));</span></div><div class="row" id="L93"><span class="no">93</span><span class="tx">      gap: 16px;</span></div><div class="row" id="L94"><span class="no">94</span><span class="tx">      margin-bottom: 16px;</span></div><div class="row" id="L95"><span class="no">95</span><span class="tx">    }</span></div><div class="row" id="L96"><span class="no">96</span><span class="tx">    .card {</span></div><div class="row" id="L97"><span class="no">97</span><span class="tx">      background: var(--card);</span></div><div class="row" id="L98"><span class="no">98</span><span class="tx">      border: 1px solid var(--border);</span></div><div class="row" id="L99"><span class="no">99</span><span class="tx">      border-radius: 12px;</span></div><div class="row" id="L100"><span class="no">100</span><span class="tx">      padding: 18px;</span></div><div class="row" id="L101"><span class="no">101</span><span class="tx">    }</span></div><div class="row" id="L102"><span class="no">102</span><span class="tx">    .card h2 {</span></div><div class="row" id="L103"><span class="no">103</span><span class="tx">      font-size: 0.95rem;</span></div><div class="row" id="L104"><span class="no">104</span><span class="tx">      color: var(--muted);</span></div><div class="row" id="L105"><span class="no">105</span><span class="tx">      margin-bottom: 12px;</span></div><div class="row" id="L106"><span class="no">106</span><span class="tx">      text-transform: uppercase;</span></div><div class="row" id="L107"><span class="no">107</span><span class="tx">      letter-spacing: 0.05em;</span></div><div class="row" id="L108"><span class="no">108</span><span class="tx">    }</span></div><div class="row" id="L109"><span class="no">109</span><span class="tx">    .metric {</span></div><div class="row" id="L110"><span class="no">110</span><span class="tx">      font-size: 2.4rem;</span></div><div class="row" id="L111"><span class="no">111</span><span class="tx">      font-weight: 700;</span></div><div class="row" id="L112"><span class="no">112</span><span class="tx">      color: var(--accent);</span></div><div class="row" id="L113"><span class="no">113</span><span class="tx">    }</span></div><div class="row" id="L114"><span class="no">114</span><span class="tx">    .sub { font-size: 0.9rem; color: var(--muted); margin-top: 6px; }</span></div><div class="row" id="L115"><span class="no">115</span><span class="tx">    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }</span></div><div class="row" id="L116"><span class="no">116</span><span class="tx">    td { padding: 7px 0; border-bottom: 1px solid var(--border); }</span></div><div class="row" id="L117"><span class="no">117</span><span class="tx">    td:first-child { color: var(--muted); }</span></div><div class="row" id="L118"><span class="no">118</span><span class="tx">    td:last-child { text-align: right; font-family: monospace; }</span></div><div class="row" id="L119"><span class="no">119</span><span class="tx">    tr:last-child td { border-bottom: none; }</span></div><div class="row" id="L120"><span class="no">120</span><span class="tx">    .bar-bg {</span></div><div class="row" id="L121"><span class="no">121</span><span class="tx">      width: 100%;</span></div><div class="row" id="L122"><span class="no">122</span><span class="tx">      height: 10px;</span></div><div class="row" id="L123"><span class="no">123</span><span class="tx">      background: #0f172a;</span></div><div class="row" id="L124"><span class="no">124</span><span class="tx">      border-radius: 999px;</span></div><div class="row" id="L125"><span class="no">125</span><span class="tx">      overflow: hidden;</span></div><div class="row" id="L126"><span class="no">126</span><span class="tx">      margin: 10px 0 6px;</span></div><div class="row" id="L127"><span class="no">127</span><span class="tx">    }</span></div><div class="row" id="L128"><span class="no">128</span><span class="tx">    .bar-fill {</span></div><div class="row" id="L129"><span class="no">129</span><span class="tx">      height: 100%;</span></div><div class="row" id="L130"><span class="no">130</span><span class="tx">      background: var(--accent);</span></div><div class="row" id="L131"><span class="no">131</span><span class="tx">      width: 0%;</span></div><div class="row" id="L132"><span class="no">132</span><span class="tx">      transition: width 0.4s ease;</span></div><div class="row" id="L133"><span class="no">133</span><span class="tx">    }</span></div><div class="row" id="L134"><span class="no">134</span><span class="tx">  &lt;/style&gt;</span></div><div class="row" id="L135"><span class="no">135</span><span class="tx">&lt;/head&gt;</span></div><div class="row" id="L136"><span class="no">136</span><span class="tx">&lt;body&gt;</span></div><div class="row" id="L137"><span class="no">137</span><span class="tx">  &lt;div class=&quot;container&quot;&gt;</span></div><div class="row" id="L138"><span class="no">138</span><span class="tx">    &lt;header&gt;</span></div><div class="row" id="L139"><span class="no">139</span><span class="tx">      &lt;h1&gt;NodeMCU-32S 感測與系統監控&lt;/h1&gt;</span></div><div class="row" id="L140"><span class="no">140</span><span class="tx">      &lt;div class=&quot;badge&quot;&gt;</span></div><div class="row" id="L141"><span class="no">141</span><span class="tx">        &lt;span id=&quot;ws-dot&quot; class=&quot;dot&quot;&gt;&lt;/span&gt;</span></div><div class="row" id="L142"><span class="no">142</span><span class="tx">        &lt;span id=&quot;ws-status&quot;&gt;WebSocket 連線中...&lt;/span&gt;</span></div><div class="row" id="L143"><span class="no">143</span><span class="tx">      &lt;/div&gt;</span></div><div class="row" id="L144"><span class="no">144</span><span class="tx">    &lt;/header&gt;</span></div><div class="row" id="L145"><span class="no">145</span><span class="tx"> </span></div><div class="row" id="L146"><span class="no">146</span><span class="tx">    &lt;div class=&quot;grid&quot;&gt;</span></div><div class="row" id="L147"><span class="no">147</span><span class="tx">      &lt;div class=&quot;card&quot;&gt;</span></div><div class="row" id="L148"><span class="no">148</span><span class="tx">        &lt;h2&gt;溫度 (DHT22)&lt;/h2&gt;</span></div><div class="row" id="L149"><span class="no">149</span><span class="tx">        &lt;div class=&quot;metric&quot; id=&quot;temp&quot;&gt;-- °C&lt;/div&gt;</span></div><div class="row" id="L150"><span class="no">150</span><span class="tx">        &lt;div class=&quot;sub&quot; id=&quot;temp-status&quot;&gt;等待感測器資料...&lt;/div&gt;</span></div><div class="row" id="L151"><span class="no">151</span><span class="tx">      &lt;/div&gt;</span></div><div class="row" id="L152"><span class="no">152</span><span class="tx">      &lt;div class=&quot;card&quot;&gt;</span></div><div class="row" id="L153"><span class="no">153</span><span class="tx">        &lt;h2&gt;濕度 (DHT22)&lt;/h2&gt;</span></div><div class="row" id="L154"><span class="no">154</span><span class="tx">        &lt;div class=&quot;metric&quot; id=&quot;hum&quot;&gt;-- %&lt;/div&gt;</span></div><div class="row" id="L155"><span class="no">155</span><span class="tx">        &lt;div class=&quot;sub&quot; id=&quot;hum-status&quot;&gt;等待感測器資料...&lt;/div&gt;</span></div><div class="row" id="L156"><span class="no">156</span><span class="tx">      &lt;/div&gt;</span></div><div class="row" id="L157"><span class="no">157</span><span class="tx">    &lt;/div&gt;</span></div><div class="row" id="L158"><span class="no">158</span><span class="tx"> </span></div><div class="row" id="L159"><span class="no">159</span><span class="tx">    &lt;div class=&quot;grid&quot;&gt;</span></div><div class="row" id="L160"><span class="no">160</span><span class="tx">      &lt;div class=&quot;card&quot;&gt;</span></div><div class="row" id="L161"><span class="no">161</span><span class="tx">        &lt;h2&gt;系統資訊&lt;/h2&gt;</span></div><div class="row" id="L162"><span class="no">162</span><span class="tx">        &lt;table&gt;</span></div><div class="row" id="L163"><span class="no">163</span><span class="tx">          &lt;tr&gt;&lt;td&gt;晶片型號&lt;/td&gt;&lt;td id=&quot;chipModel&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L164"><span class="no">164</span><span class="tx">          &lt;tr&gt;&lt;td&gt;CPU 頻率&lt;/td&gt;&lt;td id=&quot;cpuFreq&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L165"><span class="no">165</span><span class="tx">          &lt;tr&gt;&lt;td&gt;SDK 版本&lt;/td&gt;&lt;td id=&quot;sdk&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L166"><span class="no">166</span><span class="tx">          &lt;tr&gt;&lt;td&gt;Wi-Fi SSID&lt;/td&gt;&lt;td id=&quot;ssid&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L167"><span class="no">167</span><span class="tx">          &lt;tr&gt;&lt;td&gt;IP 位址&lt;/td&gt;&lt;td id=&quot;ip&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L168"><span class="no">168</span><span class="tx">          &lt;tr&gt;&lt;td&gt;Wi-Fi 訊號&lt;/td&gt;&lt;td id=&quot;rssi&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L169"><span class="no">169</span><span class="tx">          &lt;tr&gt;&lt;td&gt;MAC 位址&lt;/td&gt;&lt;td id=&quot;mac&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L170"><span class="no">170</span><span class="tx">          &lt;tr&gt;&lt;td&gt;運行時間&lt;/td&gt;&lt;td id=&quot;uptime&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L171"><span class="no">171</span><span class="tx">        &lt;/table&gt;</span></div><div class="row" id="L172"><span class="no">172</span><span class="tx">      &lt;/div&gt;</span></div><div class="row" id="L173"><span class="no">173</span><span class="tx"> </span></div><div class="row" id="L174"><span class="no">174</span><span class="tx">      &lt;div class=&quot;card&quot;&gt;</span></div><div class="row" id="L175"><span class="no">175</span><span class="tx">        &lt;h2&gt;資源狀態&lt;/h2&gt;</span></div><div class="row" id="L176"><span class="no">176</span><span class="tx">        &lt;div&gt;記憶體 (Heap) 使用率：&lt;strong id=&quot;heapPct&quot;&gt;--%&lt;/strong&gt;&lt;/div&gt;</span></div><div class="row" id="L177"><span class="no">177</span><span class="tx">        &lt;div class=&quot;bar-bg&quot;&gt;&lt;div id=&quot;heapBar&quot; class=&quot;bar-fill&quot;&gt;&lt;/div&gt;&lt;/div&gt;</span></div><div class="row" id="L178"><span class="no">178</span><span class="tx">        &lt;table&gt;</span></div><div class="row" id="L179"><span class="no">179</span><span class="tx">          &lt;tr&gt;&lt;td&gt;可用 Heap&lt;/td&gt;&lt;td id=&quot;freeHeap&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L180"><span class="no">180</span><span class="tx">          &lt;tr&gt;&lt;td&gt;總 Heap&lt;/td&gt;&lt;td id=&quot;totalHeap&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L181"><span class="no">181</span><span class="tx">          &lt;tr&gt;&lt;td&gt;歷史最小可用 Heap&lt;/td&gt;&lt;td id=&quot;minFreeHeap&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L182"><span class="no">182</span><span class="tx">          &lt;tr&gt;&lt;td&gt;韌體大小&lt;/td&gt;&lt;td id=&quot;sketchSize&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L183"><span class="no">183</span><span class="tx">          &lt;tr&gt;&lt;td&gt;剩餘韌體空間&lt;/td&gt;&lt;td id=&quot;freeSketch&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L184"><span class="no">184</span><span class="tx">          &lt;tr&gt;&lt;td&gt;Flash 容量&lt;/td&gt;&lt;td id=&quot;flashSize&quot;&gt;--&lt;/td&gt;&lt;/tr&gt;</span></div><div class="row" id="L185"><span class="no">185</span><span class="tx">        &lt;/table&gt;</span></div><div class="row" id="L186"><span class="no">186</span><span class="tx">      &lt;/div&gt;</span></div><div class="row" id="L187"><span class="no">187</span><span class="tx">    &lt;/div&gt;</span></div><div class="row" id="L188"><span class="no">188</span><span class="tx">  &lt;/div&gt;</span></div><div class="row" id="L189"><span class="no">189</span><span class="tx"> </span></div><div class="row" id="L190"><span class="no">190</span><span class="tx">  &lt;script&gt;</span></div><div class="row" id="L191"><span class="no">191</span><span class="tx">    let ws;</span></div><div class="row" id="L192"><span class="no">192</span><span class="tx">    const el = (id) =&gt; document.getElementById(id);</span></div><div class="row" id="L193"><span class="no">193</span><span class="tx"> </span></div><div class="row" id="L194"><span class="no">194</span><span class="tx">    function formatBytes(bytes) {</span></div><div class="row" id="L195"><span class="no">195</span><span class="tx">      if (bytes &gt;= 1048576) return (bytes / 1048576).toFixed(2) + &quot; MB&quot;;</span></div><div class="row" id="L196"><span class="no">196</span><span class="tx">      if (bytes &gt;= 1024) return (bytes / 1024).toFixed(1) + &quot; KB&quot;;</span></div><div class="row" id="L197"><span class="no">197</span><span class="tx">      return bytes + &quot; B&quot;;</span></div><div class="row" id="L198"><span class="no">198</span><span class="tx">    }</span></div><div class="row" id="L199"><span class="no">199</span><span class="tx"> </span></div><div class="row" id="L200"><span class="no">200</span><span class="tx">    function formatUptime(sec) {</span></div><div class="row" id="L201"><span class="no">201</span><span class="tx">      const h = Math.floor(sec / 3600);</span></div><div class="row" id="L202"><span class="no">202</span><span class="tx">      const m = Math.floor((sec % 3600) / 60);</span></div><div class="row" id="L203"><span class="no">203</span><span class="tx">      const s = sec % 60;</span></div><div class="row" id="L204"><span class="no">204</span><span class="tx">      return `${h}h ${m}m ${s}s`;</span></div><div class="row" id="L205"><span class="no">205</span><span class="tx">    }</span></div><div class="row" id="L206"><span class="no">206</span><span class="tx"> </span></div><div class="row" id="L207"><span class="no">207</span><span class="tx">    function updateUI(data) {</span></div><div class="row" id="L208"><span class="no">208</span><span class="tx">      if (data.sensorOk) {</span></div><div class="row" id="L209"><span class="no">209</span><span class="tx">        el(&quot;temp&quot;).textContent = data.temp.toFixed(1) + &quot; °C&quot;;</span></div><div class="row" id="L210"><span class="no">210</span><span class="tx">        el(&quot;hum&quot;).textContent = data.hum.toFixed(1) + &quot; %&quot;;</span></div><div class="row" id="L211"><span class="no">211</span><span class="tx"> </span></div><div class="row" id="L212"><span class="no">212</span><span class="tx">        if (data.temp &gt; 28) el(&quot;temp-status&quot;).textContent = &quot;狀態：炎熱&quot;;</span></div><div class="row" id="L213"><span class="no">213</span><span class="tx">        else if (data.temp &lt; 18) el(&quot;temp-status&quot;).textContent = &quot;狀態：寒冷&quot;;</span></div><div class="row" id="L214"><span class="no">214</span><span class="tx">        else el(&quot;temp-status&quot;).textContent = &quot;狀態：舒適&quot;;</span></div><div class="row" id="L215"><span class="no">215</span><span class="tx"> </span></div><div class="row" id="L216"><span class="no">216</span><span class="tx">        if (data.hum &gt; 70) el(&quot;hum-status&quot;).textContent = &quot;狀態：潮濕&quot;;</span></div><div class="row" id="L217"><span class="no">217</span><span class="tx">        else if (data.hum &lt; 40) el(&quot;hum-status&quot;).textContent = &quot;狀態：乾燥&quot;;</span></div><div class="row" id="L218"><span class="no">218</span><span class="tx">        else el(&quot;hum-status&quot;).textContent = &quot;狀態：適中&quot;;</span></div><div class="row" id="L219"><span class="no">219</span><span class="tx">      } else {</span></div><div class="row" id="L220"><span class="no">220</span><span class="tx">        el(&quot;temp&quot;).textContent = &quot;Error&quot;;</span></div><div class="row" id="L221"><span class="no">221</span><span class="tx">        el(&quot;hum&quot;).textContent = &quot;Error&quot;;</span></div><div class="row" id="L222"><span class="no">222</span><span class="tx">        el(&quot;temp-status&quot;).textContent = &quot;DHT22 讀取失敗&quot;;</span></div><div class="row" id="L223"><span class="no">223</span><span class="tx">        el(&quot;hum-status&quot;).textContent = &quot;DHT22 讀取失敗&quot;;</span></div><div class="row" id="L224"><span class="no">224</span><span class="tx">      }</span></div><div class="row" id="L225"><span class="no">225</span><span class="tx"> </span></div><div class="row" id="L226"><span class="no">226</span><span class="tx">      el(&quot;chipModel&quot;).textContent = `${data.chipModel} (Rev ${data.chipRev})`;</span></div><div class="row" id="L227"><span class="no">227</span><span class="tx">      el(&quot;cpuFreq&quot;).textContent = data.cpuFreq + &quot; MHz&quot;;</span></div><div class="row" id="L228"><span class="no">228</span><span class="tx">      el(&quot;sdk&quot;).textContent = data.sdk;</span></div><div class="row" id="L229"><span class="no">229</span><span class="tx">      el(&quot;ssid&quot;).textContent = data.ssid;</span></div><div class="row" id="L230"><span class="no">230</span><span class="tx">      el(&quot;ip&quot;).textContent = data.ip;</span></div><div class="row" id="L231"><span class="no">231</span><span class="tx">      el(&quot;rssi&quot;).textContent = data.rssi + &quot; dBm&quot;;</span></div><div class="row" id="L232"><span class="no">232</span><span class="tx">      el(&quot;mac&quot;).textContent = data.mac;</span></div><div class="row" id="L233"><span class="no">233</span><span class="tx">      el(&quot;uptime&quot;).textContent = formatUptime(data.uptime);</span></div><div class="row" id="L234"><span class="no">234</span><span class="tx"> </span></div><div class="row" id="L235"><span class="no">235</span><span class="tx">      const usedHeap = data.totalHeap - data.freeHeap;</span></div><div class="row" id="L236"><span class="no">236</span><span class="tx">      const pct = data.totalHeap &gt; 0 ? Math.round((usedHeap / data.totalHeap) * 100) : 0;</span></div><div class="row" id="L237"><span class="no">237</span><span class="tx">      el(&quot;heapPct&quot;).textContent = pct + &quot;%&quot;;</span></div><div class="row" id="L238"><span class="no">238</span><span class="tx">      el(&quot;heapBar&quot;).style.width = pct + &quot;%&quot;;</span></div><div class="row" id="L239"><span class="no">239</span><span class="tx"> </span></div><div class="row" id="L240"><span class="no">240</span><span class="tx">      el(&quot;freeHeap&quot;).textContent = formatBytes(data.freeHeap);</span></div><div class="row" id="L241"><span class="no">241</span><span class="tx">      el(&quot;totalHeap&quot;).textContent = formatBytes(data.totalHeap);</span></div><div class="row" id="L242"><span class="no">242</span><span class="tx">      el(&quot;minFreeHeap&quot;).textContent = formatBytes(data.minFreeHeap);</span></div><div class="row" id="L243"><span class="no">243</span><span class="tx">      el(&quot;sketchSize&quot;).textContent = formatBytes(data.sketchSize);</span></div><div class="row" id="L244"><span class="no">244</span><span class="tx">      el(&quot;freeSketch&quot;).textContent = formatBytes(data.freeSketch);</span></div><div class="row" id="L245"><span class="no">245</span><span class="tx">      el(&quot;flashSize&quot;).textContent = formatBytes(data.flashSize);</span></div><div class="row" id="L246"><span class="no">246</span><span class="tx">    }</span></div><div class="row" id="L247"><span class="no">247</span><span class="tx"> </span></div><div class="row" id="L248"><span class="no">248</span><span class="tx">    function connectWS() {</span></div><div class="row" id="L249"><span class="no">249</span><span class="tx">      const wsUrl = `ws:<span class="cm">//${location.hostname}:81/`;</span></span></div><div class="row" id="L250"><span class="no">250</span><span class="tx">      ws = new WebSocket(wsUrl);</span></div><div class="row" id="L251"><span class="no">251</span><span class="tx"> </span></div><div class="row" id="L252"><span class="no">252</span><span class="tx">      ws.onopen = () =&gt; {</span></div><div class="row" id="L253"><span class="no">253</span><span class="tx">        el(&quot;ws-dot&quot;).className = &quot;dot connected&quot;;</span></div><div class="row" id="L254"><span class="no">254</span><span class="tx">        el(&quot;ws-status&quot;).textContent = &quot;WebSocket 已連線 (即時更新)&quot;;</span></div><div class="row" id="L255"><span class="no">255</span><span class="tx">      };</span></div><div class="row" id="L256"><span class="no">256</span><span class="tx"> </span></div><div class="row" id="L257"><span class="no">257</span><span class="tx">      ws.onmessage = (event) =&gt; {</span></div><div class="row" id="L258"><span class="no">258</span><span class="tx">        try {</span></div><div class="row" id="L259"><span class="no">259</span><span class="tx">          const data = JSON.parse(event.data);</span></div><div class="row" id="L260"><span class="no">260</span><span class="tx">          updateUI(data);</span></div><div class="row" id="L261"><span class="no">261</span><span class="tx">        } catch (e) {</span></div><div class="row" id="L262"><span class="no">262</span><span class="tx">          console.error(&quot;JSON 解析錯誤:&quot;, e);</span></div><div class="row" id="L263"><span class="no">263</span><span class="tx">        }</span></div><div class="row" id="L264"><span class="no">264</span><span class="tx">      };</span></div><div class="row" id="L265"><span class="no">265</span><span class="tx"> </span></div><div class="row" id="L266"><span class="no">266</span><span class="tx">      ws.onclose = () =&gt; {</span></div><div class="row" id="L267"><span class="no">267</span><span class="tx">        el(&quot;ws-dot&quot;).className = &quot;dot disconnected&quot;;</span></div><div class="row" id="L268"><span class="no">268</span><span class="tx">        el(&quot;ws-status&quot;).textContent = &quot;WebSocket 已斷線，重連中...&quot;;</span></div><div class="row" id="L269"><span class="no">269</span><span class="tx">        setTimeout(connectWS, 2000);</span></div><div class="row" id="L270"><span class="no">270</span><span class="tx">      };</span></div><div class="row" id="L271"><span class="no">271</span><span class="tx"> </span></div><div class="row" id="L272"><span class="no">272</span><span class="tx">      ws.onerror = () =&gt; {</span></div><div class="row" id="L273"><span class="no">273</span><span class="tx">        ws.close();</span></div><div class="row" id="L274"><span class="no">274</span><span class="tx">      };</span></div><div class="row" id="L275"><span class="no">275</span><span class="tx">    }</span></div><div class="row" id="L276"><span class="no">276</span><span class="tx"> </span></div><div class="row" id="L277"><span class="no">277</span><span class="tx">    connectWS();</span></div><div class="row" id="L278"><span class="no">278</span><span class="tx">  &lt;/script&gt;</span></div><div class="row" id="L279"><span class="no">279</span><span class="tx">&lt;/body&gt;</span></div><div class="row" id="L280"><span class="no">280</span><span class="tx">&lt;/html&gt;</span></div><div class="row" id="L281"><span class="no">281</span><span class="tx">)rawliteral&quot;;</span></div><div class="row" id="L282"><span class="no">282</span><span class="tx"> </span></div><div class="row" id="L283"><span class="no">283</span><span class="tx"><span class="cm">// 依據溫度繪製對應符號 (16x16 區域)</span></span></div><div class="row" id="L284"><span class="no">284</span><span class="tx">void drawTempSymbol(int x, int y, float temp) {</span></div><div class="row" id="L285"><span class="no">285</span><span class="tx">  int cx = x + 8;</span></div><div class="row" id="L286"><span class="no">286</span><span class="tx">  int cy = y + 8;</span></div><div class="row" id="L287"><span class="no">287</span><span class="tx"> </span></div><div class="row" id="L288"><span class="no">288</span><span class="tx">  if (temp &gt; 28.0) {</span></div><div class="row" id="L289"><span class="no">289</span><span class="tx">    <span class="cm">// 炎熱：太陽符號</span></span></div><div class="row" id="L290"><span class="no">290</span><span class="tx">    u8g2.drawDisc(cx, cy, 4);</span></div><div class="row" id="L291"><span class="no">291</span><span class="tx">    u8g2.drawLine(cx, cy - 7, cx, cy - 5);</span></div><div class="row" id="L292"><span class="no">292</span><span class="tx">    u8g2.drawLine(cx, cy + 5, cx, cy + 7);</span></div><div class="row" id="L293"><span class="no">293</span><span class="tx">    u8g2.drawLine(cx - 7, cy, cx - 5, cy);</span></div><div class="row" id="L294"><span class="no">294</span><span class="tx">    u8g2.drawLine(cx + 5, cy, cx + 7, cy);</span></div><div class="row" id="L295"><span class="no">295</span><span class="tx">    u8g2.drawLine(cx - 5, cy - 5, cx - 3, cy - 3);</span></div><div class="row" id="L296"><span class="no">296</span><span class="tx">    u8g2.drawLine(cx + 3, cy + 3, cx + 5, cy + 5);</span></div><div class="row" id="L297"><span class="no">297</span><span class="tx">    u8g2.drawLine(cx - 5, cy + 5, cx - 3, cy + 3);</span></div><div class="row" id="L298"><span class="no">298</span><span class="tx">    u8g2.drawLine(cx + 3, cy - 3, cx + 5, cy - 5);</span></div><div class="row" id="L299"><span class="no">299</span><span class="tx">  } else if (temp &lt; 18.0) {</span></div><div class="row" id="L300"><span class="no">300</span><span class="tx">    <span class="cm">// 寒冷：雪花符號</span></span></div><div class="row" id="L301"><span class="no">301</span><span class="tx">    u8g2.drawLine(cx, cy - 7, cx, cy + 7);</span></div><div class="row" id="L302"><span class="no">302</span><span class="tx">    u8g2.drawLine(cx - 7, cy, cx + 7, cy);</span></div><div class="row" id="L303"><span class="no">303</span><span class="tx">    u8g2.drawLine(cx - 5, cy - 5, cx + 5, cy + 5);</span></div><div class="row" id="L304"><span class="no">304</span><span class="tx">    u8g2.drawLine(cx - 5, cy + 5, cx + 5, cy - 5);</span></div><div class="row" id="L305"><span class="no">305</span><span class="tx">  } else {</span></div><div class="row" id="L306"><span class="no">306</span><span class="tx">    <span class="cm">// 舒適：笑臉符號</span></span></div><div class="row" id="L307"><span class="no">307</span><span class="tx">    u8g2.drawCircle(cx, cy, 7);</span></div><div class="row" id="L308"><span class="no">308</span><span class="tx">    u8g2.drawDisc(cx - 3, cy - 2, 1);</span></div><div class="row" id="L309"><span class="no">309</span><span class="tx">    u8g2.drawDisc(cx + 3, cy - 2, 1);</span></div><div class="row" id="L310"><span class="no">310</span><span class="tx">    u8g2.drawLine(cx - 3, cy + 2, cx - 1, cy + 4);</span></div><div class="row" id="L311"><span class="no">311</span><span class="tx">    u8g2.drawLine(cx - 1, cy + 4, cx + 1, cy + 4);</span></div><div class="row" id="L312"><span class="no">312</span><span class="tx">    u8g2.drawLine(cx + 1, cy + 4, cx + 3, cy + 2);</span></div><div class="row" id="L313"><span class="no">313</span><span class="tx">  }</span></div><div class="row" id="L314"><span class="no">314</span><span class="tx">}</span></div><div class="row" id="L315"><span class="no">315</span><span class="tx"> </span></div><div class="row" id="L316"><span class="no">316</span><span class="tx"><span class="cm">// 依據濕度繪製對應符號 (16x16 區域)</span></span></div><div class="row" id="L317"><span class="no">317</span><span class="tx">void drawHumSymbol(int x, int y, float hum) {</span></div><div class="row" id="L318"><span class="no">318</span><span class="tx">  int cx = x + 8;</span></div><div class="row" id="L319"><span class="no">319</span><span class="tx">  int cy = y + 8;</span></div><div class="row" id="L320"><span class="no">320</span><span class="tx"> </span></div><div class="row" id="L321"><span class="no">321</span><span class="tx">  if (hum &gt; 70.0) {</span></div><div class="row" id="L322"><span class="no">322</span><span class="tx">    <span class="cm">// 潮濕：實心水滴符號</span></span></div><div class="row" id="L323"><span class="no">323</span><span class="tx">    u8g2.drawTriangle(cx, y + 1, cx - 5, y + 9, cx + 5, y + 9);</span></div><div class="row" id="L324"><span class="no">324</span><span class="tx">    u8g2.drawDisc(cx, y + 10, 5);</span></div><div class="row" id="L325"><span class="no">325</span><span class="tx">  } else if (hum &lt; 40.0) {</span></div><div class="row" id="L326"><span class="no">326</span><span class="tx">    <span class="cm">// 乾燥：驚嘆號警示符號</span></span></div><div class="row" id="L327"><span class="no">327</span><span class="tx">    u8g2.drawCircle(cx, cy, 7);</span></div><div class="row" id="L328"><span class="no">328</span><span class="tx">    u8g2.drawLine(cx, cy - 4, cx, cy + 1);</span></div><div class="row" id="L329"><span class="no">329</span><span class="tx">    u8g2.drawDisc(cx, cy + 4, 1);</span></div><div class="row" id="L330"><span class="no">330</span><span class="tx">  } else {</span></div><div class="row" id="L331"><span class="no">331</span><span class="tx">    <span class="cm">// 適中：打勾符號</span></span></div><div class="row" id="L332"><span class="no">332</span><span class="tx">    u8g2.drawCircle(cx, cy, 7);</span></div><div class="row" id="L333"><span class="no">333</span><span class="tx">    u8g2.drawLine(cx - 4, cy, cx - 1, cy + 3);</span></div><div class="row" id="L334"><span class="no">334</span><span class="tx">    u8g2.drawLine(cx - 1, cy + 3, cx + 4, cy - 3);</span></div><div class="row" id="L335"><span class="no">335</span><span class="tx">  }</span></div><div class="row" id="L336"><span class="no">336</span><span class="tx">}</span></div><div class="row" id="L337"><span class="no">337</span><span class="tx"> </span></div><div class="row" id="L338"><span class="no">338</span><span class="tx">void drawHeaderIP() {</span></div><div class="row" id="L339"><span class="no">339</span><span class="tx">  u8g2.setFont(u8g2_font_helvB08_tr);</span></div><div class="row" id="L340"><span class="no">340</span><span class="tx">  if (WiFi.status() == WL_CONNECTED) {</span></div><div class="row" id="L341"><span class="no">341</span><span class="tx">    String ipStr = &quot;IP: &quot; + WiFi.localIP().toString();</span></div><div class="row" id="L342"><span class="no">342</span><span class="tx">    u8g2.drawStr(0, 10, ipStr.c_str());</span></div><div class="row" id="L343"><span class="no">343</span><span class="tx">  } else {</span></div><div class="row" id="L344"><span class="no">344</span><span class="tx">    u8g2.drawStr(0, 10, &quot;WiFi Disconnected&quot;);</span></div><div class="row" id="L345"><span class="no">345</span><span class="tx">  }</span></div><div class="row" id="L346"><span class="no">346</span><span class="tx">  u8g2.drawHLine(0, 13, 128);</span></div><div class="row" id="L347"><span class="no">347</span><span class="tx">}</span></div><div class="row" id="L348"><span class="no">348</span><span class="tx"> </span></div><div class="row" id="L349"><span class="no">349</span><span class="tx">void displaySensorData(float temp, float hum) {</span></div><div class="row" id="L350"><span class="no">350</span><span class="tx">  u8g2.clearBuffer();</span></div><div class="row" id="L351"><span class="no">351</span><span class="tx">  drawHeaderIP();</span></div><div class="row" id="L352"><span class="no">352</span><span class="tx"> </span></div><div class="row" id="L353"><span class="no">353</span><span class="tx">  <span class="cm">// 溫濕度數值顯示 (支援 UTF-8 顯示 °C)</span></span></div><div class="row" id="L354"><span class="no">354</span><span class="tx">  u8g2.setFont(u8g2_font_helvB12_tf);</span></div><div class="row" id="L355"><span class="no">355</span><span class="tx"> </span></div><div class="row" id="L356"><span class="no">356</span><span class="tx">  u8g2.setCursor(0, 34);</span></div><div class="row" id="L357"><span class="no">357</span><span class="tx">  u8g2.print(&quot;T: &quot;);</span></div><div class="row" id="L358"><span class="no">358</span><span class="tx">  u8g2.print(temp, 1);</span></div><div class="row" id="L359"><span class="no">359</span><span class="tx">  u8g2.print(&quot; °C&quot;);</span></div><div class="row" id="L360"><span class="no">360</span><span class="tx">  drawTempSymbol(108, 20, temp);</span></div><div class="row" id="L361"><span class="no">361</span><span class="tx"> </span></div><div class="row" id="L362"><span class="no">362</span><span class="tx">  u8g2.setCursor(0, 58);</span></div><div class="row" id="L363"><span class="no">363</span><span class="tx">  u8g2.print(&quot;H: &quot;);</span></div><div class="row" id="L364"><span class="no">364</span><span class="tx">  u8g2.print(hum, 1);</span></div><div class="row" id="L365"><span class="no">365</span><span class="tx">  u8g2.print(&quot; %&quot;);</span></div><div class="row" id="L366"><span class="no">366</span><span class="tx">  drawHumSymbol(108, 44, hum);</span></div><div class="row" id="L367"><span class="no">367</span><span class="tx"> </span></div><div class="row" id="L368"><span class="no">368</span><span class="tx">  u8g2.sendBuffer();</span></div><div class="row" id="L369"><span class="no">369</span><span class="tx">}</span></div><div class="row" id="L370"><span class="no">370</span><span class="tx"> </span></div><div class="row" id="L371"><span class="no">371</span><span class="tx">void displayError() {</span></div><div class="row" id="L372"><span class="no">372</span><span class="tx">  u8g2.clearBuffer();</span></div><div class="row" id="L373"><span class="no">373</span><span class="tx">  drawHeaderIP();</span></div><div class="row" id="L374"><span class="no">374</span><span class="tx">  u8g2.setFont(u8g2_font_helvB10_tr);</span></div><div class="row" id="L375"><span class="no">375</span><span class="tx">  u8g2.drawStr(0, 34, &quot;DHT22 Read&quot;);</span></div><div class="row" id="L376"><span class="no">376</span><span class="tx">  u8g2.drawStr(0, 52, &quot;Failed!&quot;);</span></div><div class="row" id="L377"><span class="no">377</span><span class="tx">  u8g2.sendBuffer();</span></div><div class="row" id="L378"><span class="no">378</span><span class="tx">}</span></div><div class="row" id="L379"><span class="no">379</span><span class="tx"> </span></div><div class="row" id="L380"><span class="no">380</span><span class="tx">String buildStatusJson() {</span></div><div class="row" id="L381"><span class="no">381</span><span class="tx">  char json[512];</span></div><div class="row" id="L382"><span class="no">382</span><span class="tx">  String ip = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP().toString() : &quot;0.0.0.0&quot;;</span></div><div class="row" id="L383"><span class="no">383</span><span class="tx">  String mac = WiFi.macAddress();</span></div><div class="row" id="L384"><span class="no">384</span><span class="tx">  int rssi = (WiFi.status() == WL_CONNECTED) ? WiFi.RSSI() : 0;</span></div><div class="row" id="L385"><span class="no">385</span><span class="tx"> </span></div><div class="row" id="L386"><span class="no">386</span><span class="tx">  snprintf(</span></div><div class="row" id="L387"><span class="no">387</span><span class="tx">    json, sizeof(json),</span></div><div class="row" id="L388"><span class="no">388</span><span class="tx">    &quot;{\&quot;sensorOk\&quot;:%s,\&quot;temp\&quot;:%.1f,\&quot;hum\&quot;:%.1f,&quot;</span></div><div class="row" id="L389"><span class="no">389</span><span class="tx">    &quot;\&quot;ssid\&quot;:\&quot;%s\&quot;,\&quot;ip\&quot;:\&quot;%s\&quot;,\&quot;mac\&quot;:\&quot;%s\&quot;,\&quot;rssi\&quot;:%d,&quot;</span></div><div class="row" id="L390"><span class="no">390</span><span class="tx">    &quot;\&quot;uptime\&quot;:%lu,\&quot;chipModel\&quot;:\&quot;%s\&quot;,\&quot;chipRev\&quot;:%d,&quot;</span></div><div class="row" id="L391"><span class="no">391</span><span class="tx">    &quot;\&quot;cpuFreq\&quot;:%u,\&quot;sdk\&quot;:\&quot;%s\&quot;,&quot;</span></div><div class="row" id="L392"><span class="no">392</span><span class="tx">    &quot;\&quot;freeHeap\&quot;:%u,\&quot;totalHeap\&quot;:%u,\&quot;minFreeHeap\&quot;:%u,&quot;</span></div><div class="row" id="L393"><span class="no">393</span><span class="tx">    &quot;\&quot;sketchSize\&quot;:%u,\&quot;freeSketch\&quot;:%u,\&quot;flashSize\&quot;:%u}&quot;,</span></div><div class="row" id="L394"><span class="no">394</span><span class="tx">    sensorOk ? &quot;true&quot; : &quot;false&quot;,</span></div><div class="row" id="L395"><span class="no">395</span><span class="tx">    currentTemp,</span></div><div class="row" id="L396"><span class="no">396</span><span class="tx">    currentHum,</span></div><div class="row" id="L397"><span class="no">397</span><span class="tx">    WIFI_SSID,</span></div><div class="row" id="L398"><span class="no">398</span><span class="tx">    ip.c_str(),</span></div><div class="row" id="L399"><span class="no">399</span><span class="tx">    mac.c_str(),</span></div><div class="row" id="L400"><span class="no">400</span><span class="tx">    rssi,</span></div><div class="row" id="L401"><span class="no">401</span><span class="tx">    millis() / 1000,</span></div><div class="row" id="L402"><span class="no">402</span><span class="tx">    ESP.getChipModel(),</span></div><div class="row" id="L403"><span class="no">403</span><span class="tx">    ESP.getChipRevision(),</span></div><div class="row" id="L404"><span class="no">404</span><span class="tx">    ESP.getCpuFreqMHz(),</span></div><div class="row" id="L405"><span class="no">405</span><span class="tx">    ESP.getSdkVersion(),</span></div><div class="row" id="L406"><span class="no">406</span><span class="tx">    ESP.getFreeHeap(),</span></div><div class="row" id="L407"><span class="no">407</span><span class="tx">    ESP.getHeapSize(),</span></div><div class="row" id="L408"><span class="no">408</span><span class="tx">    ESP.getMinFreeHeap(),</span></div><div class="row" id="L409"><span class="no">409</span><span class="tx">    ESP.getSketchSize(),</span></div><div class="row" id="L410"><span class="no">410</span><span class="tx">    ESP.getFreeSketchSpace(),</span></div><div class="row" id="L411"><span class="no">411</span><span class="tx">    ESP.getFlashChipSize()</span></div><div class="row" id="L412"><span class="no">412</span><span class="tx">  );</span></div><div class="row" id="L413"><span class="no">413</span><span class="tx"> </span></div><div class="row" id="L414"><span class="no">414</span><span class="tx">  return String(json);</span></div><div class="row" id="L415"><span class="no">415</span><span class="tx">}</span></div><div class="row" id="L416"><span class="no">416</span><span class="tx"> </span></div><div class="row" id="L417"><span class="no">417</span><span class="tx">void onWebSocketEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {</span></div><div class="row" id="L418"><span class="no">418</span><span class="tx">  if (type == WStype_CONNECTED) {</span></div><div class="row" id="L419"><span class="no">419</span><span class="tx">    String json = buildStatusJson();</span></div><div class="row" id="L420"><span class="no">420</span><span class="tx">    webSocket.sendTXT(num, json);</span></div><div class="row" id="L421"><span class="no">421</span><span class="tx">  }</span></div><div class="row" id="L422"><span class="no">422</span><span class="tx">}</span></div><div class="row" id="L423"><span class="no">423</span><span class="tx"> </span></div><div class="row" id="L424"><span class="no">424</span><span class="tx">void connectWiFi() {</span></div><div class="row" id="L425"><span class="no">425</span><span class="tx">  WiFi.mode(WIFI_STA);</span></div><div class="row" id="L426"><span class="no">426</span><span class="tx">  WiFi.begin(WIFI_SSID, WIFI_PASS);</span></div><div class="row" id="L427"><span class="no">427</span><span class="tx"> </span></div><div class="row" id="L428"><span class="no">428</span><span class="tx">  unsigned long startAttempt = millis();</span></div><div class="row" id="L429"><span class="no">429</span><span class="tx">  int dots = 0;</span></div><div class="row" id="L430"><span class="no">430</span><span class="tx"> </span></div><div class="row" id="L431"><span class="no">431</span><span class="tx">  while (WiFi.status() != WL_CONNECTED &amp;&amp; millis() - startAttempt &lt; 15000) {</span></div><div class="row" id="L432"><span class="no">432</span><span class="tx">    u8g2.clearBuffer();</span></div><div class="row" id="L433"><span class="no">433</span><span class="tx">    u8g2.setFont(u8g2_font_helvB08_tr);</span></div><div class="row" id="L434"><span class="no">434</span><span class="tx">    u8g2.drawStr(0, 16, &quot;Connecting WiFi...&quot;);</span></div><div class="row" id="L435"><span class="no">435</span><span class="tx">    u8g2.drawStr(0, 32, WIFI_SSID);</span></div><div class="row" id="L436"><span class="no">436</span><span class="tx"> </span></div><div class="row" id="L437"><span class="no">437</span><span class="tx">    String progress = &quot;&quot;;</span></div><div class="row" id="L438"><span class="no">438</span><span class="tx">    for (int i = 0; i &lt;= dots; i++) progress += &quot;.&quot;;</span></div><div class="row" id="L439"><span class="no">439</span><span class="tx">    u8g2.drawStr(0, 48, progress.c_str());</span></div><div class="row" id="L440"><span class="no">440</span><span class="tx">    u8g2.sendBuffer();</span></div><div class="row" id="L441"><span class="no">441</span><span class="tx"> </span></div><div class="row" id="L442"><span class="no">442</span><span class="tx">    dots = (dots + 1) % 6;</span></div><div class="row" id="L443"><span class="no">443</span><span class="tx">    delay(500);</span></div><div class="row" id="L444"><span class="no">444</span><span class="tx">  }</span></div><div class="row" id="L445"><span class="no">445</span><span class="tx"> </span></div><div class="row" id="L446"><span class="no">446</span><span class="tx">  u8g2.clearBuffer();</span></div><div class="row" id="L447"><span class="no">447</span><span class="tx">  u8g2.setFont(u8g2_font_helvB08_tr);</span></div><div class="row" id="L448"><span class="no">448</span><span class="tx">  if (WiFi.status() == WL_CONNECTED) {</span></div><div class="row" id="L449"><span class="no">449</span><span class="tx">    u8g2.drawStr(0, 18, &quot;WiFi Connected!&quot;);</span></div><div class="row" id="L450"><span class="no">450</span><span class="tx">    u8g2.drawStr(0, 36, &quot;IP Address:&quot;);</span></div><div class="row" id="L451"><span class="no">451</span><span class="tx">    u8g2.drawStr(0, 52, WiFi.localIP().toString().c_str());</span></div><div class="row" id="L452"><span class="no">452</span><span class="tx">  } else {</span></div><div class="row" id="L453"><span class="no">453</span><span class="tx">    u8g2.drawStr(0, 28, &quot;WiFi Connect Failed&quot;);</span></div><div class="row" id="L454"><span class="no">454</span><span class="tx">    u8g2.drawStr(0, 46, &quot;Check SSID/Password&quot;);</span></div><div class="row" id="L455"><span class="no">455</span><span class="tx">  }</span></div><div class="row" id="L456"><span class="no">456</span><span class="tx">  u8g2.sendBuffer();</span></div><div class="row" id="L457"><span class="no">457</span><span class="tx">  delay(2000);</span></div><div class="row" id="L458"><span class="no">458</span><span class="tx">}</span></div><div class="row" id="L459"><span class="no">459</span><span class="tx"> </span></div><div class="row" id="L460"><span class="no">460</span><span class="tx">void setup() {</span></div><div class="row" id="L461"><span class="no">461</span><span class="tx">  Serial.begin(115200);</span></div><div class="row" id="L462"><span class="no">462</span><span class="tx"> </span></div><div class="row" id="L463"><span class="no">463</span><span class="tx">  u8g2.begin();</span></div><div class="row" id="L464"><span class="no">464</span><span class="tx">  u8g2.enableUTF8Print();</span></div><div class="row" id="L465"><span class="no">465</span><span class="tx"> </span></div><div class="row" id="L466"><span class="no">466</span><span class="tx">  <span class="cm">// 開機顯示 hello</span></span></div><div class="row" id="L467"><span class="no">467</span><span class="tx">  u8g2.clearBuffer();</span></div><div class="row" id="L468"><span class="no">468</span><span class="tx">  u8g2.setFont(u8g2_font_ncenB14_tr);</span></div><div class="row" id="L469"><span class="no">469</span><span class="tx">  u8g2.drawStr(0, 24, &quot;hello&quot;);</span></div><div class="row" id="L470"><span class="no">470</span><span class="tx">  u8g2.sendBuffer();</span></div><div class="row" id="L471"><span class="no">471</span><span class="tx">  delay(1000);</span></div><div class="row" id="L472"><span class="no">472</span><span class="tx"> </span></div><div class="row" id="L473"><span class="no">473</span><span class="tx">  dht.begin();</span></div><div class="row" id="L474"><span class="no">474</span><span class="tx">  connectWiFi();</span></div><div class="row" id="L475"><span class="no">475</span><span class="tx"> </span></div><div class="row" id="L476"><span class="no">476</span><span class="tx">  <span class="cm">// 設定 Web Server 路由</span></span></div><div class="row" id="L477"><span class="no">477</span><span class="tx">  server.on(&quot;/&quot;, HTTP_GET, []() {</span></div><div class="row" id="L478"><span class="no">478</span><span class="tx">    server.send_P(200, &quot;text/html&quot;, INDEX_HTML);</span></div><div class="row" id="L479"><span class="no">479</span><span class="tx">  });</span></div><div class="row" id="L480"><span class="no">480</span><span class="tx">  server.begin();</span></div><div class="row" id="L481"><span class="no">481</span><span class="tx"> </span></div><div class="row" id="L482"><span class="no">482</span><span class="tx">  <span class="cm">// 啟動 WebSocket Server</span></span></div><div class="row" id="L483"><span class="no">483</span><span class="tx">  webSocket.begin();</span></div><div class="row" id="L484"><span class="no">484</span><span class="tx">  webSocket.onEvent(onWebSocketEvent);</span></div><div class="row" id="L485"><span class="no">485</span><span class="tx">}</span></div><div class="row" id="L486"><span class="no">486</span><span class="tx"> </span></div><div class="row" id="L487"><span class="no">487</span><span class="tx">void loop() {</span></div><div class="row" id="L488"><span class="no">488</span><span class="tx">  server.handleClient();</span></div><div class="row" id="L489"><span class="no">489</span><span class="tx">  webSocket.loop();</span></div><div class="row" id="L490"><span class="no">490</span><span class="tx"> </span></div><div class="row" id="L491"><span class="no">491</span><span class="tx">  unsigned long now = millis();</span></div><div class="row" id="L492"><span class="no">492</span><span class="tx">  if (now - lastReadTime &gt;= READ_INTERVAL_MS || lastReadTime == 0) {</span></div><div class="row" id="L493"><span class="no">493</span><span class="tx">    lastReadTime = now;</span></div><div class="row" id="L494"><span class="no">494</span><span class="tx"> </span></div><div class="row" id="L495"><span class="no">495</span><span class="tx">    float humidity = dht.readHumidity();</span></div><div class="row" id="L496"><span class="no">496</span><span class="tx">    float temperature = dht.readTemperature();</span></div><div class="row" id="L497"><span class="no">497</span><span class="tx"> </span></div><div class="row" id="L498"><span class="no">498</span><span class="tx">    if (isnan(humidity) || isnan(temperature)) {</span></div><div class="row" id="L499"><span class="no">499</span><span class="tx">      sensorOk = false;</span></div><div class="row" id="L500"><span class="no">500</span><span class="tx">      displayError();</span></div><div class="row" id="L501"><span class="no">501</span><span class="tx">    } else {</span></div><div class="row" id="L502"><span class="no">502</span><span class="tx">      sensorOk = true;</span></div><div class="row" id="L503"><span class="no">503</span><span class="tx">      currentTemp = temperature;</span></div><div class="row" id="L504"><span class="no">504</span><span class="tx">      currentHum = humidity;</span></div><div class="row" id="L505"><span class="no">505</span><span class="tx">      displaySensorData(currentTemp, currentHum);</span></div><div class="row" id="L506"><span class="no">506</span><span class="tx">    }</span></div><div class="row" id="L507"><span class="no">507</span><span class="tx"> </span></div><div class="row" id="L508"><span class="no">508</span><span class="tx">    <span class="cm">// 透過 WebSocket 即時廣播最新狀態</span></span></div><div class="row" id="L509"><span class="no">509</span><span class="tx">    String json = buildStatusJson();</span></div><div class="row" id="L510"><span class="no">510</span><span class="tx">    webSocket.broadcastTXT(json);</span></div><div class="row" id="L511"><span class="no">511</span><span class="tx">  }</span></div><div class="row" id="L512"><span class="no">512</span><span class="tx">}</span></div></div>
+</aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+(function(){
+  var NAMES={"": "iot.ino"},aside=document.querySelector('aside'),where=document.getElementById('where'),
+      fname=document.getElementById('fname'),panes={},cur=null;
+  [].slice.call(document.querySelectorAll('.code')).forEach(function(c){panes[c.dataset.f||'']=c;});
+  function rid(f,n){return (f?f+'-':'')+'L'+n;}
+  function fileOf(el){return el.dataset.f||'';}
+  function activate(f){
+    if(!panes[f])return false;
+    if(cur!==f){
+      Object.keys(panes).forEach(function(k){panes[k].hidden=(k!==f);});
+      [].slice.call(document.querySelectorAll('.tab')).forEach(function(t){t.classList.toggle('on',t.dataset.f===f);});
+      cur=f;if(fname)fname.textContent=NAMES[f]||'';
+    }
+    return true;
+  }
+  activate('');
+  function show(f,a,b){
+    if(!activate(f))return;
+    var code=panes[f];
+    aside.querySelectorAll('.hit').forEach(function(e){e.classList.remove('hit')});
+    for(var i=a;i<=b;i++){var r=document.getElementById(rid(f,i));if(r)r.classList.add('hit');}
+    var first=document.getElementById(rid(f,a));
+    if(first){code.scrollTop=Math.max(0,first.offsetTop-code.offsetTop-60);}
+    where.textContent=a===b?('第 '+a+' 行'):('第 '+a+'–'+b+' 行');
+  }
+  document.addEventListener('click',function(ev){
+    var t=ev.target.closest('a.lr');
+    if(t){ev.preventDefault();show(fileOf(t),+t.dataset.a,+t.dataset.b);return;}
+    var tab=ev.target.closest('.tab');
+    if(tab){activate(tab.dataset.f);return;}
+    var n=ev.target.closest('nav.toc a');
+    if(n){ev.preventDefault();var h=document.getElementById(decodeURIComponent(n.getAttribute('href').slice(1)));
+      if(h)h.scrollIntoView();}
+  });
+  var main=document.querySelector('main'),marks=[].slice.call(document.querySelectorAll('p.ex a.lr')),last=null,busy=false,hold=0;
+  // 左欄標出各段名稱；點名稱回到右欄那一段
+  marks.forEach(function(mk){
+    var h=mk.parentNode;while(h&&!/^H[23]$/.test(h.tagName))h=h.previousElementSibling;
+    var row=document.getElementById(rid(fileOf(mk),mk.dataset.a));if(!h||!row)return;
+    var lab=document.createElement('div');lab.className='lab';lab.textContent=h.textContent;
+    lab.addEventListener('click',function(){h.scrollIntoView();});
+    row.parentNode.insertBefore(lab,row);
+  });
+  // 反向連結：點左欄有說明的那一行，右欄跳到提到這一行的說明（重複點會輪流跳）
+  var refs={},turn={};
+  [].slice.call(document.querySelectorAll('article a.lr')).forEach(function(el){
+    if(el.parentNode.className==='ex')return;
+    for(var i=+el.dataset.a;i<=+el.dataset.b;i++){var k=rid(fileOf(el),i);(refs[k]=refs[k]||[]).push(el);}
+  });
+  function span(el){return +el.dataset.b-+el.dataset.a;}
+  Object.keys(refs).forEach(function(k){
+    var r=document.getElementById(k);if(!r)return;
+    refs[k].sort(function(x,y){return span(x)-span(y);});   // 範圍越小的說明越優先
+    r.classList.add('has');r.title='點一下看這一行的說明（共 '+refs[k].length+' 處）';
+    if(span(refs[k][0])<=2)r.classList.add('key');           // 被直接點名的行才加強標示
+  });
+  aside.addEventListener('click',function(ev){
+    var r=ev.target.closest('.row.has');if(!r)return;
+    var k=r.id,n=+k.slice(k.lastIndexOf('L')+1),list=refs[k],i=(turn[k]||0)%list.length,el=list[i];turn[k]=i+1;hold=Date.now()+1500;
+    aside.querySelectorAll('.hit').forEach(function(e){e.classList.remove('hit')});r.classList.add('hit');
+    el.scrollIntoView({block:'center'});el.classList.add('flash');
+    setTimeout(function(){el.classList.remove('flash');},1600);
+    where.textContent='第 '+n+' 行的說明 '+(i+1)+' / '+list.length;
+  });
+  // 右欄捲動時，左欄自動對照目前這一段的程式碼
+  main.addEventListener('scroll',function(){
+    if(busy)return;busy=true;
+    requestAnimationFrame(function(){
+      busy=false;var top=main.getBoundingClientRect().top+140,c=null;
+      for(var i=0;i<marks.length;i++){if(marks[i].getBoundingClientRect().top<top)c=marks[i];else break;}
+      if(c&&c!==last){last=c;if(Date.now()>hold)show(fileOf(c),+c.dataset.a,+c.dataset.b);}
+    });
+  });
+  if(window.mermaid){
+    var root=document.documentElement,dark=root.dataset.theme==='dark'||
+      (root.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+    try{mermaid.initialize({startOnLoad:true,theme:dark?'dark':'neutral'});}catch(e){}
+  }
+})();
+</script>
+
+<script>
+document.getElementById("publication-print").addEventListener("click", () => window.print());
+const copySource = document.getElementById("publication-copy");
+copySource.addEventListener("click", async () => {
+  const code = Array.from(document.querySelectorAll("#code .tx"), line => line.textContent).join("\n");
+  try {
+    await navigator.clipboard.writeText(code);
+    copySource.textContent = "已複製";
+  } catch {
+    const text = document.createElement("textarea");
+    text.value = code;
+    copySource.after(text);
+    text.select();
+    if (document.execCommand("copy")) {
+      text.remove();
+      copySource.textContent = "已複製";
+    }
+  }
+});
+</script>
+</body>
+</html>
