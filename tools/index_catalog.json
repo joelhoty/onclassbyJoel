@@ -1514,6 +1514,65 @@
    "attachments": [],
    "category": "ec",
    "group": "other"
+  },
+  {
+   "title": "NodeMCU-32S IoT × ACR 黑板圖卡",
+   "files": [
+    "ec/IOT/IoT_ACR_blackboard.html",
+    "ec/IOT/IoT_ACR_blackboard.md"
+   ],
+   "attachments": [
+    {
+     "path": "ec/IOT/blackboard/ACR_b02_board_01_task_and_cycle.png",
+     "title": "ACR_b02_board_01_task_and_cycle.png"
+    },
+    {
+     "path": "ec/IOT/blackboard/ACR_b02_board_02_baseline.png",
+     "title": "ACR_b02_board_02_baseline.png"
+    },
+    {
+     "path": "ec/IOT/blackboard/ACR_b02_board_03_boundary_tests.png",
+     "title": "ACR_b02_board_03_boundary_tests.png"
+    },
+    {
+     "path": "ec/IOT/blackboard/ACR_b02_board_04_review_up_down.png",
+     "title": "ACR_b02_board_04_review_up_down.png"
+    },
+    {
+     "path": "ec/IOT/blackboard/ACR_b02_board_05_evidence.png",
+     "title": "ACR_b02_board_05_evidence.png"
+    },
+    {
+     "path": "ec/IOT/blackboard/IoT_basic_b02_board_01_sensor_to_screens.png",
+     "title": "IoT_basic_b02_board_01_sensor_to_screens.png"
+    },
+    {
+     "path": "ec/IOT/blackboard/IoT_basic_b02_board_02_join_wifi.png",
+     "title": "IoT_basic_b02_board_02_join_wifi.png"
+    },
+    {
+     "path": "ec/IOT/blackboard/IoT_basic_b02_board_03_lan_nat.png",
+     "title": "IoT_basic_b02_board_03_lan_nat.png"
+    },
+    {
+     "path": "ec/IOT/blackboard/IoT_basic_b02_board_04_http.png",
+     "title": "IoT_basic_b02_board_04_http.png"
+    },
+    {
+     "path": "ec/IOT/blackboard/IoT_basic_b02_board_05_websocket.png",
+     "title": "IoT_basic_b02_board_05_websocket.png"
+    },
+    {
+     "path": "ec/IOT/blackboard/IoT_basic_b02_board_06_led_sync.png",
+     "title": "IoT_basic_b02_board_06_led_sync.png"
+    },
+    {
+     "path": "ec/IOT/blackboard/IoT_basic_b02_board_07_debug_and_extend.png",
+     "title": "IoT_basic_b02_board_07_debug_and_extend.png"
+    }
+   ],
+   "category": "ec",
+   "group": "other"
   }
  ],
  "date_overrides": {

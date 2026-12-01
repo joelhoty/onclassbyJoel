@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NodeMCU-32S IoT × ACR 黑板圖卡</title>
+<style>
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  --board: #142923;
+  --page: #0d1d19;
+  --panel: #182e27;
+  --chalk: #fcf8e9;
+  --muted: #c8d4c8;
+  --line: #6b8176;
+  --yellow: #f2d990;
+  --aqua: #a9e2ca;
+  font-family: system-ui, "Microsoft JhengHei", sans-serif;
+  line-height: 1.6;
+}
+html { scrollbar-gutter: stable; }
+html:has(.viewer[open]) { overflow: hidden; }
+body { margin: 0; background: var(--page); color: var(--chalk); }
+main { width: min(100%, 76rem); margin-inline: auto; padding: clamp(1rem, 4vw, 3rem); }
+header { padding-block-end: 1.6rem; border-bottom: 1px solid var(--line); }
+h1 { margin: 0; font-size: clamp(1.9rem, 6vw, 3.3rem); line-height: 1.18; text-wrap: balance; }
+h2 { margin: 0; font-size: clamp(1.4rem, 4vw, 2rem); color: var(--yellow); }
+h3 { margin: 0; font-size: 1.13rem; }
+a { color: var(--aqua); text-underline-offset: .2em; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.meta, .source, .chapter { color: var(--muted); font-size: .87rem; }
+.meta { margin-block: .6rem 1rem; }
+.lede { margin-block: .8rem; max-width: 42rem; }
+.controls, .viewer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .9rem; }
+.controls { margin-block-start: 1rem; }
+button { color: var(--chalk); background: var(--board); border: 1px solid var(--line); border-radius: .4rem; padding: .42rem .75rem; font: inherit; cursor: pointer; }
+button:hover { border-color: var(--aqua); }
+button:disabled { opacity: .45; cursor: default; }
+.print { color: #112a22; background: var(--aqua); border-color: var(--aqua); font-weight: 650; }
+section { margin-block-start: 2.25rem; }
+.source { margin-block: .25rem 1rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1.25rem; align-items: start; }
+figure { min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: .55rem; background: var(--panel); }
+.image-trigger { display: block; border-radius: .5rem .5rem 0 0; cursor: zoom-in; }
+.image-trigger img { display: block; width: 100%; height: auto; border-radius: inherit; }
+figcaption { padding: .8rem 1rem 1rem; border-top: 1px solid var(--line); }
+.chapter { margin: .25rem 0; }
+.description { margin-block: .45rem; }
+.download { font-size: .88rem; overflow-wrap: anywhere; }
+footer { margin-block-start: 2.4rem; border-top: 1px solid var(--line); padding-block-start: 1rem; }
+footer summary { cursor: pointer; font-weight: 650; }
+footer pre { padding: .8rem; background: var(--board); white-space: pre-wrap; overflow-wrap: anywhere; }
+.viewer {
+  width: min(95vw, 92rem);
+  max-width: none;
+  max-height: 96vh;
+  max-height: 96dvh;
+  color: var(--chalk);
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  padding: 0;
+}
+.viewer::backdrop { background: rgb(0 0 0 / .84); }
+.viewer-toolbar button { min-height: 2.75rem; }
+.viewer-toolbar { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; padding: .65rem .8rem; }
+.viewer-title { margin: 0; font-size: clamp(1rem, 3vw, 1.35rem); line-height: 1.35; }
+.viewer-stage { background: #081410; overflow: auto; overscroll-behavior: contain; max-height: 72vh; max-height: 72dvh; border-block: 1px solid var(--line); }
+.viewer-stage img { display: block; width: auto; height: auto; max-width: 100%; max-height: 72vh; max-height: 72dvh; margin-inline: auto; }
+.viewer-stage.is-zoomed img { max-width: none; max-height: none; margin: 0; }
+.viewer-status { font-size: .9rem; color: var(--muted); }
+@page { size: A4; margin: 10mm; }
+@media print {
+  :root { color-scheme: light; }
+  body, figure { color: #142923; background: white; }
+  main { max-width: none; padding: 0; }
+  h2, .source a { color: #142923; }
+  .meta, .source, .chapter { color: #374840; }
+  .controls, .download, .viewer, .viewer::backdrop, footer { display: none; }
+  .grid { display: block; }
+  figure { break-inside: avoid; margin-block-end: 4mm; }
+  .image-trigger img { max-height: 105mm; object-fit: contain; }
+  figcaption { padding: 2mm 3mm; font-size: 9pt; }
+  h2, .source { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>NodeMCU-32S IoT × ACR 黑板圖卡</h1>
+  <p class="meta"><strong>最後更新時間</strong> 2026-12-01 14:01:53 (UTC+8) ｜ <strong>使用模型</strong> GPT-6／內建 imagegen ｜ <strong>執行 Agent</strong> Codex</p>
+  <p class="lede">從 OLED 和手機的顯示結果出發，拆解連線與控制，再用 ACR 的 30°C 提醒任務練習驗收。</p>
+  <p class="lede">點選圖卡可在同一頁放大。預覽中可切換圖卡、查看原尺寸或下載 PNG。</p>
+  <nav class="controls" aria-label="圖卡導覽">
+    <a href="#iot">IoT（7 張）</a>
+    <a href="#acr">ACR（5 張）</a>
+    <a href="IoT_ACR_blackboard.md">Markdown 版</a>
+    <a href="IoT_ACR_handdrawn.html">手繪紙本版</a>
+    <button class="print" type="button" id="print">匯出成 PDF</button>
+  </nav>
+</header>
+<section id="iot" aria-labelledby="iot-heading">
+  <h2 id="iot-heading">IoT 網路與即時控制</h2>
+  <p class="source">原文 <a href="IoT_basic_b02.md">IoT_basic_b02.md</a></p>
+  <div class="grid">
+    <figure>
+      <a class="image-trigger" href="blackboard/IoT_basic_b02_board_01_sensor_to_screens.png" data-title="一筆溫濕度，兩個畫面" aria-haspopup="dialog" aria-label="放大圖卡：一筆溫濕度，兩個畫面"><img src="blackboard/IoT_basic_b02_board_01_sensor_to_screens.png" alt="一筆溫濕度，兩個畫面的粉筆黑板圖卡" width="1672" height="941" decoding="async"></a>
+      <figcaption>
+        <h3>01 · 一筆溫濕度，兩個畫面</h3>
+        <p class="chapter">展開作品 · 原文 1、5.1–5.5</p>
+        <p class="description">先觀察 OLED 與手機的溫濕度。DHT22 透過 GPIO16 送入板子，由 GPIO21／GPIO22 以 I²C 更新 OLED，手機則透過 Wi-Fi 與 HTTP 取得網頁。板子用 millis() 安排每 2 秒讀取，手機每 5 秒重新請求網頁。</p>
+        <a class="download" href="blackboard/IoT_basic_b02_board_01_sensor_to_screens.png" download>IoT_basic_b02_board_01_sensor_to_screens.png</a>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="image-trigger" href="blackboard/IoT_basic_b02_board_02_join_wifi.png" data-title="先加入 Wi-Fi，再拿到位址" aria-haspopup="dialog" aria-label="放大圖卡：先加入 Wi-Fi，再拿到位址"><img src="blackboard/IoT_basic_b02_board_02_join_wifi.png" alt="先加入 Wi-Fi，再拿到位址的粉筆黑板圖卡" width="1672" height="941" decoding="async"></a>
+      <figcaption>
+        <h3>02 · 先加入 Wi-Fi，再拿到位址</h3>
+        <p class="chapter">拆解連線 · 原文 2.1–2.7</p>
+        <p class="description">板子以 STA 身分搜尋 SSID、完成安全驗證，再透過 DHCP 取得位址。NodeMCU-32S 使用 2.4 GHz。第 1、6、11 頻道常用於規劃互不重疊的 20 MHz 頻道。RSSI 越接近 0，訊號越強。</p>
+        <a class="download" href="blackboard/IoT_basic_b02_board_02_join_wifi.png" download>IoT_basic_b02_board_02_join_wifi.png</a>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="image-trigger" href="blackboard/IoT_basic_b02_board_03_lan_nat.png" data-title="教室內外，資料怎麼走" aria-haspopup="dialog" aria-label="放大圖卡：教室內外，資料怎麼走"><img src="blackboard/IoT_basic_b02_board_03_lan_nat.png" alt="教室內外，資料怎麼走的粉筆黑板圖卡" width="1672" height="941" decoding="async"></a>
+      <figcaption>
+        <h3>03 · 教室內外，資料怎麼走</h3>
+        <p class="chapter">拆解連線 · 原文 2.7、3.1–3.4</p>
+        <p class="description">DHCP 提供 IP、遮罩、閘道與 DNS。以遮罩 255.255.255.0 為例，192.168.1.37 與 192.168.1.52 同屬一個子網路。往外的資料經教室分享器、校內網路與防火牆，NAT 會把對外連線的回應送還原裝置。</p>
+        <a class="download" href="blackboard/IoT_basic_b02_board_03_lan_nat.png" download>IoT_basic_b02_board_03_lan_nat.png</a>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="image-trigger" href="blackboard/IoT_basic_b02_board_04_http.png" data-title="瀏覽器先問，板子才答" aria-haspopup="dialog" aria-label="放大圖卡：瀏覽器先問，板子才答"><img src="blackboard/IoT_basic_b02_board_04_http.png" alt="瀏覽器先問，板子才答的粉筆黑板圖卡" width="1672" height="941" decoding="async"></a>
+      <figcaption>
+        <h3>04 · 瀏覽器先問，板子才答</h3>
+        <p class="chapter">拆解連線 · 原文 4.1–4.7</p>
+        <p class="description">瀏覽器對板子的 HTTP 80 號埠送出 GET /。板子回應 200 OK 和 HTML。沒有登記的頁面會收到 404。HTTPS 使用 TLS 加密並驗證伺服器身分。</p>
+        <a class="download" href="blackboard/IoT_basic_b02_board_04_http.png" download>IoT_basic_b02_board_04_http.png</a>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="image-trigger" href="blackboard/IoT_basic_b02_board_05_websocket.png" data-title="先載入網頁，再建立 WebSocket" aria-haspopup="dialog" aria-label="放大圖卡：先載入網頁，再建立 WebSocket"><img src="blackboard/IoT_basic_b02_board_05_websocket.png" alt="先載入網頁，再建立 WebSocket的粉筆黑板圖卡" width="1672" height="941" decoding="async"></a>
+      <figcaption>
+        <h3>05 · 先載入網頁，再建立 WebSocket</h3>
+        <p class="chapter">拆解即時控制 · 原文 6.1–6.4</p>
+        <p class="description">瀏覽器先透過 HTTP 80 取得 HTML，再對 81 號埠送出 WebSocket 升級請求。板子回應 101 後，兩端可各自發送訊息。板子送 JSON 狀態，手機送 ON／OFF。關閉頁面時可結束 WebSocket 連線。</p>
+        <a class="download" href="blackboard/IoT_basic_b02_board_05_websocket.png" download>IoT_basic_b02_board_05_websocket.png</a>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="image-trigger" href="blackboard/IoT_basic_b02_board_06_led_sync.png" data-title="一支手機按下，兩支畫面同步" aria-haspopup="dialog" aria-label="放大圖卡：一支手機按下，兩支畫面同步"><img src="blackboard/IoT_basic_b02_board_06_led_sync.png" alt="一支手機按下，兩支畫面同步的粉筆黑板圖卡" width="1672" height="941" decoding="async"></a>
+      <figcaption>
+        <h3>06 · 一支手機按下，兩支畫面同步</h3>
+        <p class="chapter">拆解即時控制 · 原文 6.4–6.9</p>
+        <p class="description">手機 A 送 ON 給 NodeMCU-32S，板子點亮 LED，再把 led: 1 廣播給兩支連線中的手機。實作接線是 GPIO32 接 LED 長腳，LED 短腳經 220 Ω 電阻接 GND。</p>
+        <a class="download" href="blackboard/IoT_basic_b02_board_06_led_sync.png" download>IoT_basic_b02_board_06_led_sync.png</a>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="image-trigger" href="blackboard/IoT_basic_b02_board_07_debug_and_extend.png" data-title="把故障定位到一段" aria-haspopup="dialog" aria-label="放大圖卡：把故障定位到一段"><img src="blackboard/IoT_basic_b02_board_07_debug_and_extend.png" alt="把故障定位到一段的粉筆黑板圖卡" width="1672" height="941" decoding="async"></a>
+      <figcaption>
+        <h3>07 · 把故障定位到一段</h3>
+        <p class="chapter">課堂驗收 · 原文 7–9</p>
+        <p class="description">網頁打不開時先核對 2.4 GHz、當前 IP 與 HTTP 80。網頁可開但狀態不更新時，確認 WebSocket 81。板子收到指令而燈沒亮時，再檢查 GPIO32、極性與電阻。延伸可以練習 mDNS、/data JSON 或 MQTT。</p>
+        <a class="download" href="blackboard/IoT_basic_b02_board_07_debug_and_extend.png" download>IoT_basic_b02_board_07_debug_and_extend.png</a>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<section id="acr" aria-labelledby="acr-heading">
+  <h2 id="acr-heading">ACR 實作與回查</h2>
+  <p class="source">原文 <a href="../ACR_b02.md">ACR_b02.md</a></p>
+  <div class="grid">
+    <figure>
+      <a class="image-trigger" href="blackboard/ACR_b02_board_01_task_and_cycle.png" data-title="從 OLED 任務走一輪 ACR" aria-haspopup="dialog" aria-label="放大圖卡：從 OLED 任務走一輪 ACR"><img src="blackboard/ACR_b02_board_01_task_and_cycle.png" alt="從 OLED 任務走一輪 ACR的粉筆黑板圖卡" width="1672" height="941" decoding="async"></a>
+      <figcaption>
+        <h3>01 · 從 OLED 任務走一輪 ACR</h3>
+        <p class="chapter">從任務起步 · 原文 1–2</p>
+        <p class="description">任務是保留溫度顯示與序列輸出，在有效溫度達 30°C 時加上提醒。每輪先交代任務和驗收方式，再依 A 驗證、C 改寫、R 回查的順序完成，最後記錄結果。</p>
+        <a class="download" href="blackboard/ACR_b02_board_01_task_and_cycle.png" download>ACR_b02_board_01_task_and_cycle.png</a>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="image-trigger" href="blackboard/ACR_b02_board_02_baseline.png" data-title="先測元件，再整合" aria-haspopup="dialog" aria-label="放大圖卡：先測元件，再整合"><img src="blackboard/ACR_b02_board_02_baseline.png" alt="先測元件，再整合的粉筆黑板圖卡" width="1672" height="941" decoding="async"></a>
+      <figcaption>
+        <h3>02 · 先測元件，再整合</h3>
+        <p class="chapter">執行一輪 · 原文 3.A</p>
+        <p class="description">核對板型、接線、供電、程式庫與基礎版本，斷電接線。分別確認感測器能印出讀值、OLED 能顯示固定文字。兩項各自通過後再整合，保存基礎程式與輸出。</p>
+        <a class="download" href="blackboard/ACR_b02_board_02_baseline.png" download>ACR_b02_board_02_baseline.png</a>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="image-trigger" href="blackboard/ACR_b02_board_03_boundary_tests.png" data-title="同一組測值，看出門檻差異" aria-haspopup="dialog" aria-label="放大圖卡：同一組測值，看出門檻差異"><img src="blackboard/ACR_b02_board_03_boundary_tests.png" alt="同一組測值，看出門檻差異的粉筆黑板圖卡" width="1672" height="941" decoding="async"></a>
+      <figcaption>
+        <h3>03 · 同一組測值，看出門檻差異</h3>
+        <p class="chapter">執行一輪 · 原文 3.C、4</p>
+        <p class="description">Coding 先用固定輸入驗收 ≥ 30°C，檢查 29、30、31°C 依序為關、開、開。Review 若確認需求改為只有超過 30°C 才提醒，可選做修改，重測時只有 30°C 變成關閉。測完恢復感測器輸入並確認原功能。</p>
+        <a class="download" href="blackboard/ACR_b02_board_03_boundary_tests.png" download>ACR_b02_board_03_boundary_tests.png</a>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="image-trigger" href="blackboard/ACR_b02_board_04_review_up_down.png" data-title="從畫面往上、往下追" aria-haspopup="dialog" aria-label="放大圖卡：從畫面往上、往下追"><img src="blackboard/ACR_b02_board_04_review_up_down.png" alt="從畫面往上、往下追的粉筆黑板圖卡" width="1672" height="941" decoding="async"></a>
+      <figcaption>
+        <h3>04 · 從畫面往上、往下追</h3>
+        <p class="chapter">執行一輪 · 原文 3.R</p>
+        <p class="description">看到 OLED 顯示 30°C 與提醒時，往下追讀值、變數、判斷與顯示，確認 ≥ 如何處理 30°C。往上查感測時機、螢幕更新與讀取失敗時的畫面。對照程式位置和一筆實測結果。</p>
+        <a class="download" href="blackboard/ACR_b02_board_04_review_up_down.png" download>ACR_b02_board_04_review_up_down.png</a>
+      </figcaption>
+    </figure>
+    <figure>
+      <a class="image-trigger" href="blackboard/ACR_b02_board_05_evidence.png" data-title="用實測證據決定下一輪" aria-haspopup="dialog" aria-label="放大圖卡：用實測證據決定下一輪"><img src="blackboard/ACR_b02_board_05_evidence.png" alt="用實測證據決定下一輪的粉筆黑板圖卡" width="1672" height="941" decoding="async"></a>
+      <figcaption>
+        <h3>05 · 用實測證據決定下一輪</h3>
+        <p class="chapter">課堂驗收 · 原文 4–7</p>
+        <p class="description">元件沒反應就回 A 重測，新功能未通過就回 C 比對成功版本，結果能跑卻說不清楚就從 R 的一筆輸出追程式。記下版本、預測、實測和自己的解釋。選做改善時每次只改一項，用同一組輸入重測。</p>
+        <a class="download" href="blackboard/ACR_b02_board_05_evidence.png" download>ACR_b02_board_05_evidence.png</a>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<footer>
+  <details>
+    <summary>📝 提示詞歷史與變更記錄 (Prompt Archive)</summary>
+    <h3>🔹 [2026-12-01 14:01:53] Codex／GPT-6 變更紀錄</h3>
+    <p><strong>模型/Agent</strong> GPT-6 / Codex</p>
+    <p><strong>Prompt 原文</strong></p>
+    <pre><code id="original-prompt-1">將圖片以黑板手寫的風格，在製作一個版本，內容及結構與順序可以調整</code></pre>
+    <button type="button" data-copy="original-prompt-1">複製提示詞 1</button>
+    <pre><code id="original-prompt-2">加入script,點選圖片可放大，不需要像第一版需要上一頁</code></pre>
+    <button type="button" data-copy="original-prompt-2">複製提示詞 2</button>
+    <p><strong>變更摘要</strong> 重排 IoT 與 ACR 的教學順序，製作 12 張粉筆黑板 PNG，建立可在同頁放大、切換、下載和匯出 PDF 的圖卡總覽。</p>
+    <details>
+      <summary>圖像生成提示詞（內建 imagegen）</summary>
+      <pre><code id="generation-prompts">所有圖卡共用前綴（在前綴與單圖規格之間加一個空格）
+Use case: scientific-educational. Draw one landscape 16:9 blackboard teaching card for a Taiwan high-school classroom. Entire canvas is a straight-on, edge-to-edge matte dark green slate blackboard (near #142824). Subtle chalk dust, generous safe margins, actual dry chalk texture in all strokes, handwritten Traditional Chinese Taiwan characters and Latin labels. Use crisp ivory white for most lettering and lines, sparing pastel yellow and pale aqua for technical highlights, muted salmon only for errors. Large and highly legible handwriting, enough contrast for projection. Open classroom diagram, freehand layout, no thick colored fill behind text, no desk, frame, people, signatures, page number or photo props. Follow exact text and arrows.
+
+IoT_basic_b02_board_01_sensor_to_screens.png
+Title 「一筆溫濕度，兩個畫面」. Left sketch white DHT22 sensor labeled 「DHT22」. Single right arrow 「GPIO16」 goes from the sensor to centered ESP32 board labeled 「NodeMCU-32S」. From board, separate upper rightward arrow 「I²C · GPIO21 / GPIO22」 ends at 「OLED」 doodle, with display 「25.3°C」「60.1%」. Lower connector with arrowheads at BOTH ends 「Wi-Fi / HTTP」 joins board to phone, labeled 「手機瀏覽器」. Below sensor note 「每 2 秒讀取」 and below phone note 「每 5 秒重新整理」. Use no other text or arrows.
+
+IoT_basic_b02_board_02_join_wifi.png
+Title 「先加入 Wi-Fi，再拿到位址」. Main central sequence with exactly 3 large clearly spaced chalk boxes joined by right-pointing arrows: 「尋找 SSID」 → 「安全驗證」 → 「DHCP 分配 IP」. At top left a small ESP32 sketch caption 「STA」, at top right a small antenna router caption 「AP」. Across bottom draw three independent chalk notes 「2.4 GHz ✓」 with tiny channel tags 「1」「6」「11」 as separated squares, 「RSSI：−52 dBm」 with signal bars, and 「WPA2 / WPA3」 with a lock. No radio curve graphs, no extra arrows and no redundant labels.
+
+IoT_basic_b02_board_03_lan_nat.png
+Title 「教室內外，資料怎麼走」. Draw a clear network topology centered on board. In left dashed enclosure 「教室 LAN」 place two endpoints on separate rows, ESP32 labeled 「192.168.1.37」 and smartphone labeled 「192.168.1.52」. Both lines join one Wi-Fi router with chalk label 「閘道 192.168.1.1」 and sublabel 「AP · DHCP · NAT」. Then one connected rightward chain from router to 「校內網路」 → 「防火牆」 → 「Internet」 with school, bricks and cloud. A single footnote 「遮罩 255.255.255.0」 aligned under left enclosure. Neither endpoint is a tablet. Render all addresses literally.
+
+IoT_basic_b02_board_04_http.png
+Title 「瀏覽器先問，板子才答」. Two large endpoint chalk doodles, left 「瀏覽器」 laptop, right 「NodeMCU-32S」 board. Exactly two horizontal arrows clearly separated. Upper arrow points from laptop LEFT to board RIGHT, verbatim label 「GET / · HTTP 80」. Lower arrow points from board RIGHT to laptop LEFT, verbatim label 「200 OK + HTML」. Under this draw two separate little side notes 「404：找不到頁面」 and 「HTTPS：TLS 加密與身分驗證」. Use two arrowheads total, avoid decorative arrows and extra text. Leave broad negative space around the chalk markings.
+
+IoT_basic_b02_board_05_websocket.png
+Title 「先載入網頁，再建立 WebSocket」. Simple two-lifeline sequence diagram LEFT participant 「瀏覽器」 and RIGHT participant 「NodeMCU-32S」. Five horizontal messages top to bottom. Arrow #1 points LEFT from board to browser with exact label 「HTTP 80：送出 HTML」. Arrow #2 points RIGHT with exact label 「WebSocket 81：Upgrade」. Arrow #3 points LEFT with exact label 「101 Switching Protocols」. Arrow #4 points LEFT with label 「JSON 溫濕度與燈況」. Arrow #5 points RIGHT with label 「ON / OFF」. Yellow chalk for arrows 2 and 3, pale aqua for arrows 4 and 5. Low-key footer 「關閉頁面可結束連線」. Every line has exactly ONE clear arrowhead. No arrowheads pointing up or down, no extra copy.
+
+IoT_basic_b02_board_06_led_sync.png
+Title 「一支手機按下，兩支畫面同步」. Main chalk drawing: left endpoint 「手機 A」, middle 「NodeMCU-32S」, right 「手機 B」. On the left half draw an upper arrow pointing RIGHT from A to board with 「ON」, and a lower arrow pointing LEFT from board to A with 「led: 1」. On right half draw one arrow pointing RIGHT from board to B with 「led: 1」. No arrow touches both phones. Bottom, separate by a horizontal chalk line, put a text-only ordered wiring checklist in exact form 「GPIO32 → LED 長腳 / 短腳 → 220 Ω → GND」; within checklist the LED long/short form identifies a single component, no drawn circuit or realistic loose wires. Three arrowheads in top region. Small chalk yellow glow beside center board.
+
+IoT_basic_b02_board_07_debug_and_extend.png
+Title 「把故障定位到一段」. Main chalk board left three numbered short lines with no decision branches, exact text 「1　連不上：Wi-Fi / IP」「2　不更新：WebSocket 81」「3　燈不亮：指令 / GPIO32」. Small antenna, message and bulb doodles, one per line. On right separated by chalk Rule put title 「再試一步」 with three clearly spaced lines 「mDNS：名稱」「/data：JSON」「MQTT：資料上傳」. Use white sentence strokes and aqua key labels. No fabricated error messages or extra text.
+
+ACR_b02_board_01_task_and_cycle.png
+Title 「從 OLED 任務走一輪 ACR」. Upper left chalk sketch tiny OLED with exact rendered screen 「30°C」 and 「高溫提醒」. Large text next to it 「有效溫度 ≥ 30°C」, underlined with yellow chalk. Across bottom exactly four boxes in straight left-to-right sequence: 「A · 核對起點」 → 「C · 實測功能」 → 「R · 回查原因」 → 「記錄證據」. Three clean right-pointing arrows. No optional branch on this card, no decorative copy. Important typography exact mathematical sign ≥.
+
+ACR_b02_board_02_baseline.png
+Title 「A｜先測元件，再整合」. Left small checklist on slate, exact labels 「板型、接線、版本」 and 「斷電接線」. Center shows two independent wide rows clearly separated with a clean single arrow symbol inside each as text: 「感測器 → 序列讀值」 and 「OLED → 固定文字」. Depict a generic three pin DHT sensor and small OLED beside their rows. Right side joined into one simple item 「兩項通過再整合」 and below 「保存基礎版本」. If you sketch microcontroller, only ESP32 dev board with two parallel pin rows and small USB, no Arduino Uno. No additional text.
+
+ACR_b02_board_03_boundary_tests.png
+Title 「C｜同一組測值，看出門檻差異」. Draw a very large chalk table with exactly THREE columns and FOUR rows. Write exact literals, row 1 「輸入」 | 「初版 ≥ 30°C」 | 「選做 &gt; 30°C」; row 2 「29°C」 | 「關」 | 「關」; row 3 「30°C」 | 「開」 | 「關」; row 4 「31°C」 | 「開」 | 「開」. Use a thin yellow chalk underline ONLY in the 30°C row and keep the mathematical comparison signs very distinct. Footer 「測完恢復感測器輸入」. Use real imperfect chalk handwriting but absolutely correct truth table. No icons inside the table and no extra arrows.
+
+ACR_b02_board_04_review_up_down.png
+Title 「R｜從畫面往上、往下追」. In vertical stack centered on chalkboard. Middle illustrated OLED with exactly 「30°C」 and 「高溫提醒」. From its top ONE arrow points up to upper cluster 「往上：理解系統」 with short note 「何時更新？讀取失敗怎麼辦？」. From its bottom ONE arrow points down to lower cluster 「往下：追蹤程式」 with exact chain 「讀值 → 變數 → if → 顯示」. Cream main text, yellow system note, aqua code chain. Use broad spacing and no other connectors.
+
+ACR_b02_board_05_evidence.png
+Title 「用實測證據決定下一輪」. A simple two-column chalk note. LEFT column heading 「卡住時」 and three aligned items exactly 「A：重測元件」「C：比對成功版本」「R：從輸出追程式」. RIGHT column heading 「本輪留下」 and three aligned items exactly 「版本、預測、實測」「自己的解釋」「一個待驗證問題」. Add a crisp bottom underline and a single separate line 「選做：只改一項 → 重測 → 記錄」. Minimal tick marks, no other words, no photo objects, all lettering safely inside the frame.</code></pre>
+      <button type="button" data-copy="generation-prompts">複製圖像提示詞</button>
+    </details>
+  </details>
+</footer>
+</main>
+<dialog class="viewer" id="image-viewer" aria-labelledby="viewer-title">
+  <div class="viewer-toolbar">
+    <h2 class="viewer-title" id="viewer-title">圖卡預覽</h2>
+    <button type="button" id="viewer-close" autofocus>關閉預覽</button>
+  </div>
+  <div class="viewer-stage" id="viewer-stage" tabindex="0" role="region" aria-label="圖卡顯示區">
+    <img id="viewer-image" src="blackboard/IoT_basic_b02_board_01_sensor_to_screens.png" alt="">
+  </div>
+  <div class="viewer-toolbar">
+    <div class="viewer-actions">
+      <button type="button" id="viewer-prev">前一張</button>
+      <span class="viewer-status" id="viewer-status" aria-live="polite"></span>
+      <button type="button" id="viewer-next">後一張</button>
+    </div>
+    <div class="viewer-actions">
+      <button type="button" id="viewer-zoom" aria-pressed="false">原尺寸</button>
+      <a id="viewer-download" href="blackboard/IoT_basic_b02_board_01_sensor_to_screens.png" download>下載 PNG</a>
+    </div>
+  </div>
+</dialog>
+<script>
+const imageLinks = Array.from(document.querySelectorAll(".image-trigger"));
+const viewer = document.getElementById("image-viewer");
+const viewerTitle = document.getElementById("viewer-title");
+const viewerImage = document.getElementById("viewer-image");
+const viewerStage = document.getElementById("viewer-stage");
+const viewerStatus = document.getElementById("viewer-status");
+const viewerDownload = document.getElementById("viewer-download");
+const previous = document.getElementById("viewer-prev");
+const next = document.getElementById("viewer-next");
+const zoom = document.getElementById("viewer-zoom");
+const close = document.getElementById("viewer-close");
+
+let current = 0;
+let opener;
+
+function setZoom(originalSize) {
+  viewerStage.classList.toggle("is-zoomed", originalSize);
+  zoom.setAttribute("aria-pressed", String(originalSize));
+  zoom.textContent = originalSize ? "符合視窗" : "原尺寸";
+  viewerStage.scrollTop = 0;
+  viewerStage.scrollLeft = 0;
+}
+
+function showImage(index) {
+  if (index < 0 || index >= imageLinks.length) return;
+
+  const link = imageLinks[index];
+  viewerTitle.textContent = link.dataset.title;
+  viewerImage.alt = link.querySelector("img").alt;
+  viewerImage.src = link.href;
+  viewerDownload.href = link.href;
+  viewerStatus.textContent = `${index + 1} / ${imageLinks.length}`;
+  previous.disabled = index === 0;
+  next.disabled = index === imageLinks.length - 1;
+  current = index;
+  setZoom(false);
+}
+
+imageLinks.forEach((link, index) => {
+  link.addEventListener("click", (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey ||
+        event.altKey || typeof viewer.showModal !== "function") return;
+
+    event.preventDefault();
+    opener = link;
+    showImage(index);
+    viewer.showModal();
+    close.focus({ preventScroll: true });
+  });
+});
+
+close.addEventListener("click", () => viewer.close());
+previous.addEventListener("click", () => showImage(current - 1));
+next.addEventListener("click", () => showImage(current + 1));
+zoom.addEventListener("click", () => setZoom(!viewerStage.classList.contains("is-zoomed")));
+viewer.addEventListener("click", (event) => {
+  if (event.target === viewer) viewer.close();
+});
+viewer.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    if (viewerStage.classList.contains("is-zoomed")) return;
+    event.preventDefault();
+    showImage(current + (event.key === "ArrowLeft" ? -1 : 1));
+  }
+});
+viewer.addEventListener("close", () => {
+  opener?.focus({ preventScroll: true });
+});
+
+document.getElementById("print").addEventListener("click", () => window.print());
+
+for (const button of document.querySelectorAll("[data-copy]")) {
+  button.addEventListener("click", async () => {
+    const content = document.getElementById(button.dataset.copy);
+    const label = button.textContent;
+    try {
+      await navigator.clipboard.writeText(content.textContent);
+      button.textContent = "已複製";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(content);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = document.execCommand("copy") ? "已複製" : "已選取文字";
+    }
+    window.setTimeout(() => { button.textContent = label; }, 1800);
+  });
+}
+</script>
+</body>
+</html>

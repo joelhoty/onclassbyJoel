@@ -1,6 +1,6 @@
 # 📝 onclassbyJoel - 全站提示詞歷史與變更記錄 (CHANGELOG)
 
-> **最後更新時間**: 2026-12-01 10:13:31 (UTC+8)
+> **最後更新時間**: 2026-12-01 14:03:30 (UTC+8)
 > **使用模型**: GPT-6
 > **執行 Agent**: Codex
 
@@ -919,3 +919,11 @@ $code-review-for-learning 'C:\Users\User\Desktop\onclass\1112-1\1112-1.ino'
   git commit and push
   ```
 - **變更摘要**: 收錄 `ec/IOT/` 的 18 張手繪 PNG、Markdown 與 HTML 圖卡總覽，以及 IoT 網路基礎教材。ACR 連結沿用儲存庫既有教材，依圖卡章節順序編號並重建索引。
+
+### 🔹 [2026-12-01 14:03:30] [GPT-6 / Codex] 收錄 IoT 與 ACR 黑板圖卡
+- **模型/Agent**: GPT-6 / Codex
+- **Prompt 原文**:
+  ```text
+  git commit and push
+  ```
+- **變更摘要**: 收錄 12 張粉筆黑板 PNG 與 Markdown、HTML 總覽。HTML 支援同頁放大、切換圖卡、查看原尺寸、下載和 PDF 匯出。同步重建全站索引，將圖卡歸入黑板版總覽的附件。
