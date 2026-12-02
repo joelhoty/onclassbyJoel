@@ -1607,6 +1607,76 @@
    ],
    "category": "ec",
    "group": "codereview"
+  },
+  {
+   "title": "NodeMCU-32S × AI Agent｜ImageGen 黑板教學圖卡",
+   "files": [
+    "ec/AC_workflow_cards_imagegen_b01.html"
+   ],
+   "attachments": [
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-01.webp",
+     "title": "card-01.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-02.webp",
+     "title": "card-02.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-03.webp",
+     "title": "card-03.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-04.webp",
+     "title": "card-04.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-05.webp",
+     "title": "card-05.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-06.webp",
+     "title": "card-06.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-07.webp",
+     "title": "card-07.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-08.webp",
+     "title": "card-08.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-09.webp",
+     "title": "card-09.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-10.webp",
+     "title": "card-10.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-11.webp",
+     "title": "card-11.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-12.webp",
+     "title": "card-12.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-13.webp",
+     "title": "card-13.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-14.webp",
+     "title": "card-14.webp"
+    },
+    {
+     "path": "ec/AC_workflow_cards_imagegen_b01_assets/card-15.webp",
+     "title": "card-15.webp"
+    }
+   ],
+   "category": "ec",
+   "group": "flow"
   }
  ],
  "date_overrides": {

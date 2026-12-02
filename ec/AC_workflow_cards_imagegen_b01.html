@@ -1,0 +1,497 @@
+<!-- Path: 教材庫/NodeMcu32s | Timestamp: 2026-12-02 18:56:40 | Version: b01 | Model: GPT-5.6 + ImageGen -->
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NodeMCU-32S × AI Agent｜ImageGen 黑板教學圖卡</title>
+  <style>
+    :root {
+      --board: #0d382e;
+      --board-deep: #08261f;
+      --chalk: #f6f0d9;
+      --yellow: #ffda63;
+      --cyan: #76d9ef;
+      --mint: #82e59e;
+      --pink: #ff849c;
+      --muted: #bed1c5;
+      --wood: #965b31;
+      --wood-dark: #54301c;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--chalk);
+      background:
+        radial-gradient(circle at 20% 18%, rgba(255,255,255,.055) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 76% 71%, rgba(255,255,255,.035) 0 1px, transparent 1.5px),
+        linear-gradient(125deg, rgba(255,255,255,.018), transparent 36%, rgba(0,0,0,.07)),
+        var(--board-deep);
+      background-size: 21px 25px, 33px 39px, auto;
+      font-family: "Klee", "Klee One", "DFKai-SB", "BiauKai", "KaiTi", cursive;
+    }
+
+    button { font: inherit; }
+
+    .hero {
+      width: min(1180px, 92vw);
+      margin: 0 auto;
+      padding: 54px 20px 38px;
+      text-align: center;
+    }
+
+    .edition {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 13px;
+      padding: 6px 13px;
+      color: var(--yellow);
+      border: 1px dashed currentColor;
+      border-radius: 999px 880px 950px 850px;
+      letter-spacing: .08em;
+      transform: rotate(-.7deg);
+    }
+
+    .edition::before { content: "✦"; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 5.6vw, 4.7rem);
+      line-height: 1.08;
+      letter-spacing: .035em;
+      text-shadow: 0 0 8px rgba(255,255,255,.12);
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 17px auto 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.22rem);
+      line-height: 1.75;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 15px;
+      margin-top: 20px;
+      color: #d8e3da;
+      font-size: .92rem;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 7px currentColor;
+    }
+
+    .legend span:nth-child(1) { color: var(--yellow); }
+    .legend span:nth-child(2) { color: var(--cyan); }
+    .legend span:nth-child(3) { color: var(--mint); }
+
+    main { width: min(1510px, 95vw); margin: 0 auto 76px; }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+      gap: 30px;
+      align-items: start;
+    }
+
+    .thumb {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 10px;
+      color: inherit;
+      background:
+        repeating-linear-gradient(4deg, rgba(255,255,255,.04) 0 1px, transparent 1px 5px),
+        linear-gradient(90deg, #72401f, var(--wood) 14%, #7f4927 49%, #a86b3d 84%, #63371f);
+      border: 2px solid var(--wood-dark);
+      border-radius: 8px 11px 6px 10px;
+      box-shadow: 0 15px 30px rgba(0,0,0,.38), inset 0 0 0 2px rgba(255,255,255,.08);
+      cursor: zoom-in;
+      text-align: left;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .thumb:nth-child(3n+1) { transform: rotate(-.25deg); }
+    .thumb:nth-child(3n+2) { transform: rotate(.25deg); }
+    .thumb:hover { transform: translateY(-5px) rotate(0); box-shadow: 0 23px 40px rgba(0,0,0,.5); }
+    .thumb:focus-visible { outline: 4px solid var(--yellow); outline-offset: 5px; }
+
+    .card {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: var(--board);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 3px;
+      isolation: isolate;
+    }
+
+    .card img {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(to bottom, rgba(5,30,24,.96) 0%, rgba(5,30,24,.72) 17%, transparent 31%),
+        linear-gradient(to top, rgba(5,30,24,.98) 0%, rgba(5,30,24,.75) 14%, transparent 27%);
+    }
+
+    .card-head {
+      position: absolute;
+      z-index: 3;
+      top: 4.5%;
+      left: 4.5%;
+      right: 4%;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .number {
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      width: 2.1em;
+      height: 2.1em;
+      color: var(--yellow);
+      border: 2px solid currentColor;
+      border-radius: 52% 45% 48% 54%;
+      font-weight: 700;
+      line-height: 1;
+      transform: rotate(-5deg);
+      text-shadow: 0 0 5px currentColor;
+    }
+
+    .title-wrap { min-width: 0; }
+    .title {
+      display: block;
+      color: var(--chalk);
+      font-size: clamp(.94rem, 1.7vw, 1.5rem);
+      font-weight: 700;
+      line-height: 1.2;
+      text-shadow: 0 2px 4px rgba(0,0,0,.8), 0 0 7px rgba(255,255,255,.1);
+    }
+
+    .subtitle {
+      display: block;
+      margin-top: .18em;
+      color: var(--muted);
+      font-size: clamp(.56rem, .9vw, .78rem);
+      line-height: 1.25;
+    }
+
+    .card-foot {
+      position: absolute;
+      z-index: 3;
+      left: 4.5%;
+      right: 4.5%;
+      bottom: 4%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .takeaway {
+      max-width: 68%;
+      padding: .26em .52em .2em;
+      color: var(--yellow);
+      background: rgba(7,39,32,.78);
+      border-bottom: 2px solid currentColor;
+      font-size: clamp(.62rem, 1.05vw, .88rem);
+      font-weight: 700;
+      line-height: 1.32;
+      transform: rotate(-.35deg);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 4px;
+      max-width: 38%;
+    }
+
+    .tag {
+      padding: .2em .52em;
+      color: var(--cyan);
+      background: rgba(7,39,32,.8);
+      border: 1px dashed currentColor;
+      border-radius: 999px;
+      font-family: ui-monospace, monospace;
+      font-size: clamp(.5rem, .78vw, .68rem);
+      white-space: nowrap;
+    }
+
+    .under-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 4px 0;
+      color: #f1ddbd;
+      font-size: .82rem;
+    }
+
+    .under-card span:last-child { opacity: .8; }
+
+    .page-footer {
+      margin-top: 48px;
+      padding: 28px 14px;
+      color: var(--muted);
+      border-top: 1px dashed rgba(246,240,217,.28);
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .modal {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 68px 76px;
+      background: rgba(2,15,12,.94);
+      backdrop-filter: blur(9px);
+    }
+
+    .modal.open { display: grid; }
+    body.modal-open { overflow: hidden; }
+
+    .modal-frame { width: min(1380px, calc(100vw - 152px)); }
+
+    .modal-card-wrap {
+      padding: clamp(8px, 1vw, 15px);
+      background: linear-gradient(90deg, #6d3d20, #9b6338 15%, #7e4928 51%, #a76d40 83%, #63361e);
+      border: 3px solid #4c2917;
+      border-radius: 10px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.68), inset 0 0 0 3px rgba(255,255,255,.07);
+    }
+
+    .modal .title { font-size: clamp(1.35rem, 2.8vw, 2.65rem); }
+    .modal .subtitle { font-size: clamp(.8rem, 1.4vw, 1.2rem); }
+    .modal .takeaway { font-size: clamp(.82rem, 1.35vw, 1.25rem); }
+    .modal .tag { font-size: clamp(.65rem, 1vw, .94rem); }
+
+    .modal-count {
+      margin-top: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .modal-btn {
+      position: fixed;
+      z-index: 110;
+      display: grid;
+      place-items: center;
+      width: 50px;
+      height: 50px;
+      padding: 0;
+      color: var(--chalk);
+      background: rgba(13,56,46,.92);
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.6rem;
+    }
+
+    .modal-btn:hover, .modal-btn:focus-visible { color: var(--yellow); outline: none; }
+    .close { top: 17px; right: 20px; }
+    .prev { left: 15px; top: 50%; transform: translateY(-50%); }
+    .next { right: 15px; top: 50%; transform: translateY(-50%); }
+
+    @media (max-width: 700px) {
+      .hero { padding: 34px 10px 27px; }
+      main { width: min(96vw, 560px); }
+      .gallery { grid-template-columns: 1fr; gap: 22px; }
+      .modal { padding: 62px 8px 72px; }
+      .modal-frame { width: calc(100vw - 16px); }
+      .modal-btn { width: 42px; height: 42px; }
+      .close { top: 9px; right: 9px; }
+      .prev { left: calc(50% - 56px); top: auto; bottom: 13px; transform: none; }
+      .next { right: calc(50% - 56px); top: auto; bottom: 13px; transform: none; }
+      .title { font-size: clamp(.88rem, 4vw, 1.14rem); }
+      .subtitle { font-size: clamp(.5rem, 2.25vw, .66rem); }
+      .takeaway { font-size: clamp(.56rem, 2.3vw, .72rem); }
+      .tag { font-size: clamp(.45rem, 1.8vw, .56rem); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .hero { color: #163d34; }
+      .hero p, .page-footer { color: #314f46; }
+      .gallery { grid-template-columns: repeat(2, 1fr); gap: 10mm; }
+      .thumb { break-inside: avoid; box-shadow: none; }
+      .under-card { display: none; }
+      .modal { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="edition">ImageGen 插畫版</div>
+    <h1>15 張黑板教學圖卡</h1>
+    <p>NodeMCU-32S 與 AI Agent 協作流程。插圖呈現概念關係，HTML 疊字保留正確的技術名稱與教學重點。</p>
+    <div class="legend" aria-label="圖卡章節">
+      <span>先看全貌</span><span>走完一輪</span><span>理解五個目標</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="gallery" id="gallery" aria-label="15 張 ImageGen 黑板教學圖卡"></section>
+    <footer class="page-footer">
+      點選任一縮圖放大。放大後可用鍵盤 ←、→ 切換，按 Esc 關閉。<br>
+      插畫由 ImageGen 生成，標題、技術標籤與重點句由 HTML 呈現。
+    </footer>
+  </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="放大教學圖卡" aria-hidden="true">
+    <button class="modal-btn close" type="button" aria-label="關閉放大圖卡">×</button>
+    <button class="modal-btn prev" type="button" aria-label="上一張圖卡">‹</button>
+    <div class="modal-frame">
+      <div class="modal-card-wrap" id="modalCard"></div>
+      <div class="modal-count" id="modalCount" aria-live="polite"></div>
+    </div>
+    <button class="modal-btn next" type="button" aria-label="下一張圖卡">›</button>
+  </div>
+
+  <script>
+    (() => {
+      const base = 'AC_workflow_cards_imagegen_b01_assets/';
+      const cards = [
+        { title: '從 hello 到即時監測網頁', subtitle: '先看見整個專題會走到哪裡', takeaway: '五輪累加，最後完成一套系統', tags: ['OLED', 'DHT22', 'WiFi', 'WebSocket'] },
+        { title: '每輪只做一個目標', subtitle: '寫目標、產生程式、實測、Review', takeaway: '做對、看懂，再進下一輪', tags: ['目標', '實測', 'Review'] },
+        { title: '在正確資料夾開啟 agy', subtitle: 'VSCode 檔案與終端機使用同一個工作區', takeaway: '專案資料夾＝Agent 存檔的位置', tags: ['VSCode', 'Terminal', 'agy'] },
+        { title: '接線要和程式腳位一致', subtitle: 'OLED、DHT22 與 NodeMCU-32S 的連接關係', takeaway: '實際接線要和 prompt、程式完全一致', tags: ['GPIO21', 'GPIO22', 'GPIO16'] },
+        { title: '把需求寫成可以驗收的目標', subtitle: '六個資訊讓需求清楚、結果可檢查', takeaway: '目標同時是需求，也是驗收標準', tags: ['板子', '元件', '程式庫', '結果'] },
+        { title: 'todo.md 交代全貌，這輪只做第 1 項', subtitle: 'Agent 看見整體，但一次只執行一個目標', takeaway: '一定要說「做完先停下來」', tags: ['todo.md', 'one task'] },
+        { title: 'Arduino IDE：裝對、選對、接對', subtitle: '開發板套件、程式庫、板型與連接埠', takeaway: '看到 #include，就確認對應程式庫', tags: ['ESP32', 'Library', 'USB'] },
+        { title: '上傳完成，還要看實體結果', subtitle: '軟體訊息與硬體畫面都要通過', takeaway: '「沒有錯誤」還不等於「功能正確」', tags: ['編譯', '燒錄', '驗收'] },
+        { title: '結果有問題，回報實際看到的現象', subtitle: '用錯誤、畫面、輸出與接線提供線索', takeaway: '描述現象，不要先猜原因', tags: ['錯誤訊息', '接線', 'Serial'] },
+        { title: 'Review：從畫面回到程式碼', subtitle: '追蹤程式如何產生眼前的硬體結果', takeaway: '指出程式位置，再用自己的話說明', tags: ['code', '結果', '解釋'] },
+        { title: '第 1 輪｜hello 怎麼出現在 OLED 上？', subtitle: '像素座標、I2C 資料線與時脈線', takeaway: '改 drawStr(x, y)，先預測文字往哪裡移', tags: ['I2C', 'SDA', 'SCL', '128×64'] },
+        { title: '第 2 輪｜溫溼度怎麼變成數字和符號？', subtitle: '感測、等待、判斷，再把結果畫出來', takeaway: 'DHT22 不能讀太快，數值用 float 保存', tags: ['DHT22', '2 sec', 'float', 'if'] },
+        { title: '第 3 輪｜板子的 IP 是誰給的？', subtitle: '連上 2.4 GHz WiFi，分享器用 DHCP 分配地址', takeaway: 'IP 可能改變，所以要顯示在 OLED 上', tags: ['WiFi', 'DHCP', 'IP'] },
+        { title: '第 4 輪｜手機怎麼打開板子的網頁？', subtitle: '同一個區域網路裡，用 IP 找到 Web Server', takeaway: '手機與板子要連同一個 WiFi', tags: ['LAN', 'HTTP', 'HTML'] },
+        { title: '第 5 輪｜網頁怎麼在原地更新數字？', subtitle: 'WebSocket 保持連線，板子主動送出新資料', takeaway: '即時更新，不必重新載入整個網頁', tags: ['WebSocket', '即時', '雙向'] }
+      ];
+
+      const gallery = document.getElementById('gallery');
+      const modal = document.getElementById('modal');
+      const modalCard = document.getElementById('modalCard');
+      const modalCount = document.getElementById('modalCount');
+      const closeButton = modal.querySelector('.close');
+      const prevButton = modal.querySelector('.prev');
+      const nextButton = modal.querySelector('.next');
+      let currentIndex = 0;
+      let lastFocused = null;
+
+      function numberOf(index) {
+        return String(index + 1).padStart(2, '0');
+      }
+
+      function cardMarkup(card, index) {
+        const num = numberOf(index);
+        const tags = card.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+        return `
+          <article class="card">
+            <img src="${base}card-${num}.webp" alt="" loading="eager">
+            <div class="card-head">
+              <span class="number">${num}</span>
+              <span class="title-wrap"><span class="title">${card.title}</span><span class="subtitle">${card.subtitle}</span></span>
+            </div>
+            <div class="card-foot"><span class="takeaway">${card.takeaway}</span><span class="tags">${tags}</span></div>
+          </article>`;
+      }
+
+      cards.forEach((card, index) => {
+        const button = document.createElement('button');
+        button.className = 'thumb';
+        button.type = 'button';
+        button.dataset.index = String(index);
+        button.setAttribute('aria-label', `放大圖卡 ${index + 1}：${card.title}`);
+        button.innerHTML = cardMarkup(card, index) + `<div class="under-card"><span>${numberOf(index)}｜${card.tags.slice(0, 2).join(' × ')}</span><span>點選放大 ⤢</span></div>`;
+        button.addEventListener('click', () => openModal(index));
+        gallery.append(button);
+      });
+
+      function showCard(index) {
+        currentIndex = (index + cards.length) % cards.length;
+        modalCard.innerHTML = cardMarkup(cards[currentIndex], currentIndex);
+        const image = modalCard.querySelector('img');
+        image.loading = 'eager';
+        modalCount.textContent = `第 ${currentIndex + 1} 張，共 ${cards.length} 張`;
+      }
+
+      function openModal(index) {
+        lastFocused = document.activeElement;
+        showCard(index);
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        closeButton.focus();
+      }
+
+      function closeModal() {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('modal-open');
+        modalCard.replaceChildren();
+        if (lastFocused) lastFocused.focus();
+      }
+
+      closeButton.addEventListener('click', closeModal);
+      prevButton.addEventListener('click', () => showCard(currentIndex - 1));
+      nextButton.addEventListener('click', () => showCard(currentIndex + 1));
+      modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+
+      document.addEventListener('keydown', event => {
+        if (!modal.classList.contains('open')) return;
+        if (event.key === 'Escape') closeModal();
+        if (event.key === 'ArrowLeft') showCard(currentIndex - 1);
+        if (event.key === 'ArrowRight') showCard(currentIndex + 1);
+        if (event.key === 'Tab') {
+          const controls = [closeButton, prevButton, nextButton];
+          const activeIndex = controls.indexOf(document.activeElement);
+          if (event.shiftKey && activeIndex <= 0) {
+            event.preventDefault();
+            nextButton.focus();
+          } else if (!event.shiftKey && activeIndex === controls.length - 1) {
+            event.preventDefault();
+            closeButton.focus();
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
