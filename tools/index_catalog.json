@@ -1748,6 +1748,35 @@
    ],
    "category": "ec",
    "group": "flow"
+  },
+  {
+   "title": "NodeMCU-32S 溫溼度與 IP 顯示｜規格與知識概念",
+   "files": [
+    "ec/1203-3/exp.html",
+    "ec/1203-3/ppp.md"
+   ],
+   "attachments": [
+    {
+     "path": "ec/1203-3/prompts_1203.log",
+     "title": "教材提示詞與對話紀錄"
+    }
+   ],
+   "category": "ec",
+   "group": "flow"
+  },
+  {
+   "title": "程式碼導讀｜NodeMCU-32S 溫溼度與 IP 顯示",
+   "files": [
+    "ec/1203-3/iii/iii_explanation.html"
+   ],
+   "attachments": [
+    {
+     "path": "ec/1203-3/iii/iii.ino",
+     "title": "Arduino 原始碼"
+    }
+   ],
+   "category": "ec",
+   "group": "codereview"
   }
  ],
  "date_overrides": {

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ppp.md 知識概念與專有名詞詳解</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-sub: #162032;
+      --bg-code: #0b1120;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.45);
+      --green: #4ade80;
+      --purple: #c084fc;
+      --orange: #fb923c;
+      --yellow: #facc15;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      line-height: 1.75;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(192, 132, 252, 0.10));
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      padding: 24px 26px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .source-quote {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-top: 16px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 13px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .toc a {
+      text-decoration: none;
+      color: var(--muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .toc a:hover {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 34px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 19px;
+      color: #f8fafc;
+    }
+
+    .section-num {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+      padding: 2px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16.5px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+
+    .card p {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.8px;
+      color: #cbd5e1;
+    }
+
+    .card li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      color: #7dd3fc;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .arch-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+    }
+
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .arch-node {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+    }
+
+    .arch-node strong {
+      display: block;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.8px;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-code);
+      color: #f8fafc;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .note-box {
+      margin-top: 14px;
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      color: #fef08a;
+    }
+
+    a.ext {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="badge">IoT / ESP32 專有名詞與概念解析</span>
+      <h1>ppp.md 知識概念與專有名詞詳解</h1>
+      <p class="document-meta"><small>最後更新時間 2026-12-03 14:56:19 (UTC+8)<br>使用模型 GPT-6 (Codex) · 執行 Agent Codex /root</small></p>
+      <p class="subtitle">針對 <code>ppp.md</code> 三項硬體與軟體規格需求，拆解背後涉及的微控制器、通訊協定、無線網路、感測器與程式庫概念。</p>
+      <div class="source-quote">1. 在nodemcu32s上接ssd1306 I2C, 128x64 `,使用u8g2的程式庫
+2. 增加wifi連線, ssid YOUR_WIFI_SSID wpa2:YOUR_WIFI_PASSWORD,自動取得IP，IP顯示在ssd1306上
+3. 增加dht22 在 gpio 16, 讓螢幕顯示溫濕度與對應的符號 使用這一個程式庫 https://github.com/adafruit/DHT-sensor-library</div>
+    </header>
+
+    <nav class="toc">
+      <a href="#sec-arch">整體系統架構</a>
+      <a href="#sec-1">一、開發板與 OLED 顯示</a>
+      <a href="#sec-2">二、Wi-Fi 與網路連線</a>
+      <a href="#sec-3">三、DHT22 感測器與 GPIO</a>
+      <a href="#sec-glossary">四、專有名詞速查總表</a>
+    </nav>
+
+    <!-- 整體架構 -->
+    <section id="sec-arch" class="arch-box">
+      <h2 style="margin:0 0 6px;font-size:17px;color:#f8fafc;">🧩 整體系統架構概念</h2>
+      <p style="margin:0;font-size:14px;color:#cbd5e1;">
+        這份規格描述了一個典型的 <strong>物聯網（IoT）環境監測終端</strong>：以微控制器為核心，分別透過有線介面連接顯示器與感測器，並透過無線網路取得網路位址。
+      </p>
+      <div class="arch-grid">
+        <div class="arch-node">
+          <strong>核心控制器：NodeMCU-32S</strong>
+          負責執行程式邏輯、控制週邊介面與處理 Wi-Fi 連線。
+        </div>
+        <div class="arch-node">
+          <strong>輸出裝置：SSD1306 OLED</strong>
+          透過 I2C（SDA/SCL）接收繪圖指令，顯示 IP、溫度與濕度。
+        </div>
+        <div class="arch-node">
+          <strong>輸入感測器：DHT22</strong>
+          透過 GPIO 16 單線數位訊號回傳環境溫度與相對濕度。
+        </div>
+        <div class="arch-node">
+          <strong>網路連線：Wi-Fi (WPA2)</strong>
+          以 SSID 與密碼連上路由器，透過 DHCP 自動取得 IPv4 位址。
+        </div>
+      </div>
+    </section>
+
+    <!-- 第一部分：開發板與 OLED -->
+    <h2 id="sec-1" class="section-title"><span class="section-num">項目 1</span>開發板、I2C 通訊與 SSD1306 OLED 顯示</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>NodeMCU-32S <span class="tag">開發板 / MCU</span></h3>
+        <p>一款以樂鑫科技（Espressif）<strong>ESP32</strong> 晶片為核心的開發板，內建雙核心微處理器、Wi-Fi 與藍牙功能。</p>
+        <ul>
+          <li><strong>工作電壓</strong>：GPIO 邏輯電位為 <strong>3.3V</strong>（透過 USB 供電時板載穩壓晶片轉為 3.3V）。</li>
+          <li><strong>豐富週邊介面</strong>：支援硬體 I2C、SPI、UART、PWM、ADC 等介面，預設硬體 I2C 腳位通常為 <code>SDA = GPIO 21</code>、<code>SCL = GPIO 22</code>。</li>
+          <li><strong>開發環境</strong>：可使用 Arduino IDE（Arduino-ESP32 核心）或 ESP-IDF 進行程式開發。</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>SSD1306 <span class="tag">OLED 驅動晶片</span></h3>
+        <p>一種常見的單色 <strong>OLED（Organic Light-Emitting Diode，有機發光二極體）</strong> 顯示控制 IC。</p>
+        <ul>
+          <li><strong>自發光特性</strong>：每個像素點獨立發光，不需背光模組，因此對比度極高、視角廣且在低功耗應用中相當省電。</li>
+          <li><strong>顯示記憶體（GDDRAM）</strong>：晶片內部有 128×64 bits 的顯示記憶體，由主控端透過通訊介面寫入像素資料。</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>I2C（I²C） <span class="tag">通訊協定</span></h3>
+        <p>全名為 <strong>Inter-Integrated Circuit</strong>，是一種雙線式同步串列通訊匯流排，常用於微控制器與低速週邊晶片溝通。</p>
+        <ul>
+          <li><strong>SDA（Serial Data）</strong>：資料線，雙向傳輸位元資料。</li>
+          <li><strong>SCL（Serial Clock）</strong>：時脈線，由主機（Master，即 ESP32）產生同步時脈。</li>
+          <li><strong>裝置位址（Address）</strong>：同一組 I2C 匯流排可掛載多個從機（Slave），SSD1306 模組常見 7-bit 位址為 <code>0x3C</code> 或 <code>0x3D</code>。</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>128x64 解析度 <span class="tag">顯示規格</span></h3>
+        <p>代表螢幕水平方向有 <strong>128 個像素</strong>、垂直方向有 <strong>64 個像素</strong>，總計 8,192 個像素點。</p>
+        <ul>
+          <li><strong>座標系</strong>：左上角為原點 <code>(0, 0)</code>，向右 X 遞增（0–127），向下 Y 遞增（0–63）。</li>
+          <li><strong>緩衝區大小</strong>：單色螢幕每像素佔 1 bit，整張畫面需要 <code>128 × 64 ÷ 8 = 1024 bytes</code>（1 KB）記憶體。</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>U8g2 程式庫 <span class="tag">繪圖函式庫</span></h3>
+        <p>由 Oliver Kraus（olikraus）開發的嵌入式單色圖形程式庫，支援大量 OLED/LCD 控制器（包含 SSD1306）。</p>
+        <ul>
+          <li><strong>Full Buffer 模式（<code>_F_</code>）</strong>：在 MCU RAM 中保留完整 1024 bytes 畫面緩衝區，先呼叫繪圖函式畫在記憶體，最後用 <code>sendBuffer()</code> 一次送到螢幕，畫面不閃爍。</li>
+          <li><strong>繪圖與字型</strong>：提供幾何圖形（線段、方框、圓形、三角形）與多種內建字型（含支援度數符號 <code>°</code> 的 UTF-8 字型）。</li>
+        </ul>
+      </article>
+    </div>
+
+    <!-- 第二部分：Wi-Fi -->
+    <h2 id="sec-2" class="section-title"><span class="section-num">項目 2</span>Wi-Fi 無線網路與自動取得 IP</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>Wi-Fi（IEEE 802.11） <span class="tag">無線通訊</span></h3>
+        <p>ESP32 內建 2.4 GHz Wi-Fi 無線網路射頻模組，可讓嵌入式裝置連上區域網路或網際網路。</p>
+        <ul>
+          <li><strong>STA 模式（Station）</strong>：將 ESP32 視為「用戶端裝置」（類似手機或筆電），主動連線至無線路由器（AP）。</li>
+          <li><strong>AP 模式（Access Point）</strong>：ESP32 自己當作基地台讓別人連（本題需求為連線至現有基地台，故使用 STA 模式）。</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>SSID（Service Set Identifier） <span class="tag">網路識別</span></h3>
+        <p>無線區域網路的公開名稱（本規格中為 <code>YOUR_WIFI_SSID</code>），用來區分空間中不同的 Wi-Fi 基地台訊號。</p>
+        <ul>
+          <li>程式中需以字串常數指定正確的 SSID（區分大小寫），ESP32 才能搜尋並配對到目標路由器。</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>WPA2 <span class="tag">安全加密協定</span></h3>
+        <p>全名為 <strong>Wi-Fi Protected Access 2</strong>，是目前最普及的無線網路安全加密標準。</p>
+        <ul>
+          <li><strong>WPA2-PSK（預先共用金鑰）</strong>：家用與一般場域常見的驗證方式，裝置端必須提供正確的密碼（本規格中為 <code>YOUR_WIFI_PASSWORD</code>）才能通過驗證並解密無線封包。</li>
+          <li><strong>加密演算法</strong>：使用 <strong>AES-CCMP</strong> 對傳輸資料進行高強度加密，防止旁人竊聽。</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>自動取得 IP / DHCP <span class="tag">網路定址</span></h3>
+        <p><strong>IP 位址（Internet Protocol Address）</strong> 是裝置在網路上的邏輯門牌號碼；「自動取得 IP」則是透過 <strong>DHCP（Dynamic Host Configuration Protocol，動態主機組態協定）</strong> 完成。</p>
+        <ul>
+          <li><strong>運作流程</strong>：ESP32 連上 Wi-Fi 後向路由器發出 DHCP 請求，路由器自動指派一個區域網路 IPv4 位址（例如 <code>192.168.1.105</code>）。</li>
+          <li><strong>顯示在 OLED 上</strong>：程式可透過 <code>WiFi.localIP()</code> 取得該位址並轉為字串顯示於螢幕，方便開發者確認裝置已成功連網。</li>
+        </ul>
+      </article>
+    </div>
+
+    <!-- 第三部分：DHT22 與 GPIO -->
+    <h2 id="sec-3" class="section-title"><span class="section-num">項目 3</span>DHT22 溫濕度感測器、GPIO 與程式庫</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>DHT22（AM2302） <span class="tag">溫濕度感測器</span></h3>
+        <p>一款經過出廠校準的<strong>數位式</strong>溫濕度複合感測器，內部整合電容式濕度感測元件、NTC 熱敏電阻與單晶片。</p>
+        <ul>
+          <li><strong>量測規格</strong>：溫度約 -40°C 至 80°C（誤差約 ±0.5°C）、相對濕度 0% 至 100% RH（誤差約 ±2% RH），精度與範圍皆優於藍色外殼的 DHT11。</li>
+          <li><strong>採樣週期限制</strong>：感測器反應與轉換需要時間，建議讀取間隔至少 <strong>2 秒（2000 ms）</strong> 以上。</li>
+          <li><strong>單線通訊協定</strong>：透過單一資料線以微秒級高低電位脈衝寬度傳送 40 bits 資料（含濕度、溫度與 Checksum 校驗碼）。</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>GPIO 16 <span class="tag">硬體接腳</span></h3>
+        <p><strong>GPIO（General-Purpose Input/Output，通用輸入輸出腳位）</strong> 是微控制器與外部電子元件互動的實體接腳。</p>
+        <ul>
+          <li><strong>雙向時序控制</strong>：讀取 DHT22 時，GPIO 16 會先設為「輸出」送出喚醒脈衝，再立即切換為「輸入」接收感測器回傳的 40 bits 數位訊號。</li>
+          <li><strong>上拉電阻</strong>：單線匯流排閒置時須保持高電位，若使用裸晶（4 腳）DHT22 需外接 4.7kΩ–10kΩ 上拉電阻至 3.3V；若為 3 腳模組板通常已內建。</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>溫濕度符號與 UTF-8 <span class="tag">視覺呈現</span></h3>
+        <p>為了讓資訊在小型單色螢幕上更直覺，通常會結合圖示與單位符號：</p>
+        <ul>
+          <li><strong>幾何圖示</strong>：利用 U8g2 的 <code>drawFrame</code>、<code>drawDisc</code>、<code>drawTriangle</code> 等函式繪製溫度計與水滴圖示。</li>
+          <li><strong>特殊符號編碼</strong>：攝氏度數符號 <code>°</code> 屬於非 ASCII 字元，須使用支援 <strong>UTF-8</strong> 的字型（如字尾為 <code>_tf</code>）搭配 <code>drawUTF8()</code> 才能正確顯示 <code>°C</code>。</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>Adafruit DHT-sensor-library <span class="tag">感測器程式庫</span></h3>
+        <p>由 Adafruit 開源維護的 Arduino 程式庫（<a class="ext" href="https://github.com/adafruit/DHT-sensor-library" target="_blank" rel="noopener">GitHub 專案頁面</a>）。</p>
+        <ul>
+          <li><strong>封裝底層時序</strong>：自動處理嚴格的微秒級電位讀取與校驗和檢查，開發者只需呼叫 <code>dht.readTemperature()</code> 與 <code>dht.readHumidity()</code>。</li>
+          <li><strong>異常處理（NaN）</strong>：若接線鬆脫或時序超時導致讀取失敗，函式會回傳 <code>NaN</code>（Not a Number），程式可用 <code>isnan()</code> 判斷並避免顯示錯誤數值。</li>
+          <li><strong>相依性</strong>：在 Arduino IDE 安裝時，通常需一併安裝 <code>Adafruit Unified Sensor</code> 程式庫。</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="note-box">
+      💡 <strong>實作提醒</strong>：實際接線時請確認 SSD1306 與 DHT22 的電源腳位皆連接至 <strong>3.3V</strong>（NodeMCU-32S 的 GPIO 不耐受 5V 訊號），並共地（GND 相連）。
+    </div>
+
+    <!-- 第四部分：速查總表 -->
+    <h2 id="sec-glossary" class="section-title"><span class="section-num">總整理</span>專有名詞快速對照表</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:22%;">專有名詞 / 縮寫</th>
+            <th style="width:28%;">英文全稱 / 來源</th>
+            <th>一句話核心解釋</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>NodeMCU-32S</strong></td>
+            <td>NodeMCU ESP-32S</td>
+            <td>整合 ESP32 雙核晶片與 Wi-Fi/藍牙功能的 3.3V 開發板。</td>
+          </tr>
+          <tr>
+            <td><strong>SSD1306</strong></td>
+            <td>Solomon Systech SSD1306</td>
+            <td>常見的單色 128×64 OLED 螢幕驅動控制晶片。</td>
+          </tr>
+          <tr>
+            <td><strong>I2C (I²C)</strong></td>
+            <td>Inter-Integrated Circuit</td>
+            <td>只需 SDA（資料）與 SCL（時脈）兩條線的同步串列通訊協定。</td>
+          </tr>
+          <tr>
+            <td><strong>U8g2</strong></td>
+            <td>Universal 8bit Graphics Library v2</td>
+            <td>支援多種單色螢幕的開源繪圖與字型渲染程式庫。</td>
+          </tr>
+          <tr>
+            <td><strong>Wi-Fi STA</strong></td>
+            <td>Wireless Fidelity Station Mode</td>
+            <td>讓 ESP32 作為用戶端連線到現有無線基地台的運作模式。</td>
+          </tr>
+          <tr>
+            <td><strong>SSID</strong></td>
+            <td>Service Set Identifier</td>
+            <td>用來識別特定無線網路熱點的名稱（本例為 <code>YOUR_WIFI_SSID</code>）。</td>
+          </tr>
+          <tr>
+            <td><strong>WPA2</strong></td>
+            <td>Wi-Fi Protected Access 2</td>
+            <td>使用 AES 加密與密碼驗證的無線網路安全標準。</td>
+          </tr>
+          <tr>
+            <td><strong>DHCP / IP</strong></td>
+            <td>Dynamic Host Configuration Protocol</td>
+            <td>路由器自動配發區域網路 IP 位址給連線裝置的機制。</td>
+          </tr>
+          <tr>
+            <td><strong>DHT22</strong></td>
+            <td>Digital Humidity &amp; Temperature 22</td>
+            <td>高精度數位溫濕度感測器，建議採樣間隔至少 2 秒。</td>
+          </tr>
+          <tr>
+            <td><strong>GPIO</strong></td>
+            <td>General-Purpose Input/Output</td>
+            <td>微控制器上可由程式自由設定為輸入或輸出的數位接腳。</td>
+          </tr>
+          <tr>
+            <td><strong>NaN</strong></td>
+            <td>Not a Number</td>
+            <td>浮點數特殊值，DHT 程式庫用來表示感測器讀取失敗。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <details class="prompt-archive"><summary>📝 提示詞歷史與變更記錄 (Prompt Archive)</summary><p><strong>2026-12-03 14:56:19</strong>｜GPT-6 (Codex) / Codex /root</p><pre><code>git commit and push</code></pre><p>提交版的 Wi-Fi 連線資料改用範例值，原稿存於本機忽略資料夾。</p></details>
+  </div>
+</body>
+</html>

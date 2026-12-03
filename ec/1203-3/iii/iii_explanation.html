@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iii.ino 程式碼左右對照學習指南</title>
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #162032;
+      --bg-code: #0b1120;
+      --border: #334155;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.55);
+      --highlight-line: rgba(56, 189, 248, 0.18);
+      --highlight-card: rgba(56, 189, 248, 0.10);
+      --green: #4ade80;
+      --purple: #c084fc;
+      --orange: #fb923c;
+      --yellow: #facc15;
+      --pink: #f472b6;
+      --gray-comment: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    }
+
+    .app-header {
+      height: 60px;
+      padding: 0 20px;
+      background: #0b1120;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(420px, 48%) 1fr;
+      height: calc(100vh - 60px);
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .code-pane {
+      background: var(--bg-code);
+      border-right: 1px solid var(--border);
+    }
+
+    .explain-pane {
+      background: var(--bg-app);
+    }
+
+    .pane-toolbar {
+      padding: 10px 16px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pane-toolbar h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover,
+    .nav-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .code-scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 12px 0;
+      font-family: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: stretch;
+      padding: 0 14px 0 0;
+      transition: background 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+
+    .code-line:hover {
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .code-line.active-line {
+      background: var(--highlight-line);
+      border-left-color: var(--accent);
+    }
+
+    .code-line.range-line {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .line-num {
+      width: 52px;
+      flex-shrink: 0;
+      text-align: right;
+      padding-right: 14px;
+      color: #64748b;
+      user-select: none;
+      cursor: pointer;
+      border-right: 1px solid #1e293b;
+      margin-right: 14px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .line-num:hover {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .code-line.active-line .line-num {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .line-text {
+      white-space: pre;
+      tab-size: 2;
+      flex: 1;
+    }
+
+    /* Syntax tokens */
+    .tok-prep { color: #f472b6; }
+    .tok-kw { color: #c084fc; font-weight: 600; }
+    .tok-type { color: #38bdf8; }
+    .tok-str { color: #4ade80; }
+    .tok-num { color: #fb923c; }
+    .tok-cmt { color: #64748b; font-style: italic; }
+    .tok-fn { color: #facc15; }
+
+    .explain-scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 20px 24px 60px;
+      scroll-behavior: smooth;
+    }
+
+    .overview-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(192, 132, 252, 0.08));
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+    }
+
+    .overview-box h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: #f8fafc;
+    }
+
+    .overview-box p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #cbd5e1;
+    }
+
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .flow-step {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .flow-step strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .section-heading {
+      margin: 26px 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .exp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .exp-card.active-card {
+      background: var(--highlight-card);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin: 0;
+    }
+
+    .line-tag {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-family: Consolas, monospace;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .line-tag:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .card-body {
+      font-size: 14px;
+      line-height: 1.7;
+      color: #cbd5e1;
+    }
+
+    .card-body p {
+      margin: 0 0 10px;
+    }
+
+    .card-body ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+
+    .card-body li {
+      margin-bottom: 6px;
+    }
+
+    .card-body li.active-note {
+      background: rgba(56, 189, 248, 0.16);
+      border-radius: 6px;
+      padding: 3px 8px;
+      margin-left: -8px;
+      color: #f8fafc;
+    }
+
+    code.inline {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      color: #7dd3fc;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .mini-link {
+      color: var(--accent);
+      text-decoration: underline;
+      cursor: pointer;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      margin-right: 4px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.7);
+      color: #f1f5f9;
+    }
+
+    @media (max-width: 960px) {
+      .split-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 48vh 1fr;
+      }
+      .code-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .header-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="title-group">
+      <span class="badge">ESP32 / NodeMCU-32S</span>
+      <div class="app-title">iii\iii.ino 程式碼左右對照學習指南</div>
+      <p class="document-meta"><small>最後更新時間 2026-12-03 14:56:19 (UTC+8)<br>使用模型 GPT-6 (Codex) · 執行 Agent Codex /root</small></p>
+    </div>
+    <div class="header-hint">💡 點選左側「行號」可跳到對應說明；點選右側「行數標籤」可反向定位程式碼</div>
+  </header>
+
+  <main class="split-layout">
+    <!-- 左側：原始碼 -->
+    <section class="pane code-pane">
+      <div class="pane-toolbar">
+        <h2>原始碼：iii\iii.ino（共 120 行）</h2>
+        <span style="font-size:12px;color:var(--text-muted);" id="selected-line-indicator">尚未選取行號</span>
+      </div>
+      <div class="code-scroll" id="code-container"></div>
+    </section>
+
+    <!-- 右側：詳細說明 -->
+    <section class="pane explain-pane">
+      <div class="pane-toolbar">
+        <h2>程式解說與架構分析</h2>
+        <div class="nav-pills">
+          <button class="nav-pill" onclick="scrollToSection('sec-overview')">總覽</button>
+          <button class="nav-pill" onclick="scrollToSection('sec-libs')">程式庫</button>
+          <button class="nav-pill" onclick="scrollToSection('sec-vars')">變數與物件</button>
+          <button class="nav-pill" onclick="scrollToSection('sec-funcs')">自訂函式</button>
+          <button class="nav-pill" onclick="scrollToSection('sec-flow')">流程控制</button>
+        </div>
+      </div>
+
+      <div class="explain-scroll" id="explain-container">
+        <!-- 總覽 -->
+        <div class="overview-box" id="sec-overview">
+          <h3>📌 程式整體功能概述</h3>
+          <p>
+            這支程式執行於 <strong>ESP32（NodeMCU-32S）</strong> 開發板，主要功能是透過 <strong>DHT22 溫濕度感測器</strong> 定期量測環境溫度與濕度，
+            並在開機連線至指定的 <strong>Wi-Fi 網路</strong> 後，將取得的 IP 位址、溫度符號與數值、濕度符號與數值，
+            繪製在 <strong>SSD1306 128×64 I2C OLED 螢幕</strong> 上，同時透過序列埠（Serial）輸出除錯資訊。
+          </p>
+          <div class="flow-steps">
+            <div class="flow-step">
+              <strong>1. 初始化硬體</strong>
+              啟動 Serial (115200)、OLED 顯示器與 DHT22 感測器。
+            </div>
+            <div class="flow-step">
+              <strong>2. 連線 Wi-Fi</strong>
+              設為 Station 模式並等待連線成功，顯示取得的 IP。
+            </div>
+            <div class="flow-step">
+              <strong>3. 非阻塞定時讀取</strong>
+              在 <code class="inline">loop()</code> 中每 2000 毫秒讀取一次溫濕度。
+            </div>
+            <div class="flow-step">
+              <strong>4. 驗證與畫面更新</strong>
+              檢查是否為 <code class="inline">NaN</code>，再更新 OLED 圖示與數值。
+            </div>
+          </div>
+        </div>
+
+        <!-- 程式庫 -->
+        <div class="section-heading" id="sec-libs">📚 一、程式庫（Libraries）</div>
+
+        <article class="exp-card" id="exp-libs" data-range="1-5">
+          <div class="card-header">
+            <h4 class="card-title">匯入必要標頭檔（#include）</h4>
+            <span class="line-tag" onclick="highlightCodeRange(1, 5)">第 1–5 行</span>
+          </div>
+          <div class="card-body">
+            <p>使用 <code class="inline">#include &lt;...&gt;</code> 引入 Arduino 核心、通訊協定、網路與外部硬體驅動程式庫：</p>
+            <ul>
+              <li data-lines="1"><span class="mini-link" onclick="highlightCodeRange(1,1)">L1</span><code class="inline">Arduino.h</code>：Arduino 核心函式庫，提供基本資料型別（如 <code class="inline">String</code>）、<code class="inline">millis()</code>、<code class="inline">delay()</code>、<code class="inline">Serial</code> 等標準 API。</li>
+              <li data-lines="2"><span class="mini-link" onclick="highlightCodeRange(2,2)">L2</span><code class="inline">Wire.h</code>：Arduino 的 I2C（Inter-Integrated Circuit）雙線式通訊程式庫，讓 ESP32 能透過 SDA / SCL 腳位與 OLED 螢幕溝通。</li>
+              <li data-lines="3"><span class="mini-link" onclick="highlightCodeRange(3,3)">L3</span><code class="inline">WiFi.h</code>：ESP32 專用的 Wi-Fi 網路程式庫，用來設定連線模式（STA）、連接路由器並取得本機 IP 位址。</li>
+              <li data-lines="4"><span class="mini-link" onclick="highlightCodeRange(4,4)">L4</span><code class="inline">U8g2lib.h</code>：功能強大的單色 OLED/LCD 繪圖程式庫，支援字型渲染、幾何圖形繪製（線條、方框、圓形、三角形）與顯示緩衝區管理。</li>
+              <li data-lines="5"><span class="mini-link" onclick="highlightCodeRange(5,5)">L5</span><code class="inline">DHT.h</code>：Adafruit DHT 系列溫濕度感測器程式庫，負責處理 DHT22 的單線數位時序並回傳溫度與濕度數值。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 變數與物件 -->
+        <div class="section-heading" id="sec-vars">🧩 二、常數、巨集、全域變數與物件</div>
+
+        <article class="exp-card" id="exp-wifi-cfg" data-range="7-8">
+          <div class="card-header">
+            <h4 class="card-title">Wi-Fi 連線帳密設定</h4>
+            <span class="line-tag" onclick="highlightCodeRange(7, 8)">第 7–8 行</span>
+          </div>
+          <div class="card-body">
+            <ul>
+              <li data-lines="7"><span class="mini-link" onclick="highlightCodeRange(7,7)">L7</span><code class="inline">const char* WIFI_SSID = "YOUR_WIFI_SSID";</code>：定義 Wi-Fi 網路名稱（SSID），使用唯讀字元指標儲存固定字串。</li>
+              <li data-lines="8"><span class="mini-link" onclick="highlightCodeRange(8,8)">L8</span><code class="inline">const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";</code>：定義對應的 Wi-Fi 密碼。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="exp-card" id="exp-dht-macro" data-range="10-11">
+          <div class="card-header">
+            <h4 class="card-title">DHT22 硬體腳位與型號巨集</h4>
+            <span class="line-tag" onclick="highlightCodeRange(10, 11)">第 10–11 行</span>
+          </div>
+          <div class="card-body">
+            <ul>
+              <li data-lines="10"><span class="mini-link" onclick="highlightCodeRange(10,10)">L10</span><code class="inline">#define DHTPIN 16</code>：前置處理器巨集，指定 DHT22 資料腳位連接至 ESP32 的 <strong>GPIO 16</strong>。</li>
+              <li data-lines="11"><span class="mini-link" onclick="highlightCodeRange(11,11)">L11</span><code class="inline">#define DHTTYPE DHT22</code>：指定感測器型號為 <strong>DHT22</strong>（相較於 DHT11 精度較高、支援小數與負溫）。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="exp-card" id="exp-objects" data-range="13-16">
+          <div class="card-header">
+            <h4 class="card-title">建立 OLED 與 DHT 全域物件</h4>
+            <span class="line-tag" onclick="highlightCodeRange(13, 16)">第 13–16 行</span>
+          </div>
+          <div class="card-body">
+            <ul>
+              <li data-lines="13,14"><span class="mini-link" onclick="highlightCodeRange(13,14)">L13–14</span>註解說明硬體接線：NodeMCU-32S 預設硬體 I2C 為 <code class="inline">SDA = GPIO 21</code>、<code class="inline">SCL = GPIO 22</code>，螢幕為 SSD1306 128×64。</li>
+              <li data-lines="15"><span class="mini-link" onclick="highlightCodeRange(15,15)">L15</span><code class="inline">U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);</code>
+                <br>建立 <code class="inline">u8g2</code> 顯示物件：
+                <strong>_F_</strong> 代表 Full Buffer（完整畫面緩衝區，繪圖速度快且不閃爍）；
+                <strong>HW_I2C</strong> 使用硬體 I2C；
+                <strong>U8G2_R0</strong> 表示螢幕不旋轉（0 度）；
+                <strong>U8X8_PIN_NONE</strong> 表示沒有獨立的 Reset 腳位。
+              </li>
+              <li data-lines="16"><span class="mini-link" onclick="highlightCodeRange(16,16)">L16</span><code class="inline">DHT dht(DHTPIN, DHTTYPE);</code>：建立 <code class="inline">dht</code> 感測器物件，傳入第 10–11 行設定的腳位與型號。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="exp-card" id="exp-globals" data-range="18-20">
+          <div class="card-header">
+            <h4 class="card-title">狀態與計時用全域變數</h4>
+            <span class="line-tag" onclick="highlightCodeRange(18, 20)">第 18–20 行</span>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>行號</th><th>變數名稱 / 型別</th><th>用途說明</th></tr>
+                </thead>
+                <tbody>
+                  <tr data-lines="18">
+                    <td><span class="mini-link" onclick="highlightCodeRange(18,18)">L18</span></td>
+                    <td><code class="inline">String ipStr</code></td>
+                    <td>儲存連線後取得的 IPv4 字串，預設為 <code class="inline">"0.0.0.0"</code>。</td>
+                  </tr>
+                  <tr data-lines="19">
+                    <td><span class="mini-link" onclick="highlightCodeRange(19,19)">L19</span></td>
+                    <td><code class="inline">unsigned long lastReadMs</code></td>
+                    <td>記錄上一次讀取感測器的系統時間（毫秒），初始為 <code class="inline">0</code>，配合 <code class="inline">millis()</code> 做非阻塞計時。</td>
+                  </tr>
+                  <tr data-lines="20">
+                    <td><span class="mini-link" onclick="highlightCodeRange(20,20)">L20</span></td>
+                    <td><code class="inline">const unsigned long READ_INTERVAL_MS</code></td>
+                    <td>讀取間隔常數設為 <code class="inline">2000</code> 毫秒（2 秒），符合 DHT22 最快約 2 秒採樣一次的規格。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <!-- 自訂函式 -->
+        <div class="section-heading" id="sec-funcs">🎨 三、自訂函式（Functions）</div>
+
+        <article class="exp-card" id="exp-drawStatus" data-range="22-33">
+          <div class="card-header">
+            <h4 class="card-title">drawStatus() — 顯示系統狀態訊息</h4>
+            <span class="line-tag" onclick="highlightCodeRange(22, 33)">第 22–33 行</span>
+          </div>
+          <div class="card-body">
+            <p>用來在開機或連線階段顯示文字提示畫面，第二參數 <code class="inline">line3</code> 具有預設值 <code class="inline">""</code>（可省略不傳）。</p>
+            <ul>
+              <li data-lines="22"><span class="mini-link" onclick="highlightCodeRange(22,22)">L22</span>函式簽章：<code class="inline">void drawStatus(const char* line2, const char* line3 = "")</code>。</li>
+              <li data-lines="23"><span class="mini-link" onclick="highlightCodeRange(23,23)">L23</span><code class="inline">u8g2.clearBuffer()</code>：清空記憶體中的繪圖緩衝區，避免殘留舊畫面。</li>
+              <li data-lines="24,25"><span class="mini-link" onclick="highlightCodeRange(24,25)">L24–25</span>設定 14pt 粗體字型 <code class="inline">u8g2_font_ncenB14_tr</code>，在座標 <code class="inline">(0, 18)</code> 繪製標題 <code class="inline">"hello"</code>。</li>
+              <li data-lines="27,28"><span class="mini-link" onclick="highlightCodeRange(27,28)">L27–28</span>切換為 8pt 字型 <code class="inline">u8g2_font_ncenB08_tr</code>，在 <code class="inline">(0, 38)</code> 繪製第二行訊息 <code class="inline">line2</code>。</li>
+              <li data-lines="29,30,31"><span class="mini-link" onclick="highlightCodeRange(29,31)">L29–31</span>流程控制 <code class="inline">if (line3[0] != '\0')</code>：若 <code class="inline">line3</code> 不是空字串，才在 <code class="inline">(0, 54)</code> 繪製第三行文字。</li>
+              <li data-lines="32"><span class="mini-link" onclick="highlightCodeRange(32,32)">L32</span><code class="inline">u8g2.sendBuffer()</code>：將緩衝區內容一次傳送至 OLED 硬體顯示。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="exp-card" id="exp-drawThermometer" data-range="35-40">
+          <div class="card-header">
+            <h4 class="card-title">drawThermometerIcon() — 繪製溫度計圖示</h4>
+            <span class="line-tag" onclick="highlightCodeRange(35, 40)">第 35–40 行</span>
+          </div>
+          <div class="card-body">
+            <p>以傳入的基準座標 <code class="inline">(x, y)</code> 為起點，用幾何圖形組合出溫度計小圖示：</p>
+            <ul>
+              <li data-lines="37"><span class="mini-link" onclick="highlightCodeRange(37,37)">L37</span><code class="inline">drawFrame(x + 2, y, 5, 12)</code>：畫出寬 5、高 12 的空心矩形作為玻璃管外框。</li>
+              <li data-lines="38"><span class="mini-link" onclick="highlightCodeRange(38,38)">L38</span><code class="inline">drawBox(x + 4, y + 4, 1, 8)</code>：在管內畫出實心細長矩形代表水銀柱。</li>
+              <li data-lines="39"><span class="mini-link" onclick="highlightCodeRange(39,39)">L39</span><code class="inline">drawDisc(x + 4, y + 13, 3)</code>：在底部畫出半徑 3 的實心圓作為水銀球。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="exp-card" id="exp-drawDroplet" data-range="42-46">
+          <div class="card-header">
+            <h4 class="card-title">drawDropletIcon() — 繪製水滴圖示</h4>
+            <span class="line-tag" onclick="highlightCodeRange(42, 46)">第 42–46 行</span>
+          </div>
+          <div class="card-body">
+            <p>以 <code class="inline">(x, y)</code> 為基準點，組合三角形與實心圓畫出濕度水滴符號：</p>
+            <ul>
+              <li data-lines="44"><span class="mini-link" onclick="highlightCodeRange(44,44)">L44</span><code class="inline">drawTriangle(x + 4, y, x, y + 9, x + 8, y + 9)</code>：畫出上方尖端朝上的實心三角形。</li>
+              <li data-lines="45"><span class="mini-link" onclick="highlightCodeRange(45,45)">L45</span><code class="inline">drawDisc(x + 4, y + 10, 4)</code>：在三角形下方畫出半徑 4 的實心圓，形成水滴底座。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="exp-card" id="exp-drawSensorScreen" data-range="48-77">
+          <div class="card-header">
+            <h4 class="card-title">drawSensorScreen() — 繪製主要溫濕度監測畫面</h4>
+            <span class="line-tag" onclick="highlightCodeRange(48, 77)">第 48–77 行</span>
+          </div>
+          <div class="card-body">
+            <p>將溫度、濕度與有效性旗標 <code class="inline">valid</code> 格式化後，排版並顯示到 128×64 OLED 螢幕：</p>
+            <ul>
+              <li data-lines="49,50"><span class="mini-link" onclick="highlightCodeRange(49,50)">L49–50</span>宣告字元陣列 <code class="inline">tempBuf[16]</code> 與 <code class="inline">humBuf[16]</code> 作為字串格式化緩衝區。</li>
+              <li data-lines="52,53,54,55,56,57,58"><span class="mini-link" onclick="highlightCodeRange(52,58)">L52–58</span>流程控制 <code class="inline">if (valid) ... else ...</code>：
+                若讀值有效，使用 <code class="inline">snprintf()</code> 格式化為小數點後一位（如 <code class="inline">25.3 °C</code>、<code class="inline">60.5 %</code>，其中 <code class="inline">%%</code> 用來輸出字面上的 <code class="inline">%</code>）；若無效則顯示佔位符 <code class="inline">--.- °C</code> 與 <code class="inline">--.- %</code>。
+              </li>
+              <li data-lines="60"><span class="mini-link" onclick="highlightCodeRange(60,60)">L60</span>清空緩衝區準備重繪。</li>
+              <li data-lines="62,63,64,65"><span class="mini-link" onclick="highlightCodeRange(62,65)">L62–65</span>頂部區域：設定 <code class="inline">u8g2_font_6x10_tf</code> 字型顯示 <code class="inline">IP:...</code>，並用 <code class="inline">drawHLine(0, 13, 128)</code> 畫一條橫跨整個螢幕寬度的分隔線。</li>
+              <li data-lines="67,68,69,70"><span class="mini-link" onclick="highlightCodeRange(67,70)">L67–70</span>中間區域（溫度）：呼叫 <code class="inline">drawThermometerIcon(4, 19)</code>，接著用 12pt 支援 UTF-8 的字型 <code class="inline">u8g2_font_ncenB12_tf</code> 與 <code class="inline">drawUTF8()</code> 印出溫度（支援度數符號 <code class="inline">°</code>）。</li>
+              <li data-lines="72,73,74"><span class="mini-link" onclick="highlightCodeRange(72,74)">L72–74</span>下方區域（濕度）：呼叫 <code class="inline">drawDropletIcon(4, 43)</code>，再用 <code class="inline">drawUTF8(22, 58, humBuf)</code> 印出濕度百分比。</li>
+              <li data-lines="76"><span class="mini-link" onclick="highlightCodeRange(76,76)">L76</span>呼叫 <code class="inline">u8g2.sendBuffer()</code> 將完整畫面刷新到螢幕。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 主程式與流程控制 -->
+        <div class="section-heading" id="sec-flow">⚙️ 四、主程式與流程控制（setup / loop）</div>
+
+        <article class="exp-card" id="exp-setup" data-range="79-101">
+          <div class="card-header">
+            <h4 class="card-title">setup() — 開機初始化與 Wi-Fi 連線流程</h4>
+            <span class="line-tag" onclick="highlightCodeRange(79, 101)">第 79–101 行</span>
+          </div>
+          <div class="card-body">
+            <p><code class="inline">setup()</code> 在開發板上電或重置後僅執行一次，負責硬體啟動與網路連線：</p>
+            <ul>
+              <li data-lines="80,81,82"><span class="mini-link" onclick="highlightCodeRange(80,82)">L80–82</span>啟動序列埠（鮑率 <code class="inline">115200</code>）、初始化 OLED (<code class="inline">u8g2.begin()</code>) 與 DHT22 (<code class="inline">dht.begin()</code>)。</li>
+              <li data-lines="84"><span class="mini-link" onclick="highlightCodeRange(84,84)">L84</span>在 OLED 上顯示 <code class="inline">"Connecting WiFi..."</code> 提示使用者正在連線。</li>
+              <li data-lines="86,87"><span class="mini-link" onclick="highlightCodeRange(86,87)">L86–87</span>設定為 <code class="inline">WIFI_STA</code>（無線基地台用戶端模式）並開始連線至 <code class="inline">WIFI_SSID</code>。</li>
+              <li data-lines="89,90,91,92"><span class="mini-link" onclick="highlightCodeRange(89,92)">L89–92</span>流程控制 <code class="inline">while (WiFi.status() != WL_CONNECTED)</code>：只要尚未連線成功，就每 500 毫秒等待一次並在 Serial 印出 <code class="inline">.</code>。</li>
+              <li data-lines="94,95,96,97"><span class="mini-link" onclick="highlightCodeRange(94,97)">L94–97</span>連線成功後，透過 <code class="inline">WiFi.localIP().toString()</code> 取得 IP 字串存入 <code class="inline">ipStr</code> 並印出至 Serial。</li>
+              <li data-lines="99,100"><span class="mini-link" onclick="highlightCodeRange(99,100)">L99–100</span>在 OLED 顯示 <code class="inline">"WiFi Connected"</code> 與取得的 IP，並暫停 1500 毫秒讓使用者看清楚連線資訊後再進入 <code class="inline">loop()</code>。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="exp-card" id="exp-loop" data-range="103-120">
+          <div class="card-header">
+            <h4 class="card-title">loop() — 非阻塞定時讀取與畫面更新迴圈</h4>
+            <span class="line-tag" onclick="highlightCodeRange(103, 120)">第 103–120 行</span>
+          </div>
+          <div class="card-body">
+            <p><code class="inline">loop()</code> 會不斷重複執行，程式採用 <code class="inline">millis()</code> 計時而非 <code class="inline">delay(2000)</code>，讓 CPU 不會被長時間阻塞：</p>
+            <ul>
+              <li data-lines="104,105,106"><span class="mini-link" onclick="highlightCodeRange(104,106)">L104–106</span>流程控制 <code class="inline">if (lastReadMs == 0 || now - lastReadMs >= READ_INTERVAL_MS)</code>：
+                當首次進入（<code class="inline">lastReadMs == 0</code>）或距離上次讀取已超過 2000 ms 時，更新 <code class="inline">lastReadMs = now</code> 並執行讀取（使用無號數相減可避免 <code class="inline">millis()</code> 溢位問題）。
+              </li>
+              <li data-lines="108,109"><span class="mini-link" onclick="highlightCodeRange(108,109)">L108–109</span>呼叫 <code class="inline">dht.readHumidity()</code> 與 <code class="inline">dht.readTemperature()</code> 取得浮點數濕度與攝氏溫度。</li>
+              <li data-lines="110"><span class="mini-link" onclick="highlightCodeRange(110,110)">L110</span>使用 <code class="inline">!isnan(hum) && !isnan(temp)</code> 判斷兩者是否皆為有效數字（若接線鬆脫或讀取失敗，DHT 程式庫會回傳 <code class="inline">NaN</code>）。</li>
+              <li data-lines="112,113,114,115,116"><span class="mini-link" onclick="highlightCodeRange(112,116)">L112–116</span>流程控制 <code class="inline">if (valid) ... else ...</code>：有效時用 <code class="inline">Serial.printf</code> 格式化輸出溫濕度；失敗時輸出錯誤訊息 <code class="inline">"Failed to read from DHT22 sensor!"</code>。</li>
+              <li data-lines="118"><span class="mini-link" onclick="highlightCodeRange(118,118)">L118</span>無論成功或失敗，都呼叫 <code class="inline">drawSensorScreen(temp, hum, valid)</code> 更新 OLED（失敗時會顯示 <code class="inline">--.-</code>）。</li>
+            </ul>
+          </div>
+        </article>
+        <details class="prompt-archive"><summary>📝 提示詞歷史與變更記錄 (Prompt Archive)</summary><p><strong>2026-12-03 14:56:19</strong>｜GPT-6 (Codex) / Codex /root</p><pre><code>git commit and push</code></pre><p>提交版的 Wi-Fi 連線資料改用範例值，原稿存於本機忽略資料夾。</p></details>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const sourceLines = [
+      '#include <Arduino.h>',
+      '#include <Wire.h>',
+      '#include <WiFi.h>',
+      '#include <U8g2lib.h>',
+      '#include <DHT.h>',
+      '',
+      'const char* WIFI_SSID = "YOUR_WIFI_SSID";',
+      'const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";',
+      '',
+      '#define DHTPIN 16',
+      '#define DHTTYPE DHT22',
+      '',
+      '// NodeMCU-32S 預設 I2C 腳位: SDA = GPIO 21, SCL = GPIO 22',
+      '// 使用 SSD1306 128x64 I2C OLED，Full Buffer 模式 (_F_HW_I2C)',
+      'U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/ U8X8_PIN_NONE);',
+      'DHT dht(DHTPIN, DHTTYPE);',
+      '',
+      'String ipStr = "0.0.0.0";',
+      'unsigned long lastReadMs = 0;',
+      'const unsigned long READ_INTERVAL_MS = 2000;',
+      '',
+      'void drawStatus(const char* line2, const char* line3 = "") {',
+      '  u8g2.clearBuffer();',
+      '  u8g2.setFont(u8g2_font_ncenB14_tr);',
+      '  u8g2.drawStr(0, 18, "hello");',
+      '',
+      '  u8g2.setFont(u8g2_font_ncenB08_tr);',
+      '  u8g2.drawStr(0, 38, line2);',
+      '  if (line3[0] != \'\\0\') {',
+      '    u8g2.drawStr(0, 54, line3);',
+      '  }',
+      '  u8g2.sendBuffer();',
+      '}',
+      '',
+      'void drawThermometerIcon(int x, int y) {',
+      '  // 溫度計外框與水銀球',
+      '  u8g2.drawFrame(x + 2, y, 5, 12);',
+      '  u8g2.drawBox(x + 4, y + 4, 1, 8);',
+      '  u8g2.drawDisc(x + 4, y + 13, 3);',
+      '}',
+      '',
+      'void drawDropletIcon(int x, int y) {',
+      '  // 水滴符號',
+      '  u8g2.drawTriangle(x + 4, y, x, y + 9, x + 8, y + 9);',
+      '  u8g2.drawDisc(x + 4, y + 10, 4);',
+      '}',
+      '',
+      'void drawSensorScreen(float temp, float hum, bool valid) {',
+      '  char tempBuf[16];',
+      '  char humBuf[16];',
+      '',
+      '  if (valid) {',
+      '    snprintf(tempBuf, sizeof(tempBuf), "%.1f °C", temp);',
+      '    snprintf(humBuf, sizeof(humBuf), "%.1f %%", hum);',
+      '  } else {',
+      '    snprintf(tempBuf, sizeof(tempBuf), "--.- °C");',
+      '    snprintf(humBuf, sizeof(humBuf), "--.- %%");',
+      '  }',
+      '',
+      '  u8g2.clearBuffer();',
+      '',
+      '  // 頂部顯示 IP 位址',
+      '  u8g2.setFont(u8g2_font_6x10_tf);',
+      '  u8g2.drawStr(0, 10, ("IP:" + ipStr).c_str());',
+      '  u8g2.drawHLine(0, 13, 128);',
+      '',
+      '  // 溫度符號與數值',
+      '  drawThermometerIcon(4, 19);',
+      '  u8g2.setFont(u8g2_font_ncenB12_tf);',
+      '  u8g2.drawUTF8(22, 34, tempBuf);',
+      '',
+      '  // 濕度符號與數值',
+      '  drawDropletIcon(4, 43);',
+      '  u8g2.drawUTF8(22, 58, humBuf);',
+      '',
+      '  u8g2.sendBuffer();',
+      '}',
+      '',
+      'void setup() {',
+      '  Serial.begin(115200);',
+      '  u8g2.begin();',
+      '  dht.begin();',
+      '',
+      '  drawStatus("Connecting WiFi...");',
+      '',
+      '  WiFi.mode(WIFI_STA);',
+      '  WiFi.begin(WIFI_SSID, WIFI_PASS);',
+      '',
+      '  while (WiFi.status() != WL_CONNECTED) {',
+      '    delay(500);',
+      '    Serial.print(".");',
+      '  }',
+      '',
+      '  ipStr = WiFi.localIP().toString();',
+      '  Serial.println();',
+      '  Serial.print("WiFi connected, IP: ");',
+      '  Serial.println(ipStr);',
+      '',
+      '  drawStatus("WiFi Connected", ("IP: " + ipStr).c_str());',
+      '  delay(1500);',
+      '}',
+      '',
+      'void loop() {',
+      '  unsigned long now = millis();',
+      '  if (lastReadMs == 0 || now - lastReadMs >= READ_INTERVAL_MS) {',
+      '    lastReadMs = now;',
+      '',
+      '    float hum = dht.readHumidity();',
+      '    float temp = dht.readTemperature();',
+      '    bool valid = !isnan(hum) && !isnan(temp);',
+      '',
+      '    if (valid) {',
+      '      Serial.printf("Temp: %.1f C, Hum: %.1f %%\\n", temp, hum);',
+      '    } else {',
+      '      Serial.println("Failed to read from DHT22 sensor!");',
+      '    }',
+      '',
+      '    drawSensorScreen(temp, hum, valid);',
+      '  }',
+      '}'
+    ];
+
+    // 行號對應到說明卡片 ID
+    const lineToCardMap = [
+      { start: 1, end: 5, cardId: 'exp-libs' },
+      { start: 7, end: 8, cardId: 'exp-wifi-cfg' },
+      { start: 10, end: 11, cardId: 'exp-dht-macro' },
+      { start: 13, end: 16, cardId: 'exp-objects' },
+      { start: 18, end: 20, cardId: 'exp-globals' },
+      { start: 22, end: 33, cardId: 'exp-drawStatus' },
+      { start: 35, end: 40, cardId: 'exp-drawThermometer' },
+      { start: 42, end: 46, cardId: 'exp-drawDroplet' },
+      { start: 48, end: 77, cardId: 'exp-drawSensorScreen' },
+      { start: 79, end: 101, cardId: 'exp-setup' },
+      { start: 103, end: 120, cardId: 'exp-loop' }
+    ];
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // 簡易 C++ / Arduino 語法上色
+    function highlightSyntax(rawLine) {
+      let line = escapeHtml(rawLine);
+
+      // 整行註解
+      const cmtIdx = line.indexOf('//');
+      let commentPart = '';
+      if (cmtIdx !== -1 && !line.slice(0, cmtIdx).includes('"')) {
+        commentPart = `<span class="tok-cmt">${line.slice(cmtIdx)}</span>`;
+        line = line.slice(0, cmtIdx);
+      }
+
+      // 保護字串與 /* ... */ 註解
+      const placeholders = [];
+      const stash = (html) => {
+        const key = `\u0000${placeholders.length}\u0000`;
+        placeholders.push(html);
+        return key;
+      };
+
+      line = line.replace(/\/\*.*?\*\//g, (m) => stash(`<span class="tok-cmt">${m}</span>`));
+      line = line.replace(/"(?:\\.|[^"\\])*"/g, (m) => stash(`<span class="tok-str">${m}</span>`));
+      line = line.replace(/'(?:\\.|[^'\\])*'/g, (m) => stash(`<span class="tok-str">${m}</span>`));
+      line = line.replace(/&lt;[A-Za-z0-9_.]+\&gt;/g, (m) => stash(`<span class="tok-str">${m}</span>`));
+
+      // 前置處理器
+      line = line.replace(/^(\s*#(?:include|define))\b/, '<span class="tok-prep">$1</span>');
+
+      // 關鍵字與型別
+      line = line.replace(/\b(const|void|if|else|while|return)\b/g, '<span class="tok-kw">$1</span>');
+      line = line.replace(/\b(char|int|float|bool|unsigned|long|String|U8G2_SSD1306_128X64_NONAME_F_HW_I2C|DHT)\b/g, '<span class="tok-type">$1</span>');
+
+      // 數字
+      line = line.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+
+      // 函式呼叫 / 定義
+      line = line.replace(/\b([A-Za-z_][A-Za-z0-9_]*)\s*(?=\()/g, '<span class="tok-fn">$1</span>');
+
+      // 還原佔位符
+      line = line.replace(/\u0000(\d+)\u0000/g, (_, idx) => placeholders[Number(idx)]);
+
+      return line + commentPart;
+    }
+
+    const codeContainer = document.getElementById('code-container');
+    const indicator = document.getElementById('selected-line-indicator');
+
+    function renderCode() {
+      const frag = document.createDocumentFragment();
+      sourceLines.forEach((text, index) => {
+        const lineNo = index + 1;
+        const row = document.createElement('div');
+        row.className = 'code-line';
+        row.id = `code-line-${lineNo}`;
+        row.dataset.line = lineNo;
+
+        const num = document.createElement('span');
+        num.className = 'line-num';
+        num.textContent = lineNo;
+        num.title = `點選查看第 ${lineNo} 行的說明`;
+        num.addEventListener('click', () => onLineClick(lineNo));
+
+        const content = document.createElement('span');
+        content.className = 'line-text';
+        content.innerHTML = text === '' ? ' ' : highlightSyntax(text);
+
+        row.appendChild(num);
+        row.appendChild(content);
+        frag.appendChild(row);
+      });
+      codeContainer.appendChild(frag);
+    }
+
+    function clearHighlights() {
+      document.querySelectorAll('.code-line.active-line, .code-line.range-line').forEach((el) => {
+        el.classList.remove('active-line', 'range-line');
+      });
+      document.querySelectorAll('.exp-card.active-card').forEach((el) => {
+        el.classList.remove('active-card');
+      });
+      document.querySelectorAll('.active-note').forEach((el) => {
+        el.classList.remove('active-note');
+      });
+    }
+
+    function findMappingForLine(lineNo) {
+      let exact = lineToCardMap.find((m) => lineNo >= m.start && lineNo <= m.end);
+      if (exact) return exact;
+      // 若點到空行，找最接近的下一段說明
+      return lineToCardMap.find((m) => m.start > lineNo) || lineToCardMap[lineToCardMap.length - 1];
+    }
+
+    function onLineClick(lineNo) {
+      clearHighlights();
+
+      const lineEl = document.getElementById(`code-line-${lineNo}`);
+      if (lineEl) {
+        lineEl.classList.add('active-line');
+      }
+
+      const mapping = findMappingForLine(lineNo);
+      indicator.textContent = `目前選取：第 ${lineNo} 行`;
+
+      if (mapping) {
+        for (let i = mapping.start; i <= mapping.end; i++) {
+          const rEl = document.getElementById(`code-line-${i}`);
+          if (rEl && i !== lineNo) rEl.classList.add('range-line');
+        }
+
+        const card = document.getElementById(mapping.cardId);
+        if (card) {
+          card.classList.add('active-card');
+
+          // 標記更精細的子項目
+          let targetNote = null;
+          card.querySelectorAll('[data-lines]').forEach((note) => {
+            const lines = note.dataset.lines.split(',').map(Number);
+            if (lines.includes(lineNo)) {
+              note.classList.add('active-note');
+              targetNote = note;
+            }
+          });
+
+          const scrollTarget = targetNote || card;
+          scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    function highlightCodeRange(startLine, endLine) {
+      clearHighlights();
+      indicator.textContent = startLine === endLine
+        ? `目前檢視：第 ${startLine} 行`
+        : `目前檢視：第 ${startLine}–${endLine} 行`;
+
+      for (let i = startLine; i <= endLine; i++) {
+        const el = document.getElementById(`code-line-${i}`);
+        if (el) {
+          el.classList.add(i === startLine ? 'active-line' : 'range-line');
+        }
+      }
+
+      const firstEl = document.getElementById(`code-line-${startLine}`);
+      if (firstEl) {
+        firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      const mapping = findMappingForLine(startLine);
+      if (mapping) {
+        const card = document.getElementById(mapping.cardId);
+        if (card) card.classList.add('active-card');
+      }
+    }
+
+    function scrollToSection(sectionId) {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    renderCode();
+  </script>
+</body>
+</html>
