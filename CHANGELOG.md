@@ -1,8 +1,8 @@
 # 📝 onclassbyJoel - 全站提示詞歷史與變更記錄 (CHANGELOG)
 
-> **最後更新時間**: 2026-12-02 19:11:01 (UTC+8)
-> **使用模型**: GPT-6
-> **執行 Agent**: Codex
+> **最後更新時間**: 2026-12-03 13:02:13 (UTC+8)
+> **使用模型**: GPT-6 (Codex)
+> **執行 Agent**: Codex /root
 
 ---
 
@@ -943,3 +943,11 @@ $code-review-for-learning 'C:\Users\User\Desktop\onclass\1112-1\1112-1.ino'
   commit and push
   ```
 - **變更摘要**: 提交既有教學圖卡網頁及 15 張 WebP 圖片，將圖片歸為網頁附件並更新全站索引。
+
+### 🔹 [2026-12-03 13:02:13] [GPT-6 (Codex) / Codex /root] 收錄 NodeMCU-32S × AI Agent 古典藝術圖卡
+- **模型/Agent**: GPT-6 (Codex) / Codex /root
+- **Prompt 原文**:
+  ```text
+  git commit and push
+  ```
+- **變更摘要**: 收錄 15 張古典藝術風格 WebP 插圖及 Markdown、HTML 圖卡。HTML 支援點選封面與插圖放大、方向鍵切換、查看原圖及 PDF 匯出。將插圖歸入圖卡附件並更新全站索引。
