@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NodeMCU-32S 物聯網監控平台 — 完整學習指引 (KM)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111a2e;
+      --surface-2: #17233d;
+      --border: #263659;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #22c55e;
+      --orange: #fb923c;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --code-bg: #090f1d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.72;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* 左側導覽列 */
+    aside.sidebar {
+      width: 270px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 22px 16px;
+    }
+    .logo {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-group {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 16px 0 6px 8px;
+      font-weight: 700;
+    }
+    nav a {
+      display: block;
+      padding: 7px 10px;
+      margin: 2px 0;
+      border-radius: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: background 0.15s, color 0.15s;
+    }
+    nav a:hover, nav a.active {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+
+    /* 主內容區 */
+    main.content {
+      flex: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 32px 36px 80px;
+      min-width: 0;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.12));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 30px;
+      margin-bottom: 32px;
+    }
+    .hero .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .tag.purple { background: rgba(129, 140, 248, 0.15); color: #a5b4fc; border-color: rgba(129, 140, 248, 0.35); }
+    .tag.green { background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.35); }
+    .hero h1 { font-size: 1.85rem; line-height: 1.3; margin-bottom: 10px; }
+    .hero p { color: #cbd5e1; font-size: 0.98rem; }
+
+    section { margin-bottom: 44px; scroll-margin-top: 20px; }
+    h2 {
+      font-size: 1.38rem;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2 .sec-num {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    h3 { font-size: 1.08rem; color: #f1f5f9; margin: 18px 0 8px; }
+    p { margin-bottom: 10px; color: #cbd5e1; }
+    ul, ol { margin: 8px 0 14px 22px; color: #cbd5e1; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      background: rgba(56, 189, 248, 0.1);
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.87em;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .card h4 { font-size: 0.95rem; color: var(--accent); margin-bottom: 6px; }
+    .card p { font-size: 0.86rem; margin: 0; color: var(--muted); }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      padding: 12px 16px;
+      border-radius: 0 10px 10px 0;
+      margin: 14px 0;
+      font-size: 0.9rem;
+    }
+    .callout.warn { border-left-color: var(--yellow); background: rgba(251, 191, 36, 0.08); }
+    .callout.tip { border-left-color: var(--green); background: rgba(34, 197, 94, 0.08); }
+    .callout strong { color: #f8fafc; }
+
+    /* 表格 */
+    .table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: var(--surface-2); color: #f8fafc; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+
+    /* 程式碼區塊 */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 12px 0 18px;
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .code-head .fname { color: var(--accent); font-weight: 700; font-family: Consolas, monospace; }
+    .copy-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(56, 189, 248, 0.28); }
+    pre {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.58;
+      color: #e2e8f0;
+    }
+    pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+    /* 圖表容器 */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 14px 0 20px;
+      overflow-x: auto;
+    }
+    .diagram-box svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+    .diagram-caption {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* 互動分頁 */
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* 步驟流程卡片 */
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      position: relative;
+    }
+    .step-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(129, 140, 248, 0.2);
+      color: #a5b4fc;
+      margin-bottom: 6px;
+    }
+    .step-item h4 { font-size: 0.9rem; margin-bottom: 4px; }
+    .step-item p { font-size: 0.81rem; color: var(--muted); margin: 0; }
+
+    /* OLED 模擬預覽 */
+    .oled-preview {
+      width: 280px;
+      background: #030712;
+      border: 4px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.4;
+      margin: 12px 0;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.16);
+    }
+    .oled-yellow { color: #fde047; border-bottom: 1px solid #fde047; padding-bottom: 4px; margin-bottom: 6px; }
+    .oled-blue { color: #38bdf8; }
+    .oled-footer { border-top: 1px solid #38bdf8; margin-top: 6px; padding-top: 4px; color: #7dd3fc; }
+
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      aside.sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 20px 18px 60px; }
+    }
+    @media print {
+      aside.sidebar, .copy-btn, .print-guide { display: none !important; }
+      body { background: #fff; color: #111; display: block; }
+      .card, .diagram-box, .code-block, table { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">📘 IoT 知識管理指引</div>
+    <div class="logo-sub">NodeMCU-32S · MicroPython 完整教學</div>
+    <nav id="toc">
+      <div class="nav-group">一、概念與硬體</div>
+      <a href="#overview">1. 學習目標與系統總覽</a>
+      <a href="#hardware">2. 硬體接線與腳位規劃</a>
+      <a href="#filemap">3. 專案架構與檔案職責</a>
+
+      <div class="nav-group">二、資訊流與協定</div>
+      <a href="#architecture">4. 系統架構與資訊流圖解</a>
+      <a href="#dataflows">5. 三大核心資訊流時序</a>
+      <a href="#payload">6. JSON 資料格式解剖</a>
+
+      <div class="nav-group">三、核心程式逐模組解說</div>
+      <a href="#core-config">7. 設定與開機初始化</a>
+      <a href="#core-oled">8. OLED 驅動與點陣圖示</a>
+      <a href="#core-sensors">9. DHT22、PIR 與系統資源</a>
+      <a href="#core-weather">10. 非同步免費 IP 氣象服務</a>
+      <a href="#core-ws">11. HTTP 與 WebSocket 伺服器</a>
+      <a href="#core-main">12. 主程式 asyncio 多工排程</a>
+      <a href="#core-web">13. 瀏覽器前端即時儀表板</a>
+
+      <div class="nav-group">四、實作、測試與延伸</div>
+      <a href="#deploy">14. 燒錄上傳與自動化測試</a>
+      <a href="#troubleshoot">15. 實機除錯經驗與避坑</a>
+      <a href="#exercises">16. 課後練習與進階挑戰</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="hero">
+      <div class="tag-row">
+        <span class="tag">ESP32 / NodeMCU-32S</span>
+        <span class="tag purple">MicroPython v1.29</span>
+        <span class="tag green">RFC 6455 WebSocket</span>
+        <span class="tag">asyncio 非同步架構</span>
+        <button type="button" class="tag print-guide" onclick="window.print()">匯出 PDF／列印</button>
+      </div>
+      <h1>NodeMCU-32S 物聯網監控平台 — 完整學習指引</h1>
+      <p><small>最後更新時間 2026-12-15 15:07:16 (UTC+8)　使用模型 GPT-6 (Codex)　執行 Agent Codex /root</small></p>
+      <p>
+        本文件為專案知識管理（KM）與教學手冊，完整解析如何以純 MicroPython（零第三方套件）在資源有限的 ESP32 上，
+        同時實現 <strong>Wi-Fi 自動連線</strong>、<strong>SSD1306 OLED 點陣符號顯示</strong>、<strong>DHT22 溫濕度</strong>、
+        <strong>PIR 紅外線人體感應</strong>、<strong>系統資源監控</strong>、<strong>免費 IP 定位網路氣象</strong>，以及
+        <strong>WebSocket 即時雙向網頁儀表板</strong>。
+      </p>
+    </div>
+
+    <!-- 1. 學習目標 -->
+    <section id="overview">
+      <h2><span class="sec-num">1</span> 學習目標與系統總覽</h2>
+      <p>透過本專案實作，學習者將建立嵌入式物聯網全端思維，掌握以下六大核心能力：</p>
+      <div class="card-grid">
+        <div class="card">
+          <h4>1. 嵌入式非同步排程</h4>
+          <p>學會使用 <code>asyncio</code> 在單核心/微控制器上同時處理感測器輪詢、網路請求、OLED 更新與多使用者連線，不讓任何 I/O 卡死系統。</p>
+        </div>
+        <div class="card">
+          <h4>2. 底層通訊協定實作</h4>
+          <p>親手理解 HTTP/1.1 請求回應、Chunked 編碼，以及 RFC 6455 WebSocket 握手驗證與位元遮罩訊框解碼。</p>
+        </div>
+        <div class="card">
+          <h4>3. 感測器整合與防呆</h4>
+          <p>掌握 DHT22 單匯流排防超時容錯、PIR 硬體中斷（IRQ）安全旗標設計，以及 SoftI2C 精準裝置探測。</p>
+        </div>
+        <div class="card">
+          <h4>4. 圖形介面與點陣繪圖</h4>
+          <p>操作 SSD1306 <code>FrameBuffer</code> 繪製自訂點陣符號，規劃 128×64 像素佈局避免文字溢位。</p>
+        </div>
+        <div class="card">
+          <h4>5. 雲端免費資料融合</h4>
+          <p>串接免金鑰 <code>ip-api.com</code> 與 <code>Open-Meteo</code>，將外部網路氣候與本地感測資料即時並排比對。</p>
+        </div>
+        <div class="card">
+          <h4>6. 記憶體管理與測試</h4>
+          <p>以 1KB 串流傳檔、純 HTTP 避開 TLS 記憶體峰值、定期 <code>gc.collect()</code>，並在電腦端以 Mock 進行自動化測試。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 硬體接線 -->
+    <section id="hardware">
+      <h2><span class="sec-num">2</span> 硬體接線與腳位規劃</h2>
+      <p>NodeMCU-32S 採用 3.3V 邏輯電平，專案將 I2C 顯示器、溫濕度與紅外線感測器分配於互不衝突的安全 GPIO 腳位：</p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 860 310" width="820" height="295" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+          </defs>
+          <!-- ESP32 主板 -->
+          <rect x="315" y="30" width="230" height="250" rx="14" fill="#17233d" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="375" y="14" width="110" height="26" rx="5" fill="#334155" stroke="#64748b"/>
+          <text x="430" y="31" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="bold">USB (COM5)</text>
+          <text x="430" y="72" text-anchor="middle" fill="#38bdf8" font-size="16" font-weight="bold">NodeMCU-32S</text>
+          <text x="430" y="92" text-anchor="middle" fill="#94a3b8" font-size="11">ESP32 · MicroPython v1.29</text>
+
+          <!-- 左側腳位 -->
+          <rect x="315" y="118" width="90" height="24" rx="4" fill="#0f172a" stroke="#fb923c"/>
+          <text x="360" y="134" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="bold">GPIO 25</text>
+
+          <rect x="315" y="168" width="90" height="24" rx="4" fill="#0f172a" stroke="#f87171"/>
+          <text x="360" y="184" text-anchor="middle" fill="#f87171" font-size="11" font-weight="bold">GPIO 16</text>
+
+          <rect x="315" y="220" width="90" height="24" rx="4" fill="#0f172a" stroke="#94a3b8"/>
+          <text x="360" y="236" text-anchor="middle" fill="#cbd5e1" font-size="11">3.3V / 5V / GND</text>
+
+          <!-- 右側腳位 -->
+          <rect x="455" y="118" width="90" height="24" rx="4" fill="#0f172a" stroke="#22c55e"/>
+          <text x="500" y="134" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="bold">GPIO 21 (SDA)</text>
+
+          <rect x="455" y="168" width="90" height="24" rx="4" fill="#0f172a" stroke="#22c55e"/>
+          <text x="500" y="184" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="bold">GPIO 22 (SCL)</text>
+
+          <rect x="455" y="220" width="90" height="24" rx="4" fill="#0f172a" stroke="#818cf8"/>
+          <text x="500" y="236" text-anchor="middle" fill="#a5b4fc" font-size="11" font-weight="bold">Wi-Fi 2.4GHz</text>
+
+          <!-- DHT22 -->
+          <rect x="30" y="95" width="195" height="68" rx="10" fill="#111a2e" stroke="#fb923c" stroke-width="1.8"/>
+          <text x="127" y="122" text-anchor="middle" fill="#fb923c" font-size="13" font-weight="bold">DHT22 溫濕度感測器</text>
+          <text x="127" y="144" text-anchor="middle" fill="#94a3b8" font-size="11">VCC(3.3V) · DATA · GND</text>
+          <line x1="225" y1="130" x2="313" y2="130" stroke="#fb923c" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- PIR -->
+          <rect x="30" y="182" width="195" height="68" rx="10" fill="#111a2e" stroke="#f87171" stroke-width="1.8"/>
+          <text x="127" y="209" text-anchor="middle" fill="#f87171" font-size="13" font-weight="bold">PIR 紅外線感應器</text>
+          <text x="127" y="231" text-anchor="middle" fill="#94a3b8" font-size="11">VCC(5V/3.3V) · OUT · GND</text>
+          <line x1="225" y1="180" x2="313" y2="180" stroke="#f87171" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- OLED -->
+          <rect x="635" y="100" width="195" height="96" rx="10" fill="#111a2e" stroke="#22c55e" stroke-width="1.8"/>
+          <text x="732" y="128" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="bold">SSD1306 OLED</text>
+          <text x="732" y="148" text-anchor="middle" fill="#cbd5e1" font-size="11">128 × 64 · I2C (0x3C)</text>
+          <text x="732" y="170" text-anchor="middle" fill="#94a3b8" font-size="11">VCC(3.3V) · GND · SDA · SCL</text>
+          <line x1="545" y1="130" x2="633" y2="130" stroke="#22c55e" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="545" y1="180" x2="633" y2="180" stroke="#22c55e" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- WiFi Cloud -->
+          <rect x="635" y="212" width="195" height="58" rx="10" fill="#111a2e" stroke="#818cf8" stroke-width="1.8"/>
+          <text x="732" y="236" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="bold">Wi-Fi AP</text>
+          <text x="732" y="255" text-anchor="middle" fill="#94a3b8" font-size="10.5">瀏覽器儀表板 + 免費氣象 API</text>
+          <line x1="545" y1="232" x2="633" y2="232" stroke="#818cf8" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+        </svg>
+        <div class="diagram-caption">圖 1：NodeMCU-32S 腳位與周邊感測器硬體接線總覽</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>硬體模組</th><th>模組腳位</th><th>NodeMCU-32S 腳位</th><th>電氣規格與注意事項</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>SSD1306 OLED (128×64)</strong></td><td>VCC / GND / SDA / SCL</td><td>3.3V / GND / <code>GPIO 21</code> / <code>GPIO 22</code></td><td>I2C 預設位址 <code>0x3C</code>，程式會自動備援探測 <code>0x3D</code>。</td></tr>
+            <tr><td><strong>DHT22 溫濕度感測器</strong></td><td>VCC / DATA / GND</td><td>3.3V / <code>GPIO 25</code> / GND</td><td>裸晶片需在 DATA 與 3.3V 間加 4.7kΩ~10kΩ 上拉電阻；取樣間隔需 ≥ 2 秒。</td></tr>
+            <tr><td><strong>PIR 紅外線感應器</strong></td><td>VCC / OUT / GND</td><td>5V(VIN) 或 3.3V / <code>GPIO 16</code> / GND</td><td>HC-SR501 建議接 5V 供電（內部穩壓輸出 3.3V 訊號）；AM312 可直接接 3.3V。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>ESP32 (NodeMCU-32S) GPIO 腳位限制與選腳原則</h3>
+      <div class="callout warn">
+        <strong>硬體重要限制 — 為什麼 DHT22 不能接在 GPIO 34 / 35 / 36 / 39？</strong><br/>
+        ESP32 的 <code>GPIO 34、35、36 (VP)、39 (VN)</code> 屬於<strong>純輸入腳（Input-Only）</strong>，晶片內部沒有輸出電路，也沒有內部上拉／下拉電阻。
+        由於 DHT22 屬於<strong>雙向單線通訊</strong>（MCU 必須先將 DATA 腳切換為 OUTPUT 拉低電位喚醒感測器，再切回 INPUT 讀取資料），接在這四支腳位上無論如何修改程式皆無法讀取（會持續 <code>ETIMEDOUT</code>）。不過純輸入型感測器（如 PIR、類比 ADC 感測器）則可正常使用這些腳位。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>腳位分類</th><th>GPIO 編號</th><th>特性與使用建議</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>✅ 通用安全雙向腳</strong></td><td><code>13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33</code></td><td>支援完整輸入／輸出與內部上拉／下拉電阻，最適合接 <strong>DHT22、I2C、SPI、繼電器、按鈕與 LED</strong>。</td></tr>
+            <tr><td><strong>📥 純輸入腳 (Input-Only)</strong></td><td><code>34, 35, 36 (VP), 39 (VN)</code></td><td><strong>僅能輸入</strong>，無輸出能力亦無內建上拉／下拉；不可接 DHT22／LED／繼電器，但可用於 PIR 或 ADC 類比讀值。</td></tr>
+            <tr><td><strong>⚠️ 開機啟動腳 (Strapping)</strong></td><td><code>0, 2, 12, 15</code></td><td>影響開機模式與 Flash 電壓（例如 <code>GPIO 12</code> 開機時被拉高會導致無法開機），非必要建議避開。</td></tr>
+            <tr><td><strong>🚫 系統保留腳 (禁止使用)</strong></td><td><code>6, 7, 8, 9, 10, 11</code>（內部 SPI Flash）<br/><code>1 (TX), 3 (RX)</code>（USB 序列埠）</td><td>連接內部快閃記憶體或 USB 燒錄／REPL 通訊，挪用會導致當機或無法上傳程式。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. 檔案架構 -->
+    <section id="filemap">
+      <h2><span class="sec-num">3</span> 專案架構與檔案職責</h2>
+      <p>專案採用高內聚、低耦合的模組化分層設計，讓硬體驅動、網路協定與商業邏輯分離，方便除錯與獨立單元測試：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>檔案路徑</th><th>分層角色</th><th>檔案大小</th><th>核心職責說明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>boot.py</code></td><td>系統啟動層</td><td>~0.25 KB</td><td>關閉底層冗餘除錯訊息並執行開機記憶體回收。</td></tr>
+            <tr><td><code>config.py</code></td><td>組態設定層</td><td>~1.1 KB</td><td>統一管理 Wi-Fi 帳密、GPIO 腳位、I2C 位址與輪詢週期常數。</td></tr>
+            <tr><td><code>ssd1306.py</code></td><td>硬體驅動層</td><td>~3.4 KB</td><td>純 MicroPython SSD1306 OLED I2C 驅動（繼承 <code>framebuf.FrameBuffer</code>）。</td></tr>
+            <tr><td><code>oled_ui.py</code></td><td>本機顯示層</td><td>~7.9 KB</td><td>內建 8×8 / 8×10 點陣圖示與 128×64 畫面排版引擎。</td></tr>
+            <tr><td><code>sensors.py</code></td><td>感測與監控層</td><td>~7.1 KB</td><td>封裝 <code>DHT22Sensor</code>、<code>PIRSensor</code> 與 <code>SystemMonitor</code>。</td></tr>
+            <tr><td><code>weather_service.py</code></td><td>外部服務層</td><td>~9.0 KB</td><td>非同步 HTTP GET 客戶端，依公開 IP 查詢位置與 Open-Meteo 天氣。</td></tr>
+            <tr><td><code>web_server.py</code></td><td>網路協定層</td><td>~10.7 KB</td><td>非同步 HTTP 串流檔案伺服器、REST <code>/api/status</code> 與 RFC 6455 WebSocket 伺服器。</td></tr>
+            <tr><td><code>main.py</code></td><td>應用排程層</td><td>~9.8 KB</td><td><code>WiFiManager</code> 與 <code>IoTPlatformApp</code>，使用 <code>asyncio.gather()</code> 統籌所有併行任務。</td></tr>
+            <tr><td><code>www/index.html</code></td><td>前端展示層</td><td>~22.8 KB</td><td>單檔自包含暗色響應式儀表板（SVG 圖表、WebSocket 自動重連與指令控制）。</td></tr>
+            <tr><td><code>tests/test_local.py</code></td><td>品質驗證層</td><td>PC 執行</td><td>於電腦端驗證語法、OLED 像素邊界、真實氣象 API 與 WebSocket 完整收發。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. 系統架構與資訊流圖解 -->
+    <section id="architecture">
+      <h2><span class="sec-num">4</span> 系統架構與資訊流圖解</h2>
+      <p>
+        本系統以 <strong>ESP32 記憶體內的狀態快照（State Snapshot）</strong>為核心樞紐：所有資料來源各自以非同步協程更新內部狀態，
+        再由 <code>build_state_payload()</code> 彙整為標準 JSON，同步輸出至 <strong>OLED 螢幕</strong>與<strong>所有已連線的 WebSocket 瀏覽器</strong>。
+      </p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 920 430" width="900" height="420" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="aBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+            <marker id="aOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c"/>
+            </marker>
+            <marker id="aGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+            </marker>
+            <marker id="aPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#a5b4fc"/>
+            </marker>
+          </defs>
+
+          <!-- 欄標題 -->
+          <text x="115" y="24" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="bold">① 資料採集來源</text>
+          <text x="450" y="24" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="bold">② NodeMCU-32S 核心事件迴圈 (asyncio)</text>
+          <text x="795" y="24" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="bold">③ 人機顯示與雙向控制</text>
+
+          <!-- ESP32 邊框 -->
+          <rect x="260" y="38" width="380" height="370" rx="16" fill="#0f172a" stroke="#263659" stroke-width="2" stroke-dasharray="6,4"/>
+
+          <!-- 左欄：資料來源 -->
+          <rect x="20" y="52" width="190" height="66" rx="10" fill="#17233d" stroke="#fb923c" stroke-width="1.6"/>
+          <text x="115" y="78" text-anchor="middle" fill="#fb923c" font-size="12.5" font-weight="bold">DHT22 (GPIO 25)</text>
+          <text x="115" y="99" text-anchor="middle" fill="#cbd5e1" font-size="10.5">每 3 秒量測溫度 / 濕度</text>
+
+          <rect x="20" y="138" width="190" height="66" rx="10" fill="#17233d" stroke="#f87171" stroke-width="1.6"/>
+          <text x="115" y="164" text-anchor="middle" fill="#f87171" font-size="12.5" font-weight="bold">PIR 紅外線 (GPIO 16)</text>
+          <text x="115" y="185" text-anchor="middle" fill="#cbd5e1" font-size="10.5">硬體 IRQ + 100ms 邊緣偵測</text>
+
+          <rect x="20" y="224" width="190" height="66" rx="10" fill="#17233d" stroke="#38bdf8" stroke-width="1.6"/>
+          <text x="115" y="250" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="bold">ESP32 系統核心</text>
+          <text x="115" y="271" text-anchor="middle" fill="#cbd5e1" font-size="10.5">RAM · Flash · CPU · RSSI · Uptime</text>
+
+          <rect x="20" y="310" width="190" height="82" rx="10" fill="#17233d" stroke="#a5b4fc" stroke-width="1.6"/>
+          <text x="115" y="336" text-anchor="middle" fill="#a5b4fc" font-size="12.5" font-weight="bold">免費網路氣象 API</text>
+          <text x="115" y="355" text-anchor="middle" fill="#cbd5e1" font-size="10">1. ip-api.com (IP → 經緯度)</text>
+          <text x="115" y="372" text-anchor="middle" fill="#cbd5e1" font-size="10">2. Open-Meteo (經緯度 → 天氣)</text>
+
+          <!-- 中欄：四大非同步任務 -->
+          <rect x="285" y="56" width="150" height="54" rx="9" fill="#17233d" stroke="#fb923c"/>
+          <text x="360" y="79" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="bold">dht_task()</text>
+          <text x="360" y="97" text-anchor="middle" fill="#94a3b8" font-size="10">interval = 3s</text>
+
+          <rect x="285" y="138" width="150" height="58" rx="9" fill="#17233d" stroke="#f87171"/>
+          <text x="360" y="161" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="bold">pir_task()</text>
+          <text x="360" y="179" text-anchor="middle" fill="#fca5a5" font-size="10">變化時「立即推播」</text>
+
+          <rect x="285" y="224" width="150" height="58" rx="9" fill="#17233d" stroke="#38bdf8"/>
+          <text x="360" y="247" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="bold">display_broadcast</text>
+          <text x="360" y="265" text-anchor="middle" fill="#94a3b8" font-size="10">OLED 1s / WS 2s</text>
+
+          <rect x="285" y="318" width="150" height="62" rx="9" fill="#17233d" stroke="#a5b4fc"/>
+          <text x="360" y="341" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="bold">weather_task()</text>
+          <text x="360" y="359" text-anchor="middle" fill="#94a3b8" font-size="10">每 10 分鐘非同步抓圖</text>
+
+          <!-- 中欄右側：彙整與伺服器 -->
+          <rect x="468" y="95" width="150" height="90" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="1.8"/>
+          <text x="543" y="124" text-anchor="middle" fill="#4ade80" font-size="12" font-weight="bold">狀態彙整樞紐</text>
+          <text x="543" y="144" text-anchor="middle" fill="#cbd5e1" font-size="10">build_state_payload()</text>
+          <text x="543" y="164" text-anchor="middle" fill="#94a3b8" font-size="10">dht + pir + wx + sys</text>
+
+          <rect x="468" y="232" width="150" height="120" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="543" y="260" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">IoTWebServer</text>
+          <text x="543" y="280" text-anchor="middle" fill="#cbd5e1" font-size="10">GET / → index.html</text>
+          <text x="543" y="298" text-anchor="middle" fill="#cbd5e1" font-size="10">GET /api/status</text>
+          <text x="543" y="316" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="bold">WS /ws (廣播 + 指令)</text>
+          <text x="543" y="336" text-anchor="middle" fill="#94a3b8" font-size="9.5">Port 80 · 最多 6 連線</text>
+
+          <!-- 右欄：輸出端 -->
+          <rect x="690" y="75" width="210" height="118" rx="12" fill="#17233d" stroke="#22c55e" stroke-width="1.8"/>
+          <text x="795" y="102" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="bold">SSD1306 OLED 螢幕</text>
+          <text x="795" y="123" text-anchor="middle" fill="#cbd5e1" font-size="10.5">頂部：Wi-Fi 圖示 + DHCP IP</text>
+          <text x="795" y="142" text-anchor="middle" fill="#cbd5e1" font-size="10.5">中段：DHT22 符號 + PIR 警示</text>
+          <text x="795" y="161" text-anchor="middle" fill="#cbd5e1" font-size="10.5">底部：網路氣象 / 城市輪播</text>
+          <text x="795" y="180" text-anchor="middle" fill="#94a3b8" font-size="10">SoftI2C (GPIO 21 / 22)</text>
+
+          <rect x="690" y="232" width="210" height="145" rx="12" fill="#17233d" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="795" y="258" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">瀏覽器 Web 儀表板</text>
+          <text x="795" y="279" text-anchor="middle" fill="#cbd5e1" font-size="10.5">本地 vs 網路氣象並排比較</text>
+          <text x="795" y="298" text-anchor="middle" fill="#cbd5e1" font-size="10.5">即時 SVG 折線圖 · PIR 紀錄</text>
+          <text x="795" y="317" text-anchor="middle" fill="#cbd5e1" font-size="10.5">RAM / Flash / RSSI 監控條</text>
+          <text x="795" y="340" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="bold">← 雙向回傳控制指令 JSON</text>
+          <text x="795" y="358" text-anchor="middle" fill="#94a3b8" font-size="9.5">refresh_weather / toggle_oled / gc</text>
+
+          <!-- 連線箭頭 -->
+          <line x1="210" y1="84" x2="283" y2="84" stroke="#fb923c" stroke-width="2" marker-end="url(#aOrange)"/>
+          <line x1="210" y1="168" x2="283" y2="168" stroke="#fb923c" stroke-width="2" marker-end="url(#aOrange)"/>
+          <line x1="210" y1="254" x2="283" y2="254" stroke="#38bdf8" stroke-width="2" marker-end="url(#aBlue)"/>
+          <line x1="210" y1="350" x2="283" y2="350" stroke="#a5b4fc" stroke-width="2" marker-end="url(#aPurple)"/>
+
+          <line x1="435" y1="84" x2="466" y2="120" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#aGreen)"/>
+          <line x1="435" y1="166" x2="466" y2="145" stroke="#f87171" stroke-width="1.8" marker-end="url(#aGreen)"/>
+          <line x1="435" y1="252" x2="466" y2="170" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#aGreen)"/>
+          <line x1="435" y1="348" x2="466" y2="180" stroke="#a5b4fc" stroke-width="1.6" marker-end="url(#aGreen)"/>
+
+          <line x1="543" y1="185" x2="543" y2="230" stroke="#38bdf8" stroke-width="2" marker-end="url(#aBlue)"/>
+          <line x1="618" y1="134" x2="688" y2="134" stroke="#22c55e" stroke-width="2.2" marker-end="url(#aGreen)"/>
+          <line x1="618" y1="278" x2="688" y2="278" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#aBlue)"/>
+          <line x1="688" y1="326" x2="620" y2="326" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#aOrange)"/>
+        </svg>
+        <div class="diagram-caption">圖 2：ESP32 非同步多工架構與端對端資訊流總覽</div>
+      </div>
+    </section>
+
+    <!-- 5. 三大核心資訊流 -->
+    <section id="dataflows">
+      <h2><span class="sec-num">5</span> 三大核心資訊流時序解析</h2>
+
+      <h3>資訊流 A：感測器即時推播流（事件驅動 + 週期同步）</h3>
+      <div class="flow-steps">
+        <div class="step-item"><span class="step-badge">STEP 1</span><h4>硬體採樣</h4><p><code>dht_task</code> 每 3 秒呼叫 <code>dht.read()</code>；<code>pir_task</code> 每 100ms 搭配 IRQ 旗標檢查電位變化。</p></div>
+        <div class="step-item"><span class="step-badge">STEP 2</span><h4>狀態封裝</h4><p><code>build_state_payload()</code> 整合 DHT、PIR、Weather 與系統資源為統一 Python 字典。</p></div>
+        <div class="step-item"><span class="step-badge">STEP 3</span><h4>WebSocket 廣播</h4><p><code>broadcast_json()</code> 序列化為 JSON，建立未遮罩 <code>0x81</code> 文字訊框一次推送給所有連線客戶端。</p></div>
+        <div class="step-item"><span class="step-badge">STEP 4</span><h4>瀏覽器渲染</h4><p>前端 <code>ws.onmessage</code> 觸發 <code>updateUI()</code>，更新數值、SVG 折線圖、PIR 警示動畫與事件紀錄。</p></div>
+      </div>
+
+      <h3>資訊流 B：免費 IP 定位與網路氣象流（兩段式非同步 HTTP）</h3>
+      <div class="flow-steps">
+        <div class="step-item"><span class="step-badge">STEP 1</span><h4>確認 Wi-Fi 上線</h4><p><code>weather_task</code> 等待 DHCP 完成，透過 <code>asyncio.open_connection</code> 建立非阻塞 TCP 連線。</p></div>
+        <div class="step-item"><span class="step-badge">STEP 2</span><h4>IP 地理定位</h4><p>向 <code>http://ip-api.com/json/</code> 查詢對外公網 IP，取得城市、國家與 <code>(lat, lon)</code> 並快取。</p></div>
+        <div class="step-item"><span class="step-badge">STEP 3</span><h4>查詢 Open-Meteo</h4><p>以經緯度向 <code>api.open-meteo.com</code> 查詢氣溫、濕度、體感、風速與 WMO 天氣代碼。</p></div>
+        <div class="step-item"><span class="step-badge">STEP 4</span><h4>雙端並排顯示</h4><p>解碼 WMO 中文/圖示後同時更新 OLED 底部列與網頁氣象卡，並自動計算室內外溫濕度差。</p></div>
+      </div>
+
+      <h3>資訊流 C：網頁反向控制指令流（Browser → ESP32）</h3>
+      <div class="flow-steps">
+        <div class="step-item"><span class="step-badge">STEP 1</span><h4>按鈕送出 JSON</h4><p>點擊「更新氣象 / OLED 換頁 / 清理 RAM」呼叫 <code>ws.send('{"cmd":"..."}')</code>。</p></div>
+        <div class="step-item"><span class="step-badge">STEP 2</span><h4>解除訊框遮罩</h4><p>瀏覽器依 RFC 6455 加密遮罩，<code>read_ws_frame()</code> 讀取 4-byte Mask Key 進行 XOR 還原。</p></div>
+        <div class="step-item"><span class="step-badge">STEP 3</span><h4>分派執行指令</h4><p><code>handle_ws_command()</code> 依據 <code>cmd</code> 執行立即更新氣象、切換 OLED 底部頁或 <code>gc.collect()</code>。</p></div>
+        <div class="step-item"><span class="step-badge">STEP 4</span><h4>結果即時回推</h4><p>指令完成後立即呼叫 <code>_update_oled()</code> 與 <code>broadcast_json()</code>，所有裝置同步看到結果。</p></div>
+      </div>
+    </section>
+
+    <!-- 6. JSON 資料格式解剖 -->
+    <section id="payload">
+      <h2><span class="sec-num">6</span> JSON 資料封包格式解剖</h2>
+      <p>無論是 WebSocket <code>/ws</code> 推播或是 REST <code>GET /api/status</code>，ESP32 都輸出同一份結構化 JSON（以下為實機 <code>192.168.10.30</code> 回傳範例，連線識別資料已替換）：</p>
+      <div class="code-block">
+        <div class="code-head"><span class="fname">WebSocket / REST JSON Payload</span><button class="copy-btn" onclick="copyCode(this)">複製</button></div>
+        <pre><code>{
+  "dht": {
+    "pin": 25,
+    "temperature": 25.4,     // 室內溫度 (°C)，無效時為 null
+    "humidity": 62.5,        // 室內濕度 (%)
+    "ok": true,              // 是否成功取得過有效讀值
+    "read_count": 42,        // 累計成功讀取次數
+    "error_count": 0,        // 累計讀取超時或校驗失敗次數
+    "last_error": null
+  },
+  "pir": {
+    "pin": 16,
+    "motion": false,         // true = 偵測到人員移動, false = 待命
+    "status_text": "無人移動 (待命)",
+    "trigger_count": 3,      // 累計觸發次數 (由 0 轉 1 時遞增)
+    "last_trigger_ago_s": 18 // 距離上次觸發秒數
+  },
+  "weather": {
+    "ok": true,
+    "public_ip": "192.0.2.10",
+    "city": "Chiayi City",
+    "country": "Taiwan",
+    "temperature": 25.1,     // 室外氣溫 (°C)
+    "apparent_temperature": 26.1,
+    "humidity": 59,          // 室外相對濕度 (%)
+    "wind_speed": 8.6,       // 風速 (km/h)
+    "weather_code": 0,       // WMO 標準代碼
+    "condition": "晴朗無雲",  // 網頁顯示中文描述
+    "condition_en": "Clear", // OLED ASCII 簡稱
+    "icon": "sun",           // OLED 8x8 點陣圖示選擇 (sun/cloud/rain/storm)
+    "emoji": "☀️",           // 網頁大圖示
+    "observed_time": "2026-12-15T14:30"
+  },
+  "system": {
+    "platform": "esp32",
+    "micropython": "1.29.0",
+    "cpu_freq_mhz": 160,
+    "chip_temp_c": 55.6,
+    "uptime_s": 128,
+    "ws_clients": 1,
+    "ram":   { "used_kb": 58.7,  "free_kb": 74.7,   "total_kb": 133.4,  "used_pct": 44.0 },
+    "flash": { "used_kb": 112.0, "free_kb": 1936.0, "total_kb": 2048.0, "used_pct": 5.5  },
+    "wifi":  { "connected": true, "ssid": "YOUR_WIFI_SSID", "ip": "192.168.10.30", "rssi": -47, "mac": "02:00:00:00:00:01" }
+  }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- 7. 設定與開機 -->
+    <section id="core-config">
+      <h2><span class="sec-num">7</span> 核心程式解說：組態設定與開機初始化</h2>
+      <p>將所有硬體腳位與網路參數集中於 <code>config.py</code> 是嵌入式專案的最佳實務：當更換 Wi-Fi 環境、調整感測器腳位或變更取樣頻率時，不需翻找核心邏輯程式。</p>
+      <div class="code-block">
+        <div class="code-head"><span class="fname">config.py (核心設定摘錄)</span><button class="copy-btn" onclick="copyCode(this)">複製</button></div>
+        <pre><code># Wi-Fi 設定 (WPA2)
+WIFI_SSID = "YOUR_WIFI_SSID"
+WIFI_PASSWORD = "YOUR_WIFI_PASSWORD"
+
+# I2C 與 SSD1306 OLED (128x64)
+I2C_SDA_PIN = 21
+I2C_SCL_PIN = 22
+I2C_FREQ = 400_000
+OLED_WIDTH, OLED_HEIGHT, OLED_ADDR = 128, 64, 0x3C
+
+# 感測器腳位與輪詢週期
+DHT22_PIN = 25              # 每 3 秒讀取 (DHT22 硬體規格需 >= 2 秒)
+PIR_PIN = 16                # 每 100ms 輪詢 + IRQ 中斷即時偵測
+MAX_WS_CLIENTS = 6          # 限制同時連線數保護 ESP32 RAM
+WEATHER_UPDATE_INTERVAL_S = 600  # 網路氣象每 10 分鐘自動更新</code></pre>
+      </div>
+      <div class="callout tip">
+        <strong>為什麼要有 <code>boot.py</code>？</strong> MicroPython 開機時會先執行 <code>boot.py</code> 再執行 <code>main.py</code>。在 <code>boot.py</code> 中呼叫 <code>esp.osdebug(None)</code> 與 <code>gc.collect()</code>，可減少序列埠雜訊並確保主程式啟動前記憶體碎片最少。
+      </div>
+    </section>
+
+    <!-- 8. OLED 與點陣圖示 -->
+    <section id="core-oled">
+      <h2><span class="sec-num">8</span> 核心程式解說：SSD1306 OLED 與點陣符號繪製</h2>
+      <p>
+        MicroPython 內建的 <code>framebuf</code> 僅支援 8×8 ASCII 英數字體，並沒有溫度計、水滴、Wi-Fi、人體圖示或 <code>°</code> 符號。
+        因此在 <code>oled_ui.py</code> 中，我們以<strong>二進位位元陣列（Bitmap）</strong>自行設計圖示，透過逐位元掃描呼叫 <code>oled.pixel(x, y, 1)</code> 繪製到畫布上。
+      </p>
+
+      <div style="display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start;">
+        <div style="flex:1; min-width:300px;">
+          <div class="code-block" style="margin-top:0;">
+            <div class="code-head"><span class="fname">oled_ui.py — 點陣圖示與 °C 繪製核心</span><button class="copy-btn" onclick="copyCode(this)">複製</button></div>
+            <pre><code># 溫度計 8x10 點陣圖示 (1 代表點亮像素, 0 代表熄滅)
+ICON_THERMO = (
+    0b00011000,
+    0b00100100,
+    0b00100100,
+    0b00101100,
+    0b00101100,
+    0b00101100,
+    0b01011110,
+    0b01111110,
+    0b01111110,
+    0b00111100,
+)
+
+def draw_bitmap(self, x, y, bitmap, width=8, color=1):
+    for row_idx, bits in enumerate(bitmap):
+        for col_idx in range(width):
+            # 從最高位元 (MSB, bit 7) 往右檢查每一位元
+            if bits & (1 << (7 - col_idx)):
+                self.oled.pixel(x + col_idx, y + row_idx, color)
+
+def draw_temp_with_unit(self, x, y, value_str):
+    self.oled.text(value_str, x, y, 1)
+    deg_x = x + len(value_str) * 8 + 1
+    self.draw_bitmap(deg_x, y, ICON_DEGREE, width=4, color=1)
+    self.oled.text("C", deg_x + 5, y, 1)</code></pre>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:4px;">128×64 雙色 OLED 畫面配置預覽：</p>
+          <div class="oled-preview">
+            <div class="oled-yellow">📶 192.168.10.30</div>
+            <div class="oled-blue">🌡 25.4°C  │ 🏃 [MOVE!]</div>
+            <div class="oled-blue">💧 62.5%   │    -47dB</div>
+            <div class="oled-footer">☀ W:25.1°C     59%</div>
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); max-width:280px;">
+            頂部 <code>y=0..14</code> 剛好對齊雙色 OLED 黃區；中段左側放本地 DHT22、右側放 PIR（移動時反白框突顯）；底部 <code>y=48..63</code> 每 5 秒在「室外溫濕度」與「城市/天氣」間輪播。
+          </p>
+        </div>
+      </div>
+      <ul>
+        <li><strong>防截斷細節</strong>：一般 IP（如 <code>192.168.10.30</code>）從 <code>x=10</code> 開始繪製；若遇到 15 字元長 IP（如 <code>192.168.100.123</code>），自動改由 <code>x=8</code> 起繪，剛好 <code>8 + 15×8 = 128px</code> 零裁切。</li>
+        <li><strong>安全降級設計</strong>：<code>OLEDDisplay(None)</code> 在未接上螢幕時自動變為空操作，不影響 Web 伺服器與感測器正常運行。</li>
+      </ul>
+    </section>
+
+    <!-- 9. 感測器與系統資源 -->
+    <section id="core-sensors">
+      <h2><span class="sec-num">9</span> 核心程式解說：DHT22、PIR 與系統資源收集</h2>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 's-dht')">DHT22 容錯設計</button>
+        <button class="tab-btn" onclick="switchTab(event, 's-pir')">PIR 中斷 + 輪詢</button>
+        <button class="tab-btn" onclick="switchTab(event, 's-sys')">系統資源監控</button>
+      </div>
+
+      <div id="s-dht" class="tab-panel active">
+        <p>DHT22 屬於時序敏感的單線協議，在 Wi-Fi 中斷頻繁的 ESP32 上偶爾會拋出 <code>OSError: ETIMEDOUT</code>。<code>DHT22Sensor</code> 採用<strong>保留上次有效值 + 範圍合理性檢查</strong>，避免畫面突然閃爍成 <code>--.-</code>：</p>
+        <div class="code-block">
+          <div class="code-head"><span class="fname">sensors.py — DHT22Sensor.read()</span><button class="copy-btn" onclick="copyCode(this)">複製</button></div>
+          <pre><code>def read(self):
+    try:
+        self._sensor.measure()
+        temp = round(float(self._sensor.temperature()), 1)
+        hum = round(float(self._sensor.humidity()), 1)
+        # 過濾超出 DHT22 規格 (-40~80°C, 0~100%) 的異常雜訊
+        if -40.0 <= temp <= 80.0 and 0.0 <= hum <= 100.0:
+            self.temperature = temp
+            self.humidity = hum
+            self.ok = True
+            self.last_error = None
+            self.read_count += 1
+    except Exception as exc:
+        self.error_count += 1
+        self.last_error = str(exc)   # 記錄錯誤但保留上次有效溫濕度
+    return self.to_dict()</code></pre>
+        </div>
+      </div>
+
+      <div id="s-pir" class="tab-panel">
+        <p>在 MicroPython 中，<strong>硬體中斷（IRQ）函式內嚴禁進行記憶體配置（如建立字串、字典或呼叫非同步函式）</strong>，否則會引發 <code>MemoryError</code>。因此採用「IRQ 設布林旗標 + 100ms 協程讀取」的雙重保障架構：</p>
+        <div class="code-block">
+          <div class="code-head"><span class="fname">sensors.py — PIRSensor (IRQ + Poll)</span><button class="copy-btn" onclick="copyCode(this)">複製</button></div>
+          <pre><code>def _irq_handler(self, pin):
+    # 中斷內只做最輕量的布林賦值，絕不配置堆積記憶體
+    self._irq_triggered = True
+
+def poll(self, uptime_s):
+    current = bool(self._pin.value())
+    changed = (current != self.motion) or self._irq_triggered
+    self._irq_triggered = False
+    if current and not self.motion:     # 上升緣：無人 -> 偵測到移動
+        self.trigger_count += 1
+        self.last_trigger_uptime_s = uptime_s
+    self.motion = current
+    return changed                      # 回傳 True 時主迴圈立刻 WebSocket 推播</code></pre>
+        </div>
+      </div>
+
+      <div id="s-sys" class="tab-panel">
+        <p>利用 MicroPython 內建模組即時讀取硬體資源，並透過 <code>time.ticks_diff()</code> 累加毫秒數來防止 30-bit <code>ticks_ms()</code> 計數器在數天後溢位歸零：</p>
+        <div class="code-block">
+          <div class="code-head"><span class="fname">sensors.py — SystemMonitor</span><button class="copy-btn" onclick="copyCode(this)">複製</button></div>
+          <pre><code>def _get_ram_info(self):
+    free, used = gc.mem_free(), gc.mem_alloc()
+    total = free + used
+    return {"total_kb": round(total/1024, 1), "used_kb": round(used/1024, 1),
+            "free_kb": round(free/1024, 1), "used_pct": round((used/total)*100, 1)}
+
+def _get_flash_info(self):
+    st = os.statvfs("/")           # st[0]=block_size, st[2]=total_blocks, st[3]=free_blocks
+    total, free = st[2] * st[0], st[3] * st[0]
+    used = total - free
+    return {"total_kb": round(total/1024, 1), "used_kb": round(used/1024, 1),
+            "free_kb": round(free/1024, 1), "used_pct": round((used/total)*100, 1)}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. 免費 IP 氣象 -->
+    <section id="core-weather">
+      <h2><span class="sec-num">10</span> 核心程式解說：非同步免費 IP 氣象服務</h2>
+      <div class="callout">
+        <strong>架構關鍵決策：為什麼自己寫 <code>http_get_json()</code> 而不用 <code>urequests</code>？</strong><br/>
+        1. <code>urequests</code> 是<strong>同步阻塞</strong>的，當遠端伺服器回應慢時會讓 WebSocket 與 PIR 整個凍結數秒。<br/>
+        2. 選用支援<strong>純 HTTP（Port 80）</strong>的 <code>ip-api.com</code> 與 <code>Open-Meteo</code>，可省去約 <strong>40~50 KB</strong> 的 TLS/SSL 緩衝區記憶體，大幅降低 ESP32 崩潰風險且無憑證過期問題。
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span class="fname">weather_service.py — 非同步 HTTP GET 與兩段式查詢</span><button class="copy-btn" onclick="copyCode(this)">複製</button></div>
+        <pre><code>async def http_get_json(host, path, port=80, timeout_s=10):
+    reader, writer = await asyncio.wait_for(asyncio.open_connection(host, port), timeout_s)
+    try:
+        req = f"GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        writer.write(req.encode("utf-8"))
+        await asyncio.wait_for(writer.drain(), timeout_s)
+
+        # 讀取狀態列與 HTTP Headers，判斷是否為 Transfer-Encoding: chunked
+        status_line = await asyncio.wait_for(reader.readline(), timeout_s)
+        headers = {}
+        while True:
+            line = await asyncio.wait_for(reader.readline(), timeout_s)
+            if not line or line in (b"\r\n", b"\n"): break
+            k, v = line.decode("utf-8", "ignore").strip().split(":", 1)
+            headers[k.strip().lower()] = v.strip()
+
+        if "chunked" in headers.get("transfer-encoding", "").lower():
+            body = await asyncio.wait_for(_read_chunked_body(reader), timeout_s)
+        else:
+            body = b"".join([part async for ...])  # 分塊讀取至 EOF
+        return json.loads(body.decode("utf-8"))
+    finally:
+        writer.close()
+        await writer.wait_closed()
+        gc.collect()   # 請求結束立即回收暫存緩衝區</code></pre>
+      </div>
+      <p><strong>座標快取優化</strong>：<code>WeatherService.refresh()</code> 僅在首次開機時呼叫 <code>ip-api.com</code> 取得經緯度，後續每 10 分鐘定期更新只呼叫 <code>api.open-meteo.com</code>，減少一半外部網路請求與配額消耗。</p>
+    </section>
+
+    <!-- 11. HTTP & WebSocket 伺服器 -->
+    <section id="core-ws">
+      <h2><span class="sec-num">11</span> 核心程式解說：HTTP 與 RFC 6455 WebSocket 伺服器</h2>
+      <p><code>web_server.py</code> 透過單一 Port 80 同時服務網頁、REST API 與 WebSocket，根據 HTTP 標頭是否帶有 <code>Upgrade: websocket</code> 決定升級為長連線。</p>
+
+      <h3>11.1 WebSocket 握手驗證原理（RFC 6455）</h3>
+      <p>瀏覽器發起 <code>new WebSocket("ws://192.168.10.30/ws")</code> 時會附上隨機 <code>Sec-WebSocket-Key</code>；伺服器必須串接標準固定 GUID 並計算 SHA-1 + Base64 回傳 <code>101 Switching Protocols</code>：</p>
+      <div class="code-block">
+        <div class="code-head"><span class="fname">web_server.py — WebSocket Handshake</span><button class="copy-btn" onclick="copyCode(this)">複製</button></div>
+        <pre><code>WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"   # RFC 6455 規定常數，一字不可錯！
+
+def compute_ws_accept(sec_websocket_key):
+    sha = hashlib.sha1((sec_websocket_key.strip() + WS_GUID).encode("utf-8")).digest()
+    return binascii.b2a_base64(sha).decode("utf-8").strip()</code></pre>
+      </div>
+
+      <h3>11.2 WebSocket 訊框位元結構與遮罩還原</h3>
+      <div class="diagram-box">
+        <svg viewBox="0 0 820 120" width="800" height="115" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="18" width="55" height="46" fill="#1e3a5f" stroke="#38bdf8"/>
+          <text x="37" y="38" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="bold">FIN(1)</text>
+          <text x="37" y="54" text-anchor="middle" fill="#cbd5e1" font-size="10">0x80</text>
+
+          <rect x="65" y="18" width="65" height="46" fill="#17233d" stroke="#475569"/>
+          <text x="97" y="38" text-anchor="middle" fill="#94a3b8" font-size="10.5">RSV(3)</text>
+          <text x="97" y="54" text-anchor="middle" fill="#94a3b8" font-size="10">000</text>
+
+          <rect x="130" y="18" width="110" height="46" fill="#312e81" stroke="#818cf8"/>
+          <text x="185" y="38" text-anchor="middle" fill="#c7d2fe" font-size="11" font-weight="bold">Opcode (4 bit)</text>
+          <text x="185" y="54" text-anchor="middle" fill="#cbd5e1" font-size="9.5">1=Text 8=Close 9=Ping</text>
+
+          <rect x="240" y="18" width="80" height="46" fill="#431407" stroke="#fb923c"/>
+          <text x="280" y="38" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="bold">MASK(1)</text>
+          <text x="280" y="54" text-anchor="middle" fill="#cbd5e1" font-size="9.5">C→S=1 S→C=0</text>
+
+          <rect x="320" y="18" width="145" height="46" fill="#14532d" stroke="#22c55e"/>
+          <text x="392" y="38" text-anchor="middle" fill="#86efac" font-size="11" font-weight="bold">Payload Len (7 bit)</text>
+          <text x="392" y="54" text-anchor="middle" fill="#cbd5e1" font-size="9.5">&lt;126 / 126(+2B) / 127(+8B)</text>
+
+          <rect x="465" y="18" width="135" height="46" fill="#451a03" stroke="#fbbf24"/>
+          <text x="532" y="38" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="bold">Masking Key (4B)</text>
+          <text x="532" y="54" text-anchor="middle" fill="#cbd5e1" font-size="9.5">僅 Client→Server 存在</text>
+
+          <rect x="600" y="18" width="210" height="46" fill="#0f172a" stroke="#38bdf8"/>
+          <text x="705" y="38" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">Payload Data (UTF-8 JSON)</text>
+          <text x="705" y="54" text-anchor="middle" fill="#cbd5e1" font-size="9.5">解碼：data[i] ^ mask_key[i &amp; 3]</text>
+
+          <text x="410" y="96" text-anchor="middle" fill="#94a3b8" font-size="11">
+            伺服器推送給瀏覽器時 MASK=0（不需遮罩）；讀取瀏覽器指令時必須將每個位元組與 4-byte Masking Key 做 XOR 運算。
+          </text>
+        </svg>
+        <div class="diagram-caption">圖 3：RFC 6455 WebSocket 二進位訊框格式</div>
+      </div>
+
+      <h3>11.3 低記憶體串流傳送網頁（防 OOM）</h3>
+      <p><code>www/index.html</code> 約 22.8 KB，若一次 <code>f.read()</code> 載入全部內容加上網路緩衝容易讓 ESP32 記憶體吃緊。<code>_send_file()</code> 改用每次 <strong>1024 bytes 串流傳送</strong>，記憶體佔用恆定只有 1 KB：</p>
+      <div class="code-block">
+        <div class="code-head"><span class="fname">web_server.py — 1KB 串流傳送靜態檔案</span><button class="copy-btn" onclick="copyCode(this)">複製</button></div>
+        <pre><code>with open(file_path, "rb") as f:
+    writer.write(header.encode("utf-8"))
+    await writer.drain()
+    while True:
+        chunk = f.read(1024)
+        if not chunk:
+            break
+        writer.write(chunk)
+        await writer.drain()</code></pre>
+      </div>
+    </section>
+
+    <!-- 12. 主程式 asyncio 多工排程 -->
+    <section id="core-main">
+      <h2><span class="sec-num">12</span> 核心程式解說：主程式 asyncio 多工排程</h2>
+      <p><code>main.py</code> 是整個系統的大腦，啟動順序為：① 探測 OLED → ② 連接 Wi-Fi 並將取得的 DHCP IP 顯示於螢幕 → ③ 啟動 Web 伺服器 → ④ 透過 <code>asyncio.gather()</code> 同時運行四個協程任務：</p>
+      <div class="code-block">
+        <div class="code-head"><span class="fname">main.py — 協程排程與指令處理核心</span><button class="copy-btn" onclick="copyCode(this)">複製</button></div>
+        <pre><code>async def run(self):
+    # 1. 阻塞等待 Wi-Fi 連線，成功後立即將 DHCP IP 顯示於 OLED 2 秒
+    if self.wifi.connect_blocking(self.display, timeout_s=config.WIFI_CONNECT_TIMEOUT_S):
+        await asyncio.sleep(2)
+
+    # 2. 初始讀取一次感測器並更新畫面
+    self.dht.read()
+    self._update_oled()
+
+    # 3. 啟動非同步 HTTP + WebSocket 伺服器 (背景監聽 Port 80)
+    await self.server.start(config.HTTP_HOST, config.HTTP_PORT)
+
+    # 4. 四大獨立非同步任務併行運轉
+    await asyncio.gather(
+        self.dht_task(),                   # 每 3 秒更新 DHT22
+        self.pir_task(),                   # 每 100ms 檢查 PIR，變動即刻推播
+        self.weather_task(),               # 依 IP 抓取免費氣象 (10 分鐘更新)
+        self.display_and_broadcast_task(), # 每 1 秒刷新 OLED、每 2 秒推播 WS、監控斷線重連
+    )</code></pre>
+      </div>
+      <ul>
+        <li><strong>關閉 Wi-Fi 省電模式</strong>：<code>wlan.config(pm=0)</code> 可避免 ESP32 進入 Modem Sleep 導致 WebSocket 延遲或瀏覽器載入網頁卡頓。</li>
+        <li><strong>Wi-Fi 狀態機防護</strong>：在重連前先檢查 <code>wlan.status() == 1001</code>（連線中不重複呼叫），並先 <code>disconnect()</code> 再 <code>connect()</code>，徹底消除 <code>Wifi Internal State Error</code>。</li>
+      </ul>
+    </section>
+
+    <!-- 13. 前端儀表板 -->
+    <section id="core-web">
+      <h2><span class="sec-num">13</span> 核心程式解說：前端即時儀表板 (www/index.html)</h2>
+      <p>前端刻意不依賴任何外部 CDN（如 Chart.js、Bootstrap），確保在無外網的封閉區網依然秒開，並內建三大核心機制：</p>
+      <div class="code-block">
+        <div class="code-head"><span class="fname">www/index.html — WebSocket 自動重連與室內外差值計算</span><button class="copy-btn" onclick="copyCode(this)">複製</button></div>
+        <pre><code>// 1. WebSocket 自動重連狀態機
+function connectWS() {
+  const proto = location.protocol === "https:" ? "wss://" : "ws://";
+  ws = new WebSocket(proto + location.host + "/ws");
+  ws.onopen    = () => setWsState("online", "WebSocket 即時連線");
+  ws.onmessage = (ev) => updateUI(JSON.parse(ev.data));
+  ws.onclose   = () => {
+    setWsState("offline", "斷線重連中...");
+    reconnectTimer = setTimeout(connectWS, 2500);   // 2.5 秒自動重連
+  };
+}
+
+// 2. 本地感測 vs 網路氣象即時差值比較
+if (dht.temperature != null && wx.temperature != null) {
+  const dt = dht.temperature - wx.temperature;
+  document.getElementById("diffTemp").textContent = `${dt >= 0 ? "+" : ""}${dt.toFixed(1)} °C`;
+}
+
+// 3. 純 SVG 即時趨勢折線圖 (保留最近 30 筆溫濕度動態繪製 Path)
+const makePath = (arr, minV, maxV) => arr.map((v, i) => {
+  const x = pad + (i / (MAX_PTS - 1)) * (w - pad * 2);
+  const y = h - pad - ((v - minV) / Math.max(1, maxV - minV)) * (h - pad * 2);
+  return (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+}).join(" ");</code></pre>
+      </div>
+    </section>
+
+    <!-- 14. 部署與測試 -->
+    <section id="deploy">
+      <h2><span class="sec-num">14</span> 燒錄上傳與自動化測試手冊</h2>
+
+      <h3>步驟 1：電腦端自動化單元與整合測試（免接硬體即可驗證）</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="fname">PowerShell — 執行測試腳本</span><button class="copy-btn" onclick="copyCode(this)">複製</button></div>
+        <pre><code>python tests\test_local.py</code></pre>
+      </div>
+      <p>測試涵蓋：8 支 Python 檔案語法編譯、<code>MockOLED</code> 128×64 像素邊界防裁切驗證、真實 <code>ip-api.com</code> + <code>Open-Meteo</code> 抓取，以及 RFC 6455 官方向量與 WebSocket 完整雙向收發。</p>
+
+      <h3>步驟 2：查詢 USB 序列埠並使用 mpremote 上傳至 NodeMCU-32S</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="fname">PowerShell — 查詢 COM 埠與批次上傳</span><button class="copy-btn" onclick="copyCode(this)">複製</button></div>
+        <pre><code># 1. 查詢連接的 ESP32 COM 埠 (如 CH340 / CP210x)
+Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match 'COM\d+' } | Select-Object Name
+
+# 2. 安裝官方工具並上傳 (以 COM5 為例)
+pip install mpremote
+mpremote connect COM5 fs mkdir :www
+mpremote connect COM5 fs cp boot.py main.py config.py ssd1306.py oled_ui.py sensors.py weather_service.py web_server.py :
+mpremote connect COM5 fs cp www/index.html :www/index.html
+
+# 3. 重啟開發板並觀看序列埠日誌
+mpremote connect COM5 reset</code></pre>
+      </div>
+    </section>
+
+    <!-- 15. 實機除錯經驗 -->
+    <section id="troubleshoot">
+      <h2><span class="sec-num">15</span> 實機除錯經驗與常見避坑整理</h2>
+      <p>以下為本專案在 NodeMCU-32S（MicroPython v1.29）實機部署時驗證過的真實問題與對應解法：</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>常見現象 / 錯誤訊息</th><th>根本原因分析</th><th>解法與專案實作</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>E i2c.master: I2C software timeout</code> 洗版並卡住 6 秒</td>
+              <td>ESP-IDF v5 硬體 I2C 在未接螢幕（無上拉電阻）時，<code>i2c.scan()</code> 會對 112 個位址逐一等待逾時。</td>
+              <td>改用 <code>SoftI2C</code> 並只精準探測 <code>0x3C</code> 與 <code>0x3D</code>，開機不到 50ms 即可完成判斷。</td>
+            </tr>
+            <tr>
+              <td><code>WIFI_STATUS: 202</code> 無法取得 IP</td>
+              <td>ESP32 狀態碼 <code>202 = STAT_WRONG_PASSWORD</code>（WPA2 密碼錯誤或基地台拒絕認證）。</td>
+              <td>檢查 <code>config.py</code> 的 <code>WIFI_PASSWORD</code>，並在 <code>connect_blocking()</code> 主動偵測 202 顯示 <code>Auth Fail</code>。</td>
+            </tr>
+            <tr>
+              <td><code>Wifi Internal State Error</code> (<code>sta is connecting</code>)</td>
+              <td>前一次 <code>wlan.connect()</code> 尚未結束時又呼叫 <code>connect()</code>。</td>
+              <td>重連前先檢查 <code>status() == 1001</code>，並先 <code>wlan.disconnect()</code> 靜待 200ms 再重連。</td>
+            </tr>
+            <tr>
+              <td>瀏覽器 WebSocket 連線立刻中斷</td>
+              <td>RFC 6455 <code>WS_GUID</code> 拼錯（必須為 <code>258EAFA5-E914-47DA-95CA-C5AB0DC85B11</code>），導致 <code>Sec-WebSocket-Accept</code> 驗算不符。</td>
+              <td>在 <code>tests/test_local.py</code> 加入 RFC 6455 官方驗算向量測試防呆。</td>
+            </tr>
+            <tr>
+              <td>DHT22 回傳 <code>[Errno 116] ETIMEDOUT</code></td>
+              <td>誤接至純輸入腳（<code>GPIO 34/35/36/39</code>）、感測器未接上／電源接反、缺少上拉電阻或讀取間隔小於 2 秒。</td>
+              <td>改接雙向腳（如 <code>GPIO 25</code> / <code>32</code> / <code>33</code>）、確認 VCC/DATA/GND 腳序與上拉電阻；程式端啟用 <code>Pin.PULL_UP</code> 並維持 3 秒間隔。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 16. 課後練習 -->
+    <section id="exercises">
+      <h2><span class="sec-num">16</span> 課後練習與進階延伸挑戰</h2>
+      <div class="card-grid">
+        <div class="card">
+          <h4>挑戰 1（入門）：新增 LED 遠端開關</h4>
+          <p>在網頁新增一顆開關按鈕，透過 WebSocket 送出 <code>{"cmd":"toggle_led"}</code> 控制 ESP32 內建藍燈（GPIO 2），並將 LED 狀態同步顯示回網頁。</p>
+        </div>
+        <div class="card">
+          <h4>挑戰 2（進階）：PIR 警報蜂鳴器</h4>
+          <p>將有源蜂鳴器接至 GPIO 17，當 <code>pir.motion == True</code> 時自動鳴叫 0.5 秒，並可在網頁切換「靜音 / 警戒模式」。</p>
+        </div>
+        <div class="card">
+          <h4>挑戰 3（進階）：室內外溫差自動控溫</h4>
+          <p>當本地 DHT22 溫度高於室外 Open-Meteo 溫度 3°C 以上時，於 OLED 與網頁顯示「建議開窗通風」提示，或觸發繼電器開啟風扇。</p>
+        </div>
+        <div class="card">
+          <h4>挑戰 4（高手）：歷史數據 CSV 匯出</h4>
+          <p>每 5 分鐘將溫濕度寫入 ESP32 Flash 內的 <code>log.csv</code>（限制最多 200 筆循環覆寫），並於 <code>web_server.py</code> 新增 <code>GET /download.csv</code> 下載端點。</p>
+        </div>
+      </div>
+    </section>
+    <details>
+      <summary>📝 提示詞歷史與變更記錄 (Prompt Archive)</summary>
+      <p>2026-12-15 15:07:16｜GPT-6 (Codex) / Codex /root</p>
+      <pre><code>檢查資料更新 重新索引後提交上傳</code></pre>
+      <p>整理提交版本，將 Wi-Fi 連線資料改為範例值。公開 IP 與裝置 MAC 位址也以範例值呈現。</p>
+    </details>
+  </main>
+
+  <script>
+    function copyCode(btn) {
+      const code = btn.closest(".code-block").querySelector("pre").innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "已複製 ✓";
+        setTimeout(() => btn.textContent = old, 1500);
+      });
+    }
+
+    function switchTab(ev, panelId) {
+      const section = ev.target.closest("section");
+      section.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      section.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      ev.target.classList.add("active");
+      document.getElementById(panelId).classList.add("active");
+    }
+
+    // 捲動時高亮對應側邊欄目錄項目
+    const links = Array.from(document.querySelectorAll("#toc a"));
+    const sections = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    window.addEventListener("scroll", () => {
+      let current = sections[0];
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= 120) current = sec;
+      }
+      links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + current.id));
+    }, { passive: true });
+  </script>
+</body>
+</html>

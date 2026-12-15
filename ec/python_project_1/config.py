@@ -1,0 +1,39 @@
+"""
+NodeMCU-32S IoT 平台設定檔
+所有 Wi-Fi、GPIO 腳位、I2C、網路服務與更新週期皆集中於此方便修改。
+"""
+
+# Wi-Fi 設定 (WPA2)
+WIFI_SSID = "YOUR_WIFI_SSID"
+WIFI_PASSWORD = "YOUR_WIFI_PASSWORD"
+WIFI_CONNECT_TIMEOUT_S = 20
+WIFI_RECONNECT_INTERVAL_S = 10
+
+# I2C 與 SSD1306 OLED (128x64) 設定
+I2C_ID = 0
+I2C_SDA_PIN = 21
+I2C_SCL_PIN = 22
+I2C_FREQ = 400_000
+OLED_WIDTH = 128
+OLED_HEIGHT = 64
+OLED_ADDR = 0x3C
+
+# 感測器腳位設定
+DHT22_PIN = 25
+PIR_PIN = 16
+
+# 網路伺服器設定
+HTTP_HOST = "0.0.0.0"
+HTTP_PORT = 80
+MAX_WS_CLIENTS = 6
+WEB_ROOT = "/www"
+
+# 更新週期設定 (秒)
+DHT_READ_INTERVAL_S = 3        # DHT22 最短建議間隔為 2 秒
+PIR_POLL_INTERVAL_MS = 100     # PIR 輪詢間隔 (毫秒)
+WS_PUSH_INTERVAL_S = 2         # WebSocket 定期推播間隔
+OLED_REFRESH_INTERVAL_S = 1    # OLED 畫面更新間隔
+OLED_FOOTER_TOGGLE_S = 5       # OLED 底部網路天氣與地點輪播間隔
+WEATHER_UPDATE_INTERVAL_S = 600  # 網路氣象每 10 分鐘自動更新
+WEATHER_RETRY_INTERVAL_S = 30    # 網路氣象抓取失敗重試間隔
+HTTP_CLIENT_TIMEOUT_S = 10       # 外部 API HTTP 連線逾時

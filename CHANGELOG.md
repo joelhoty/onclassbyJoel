@@ -1,6 +1,6 @@
 # 📝 onclassbyJoel - 全站提示詞歷史與變更記錄 (CHANGELOG)
 
-> **最後更新時間**: 2026-12-15 10:36:06 (UTC+8)
+> **最後更新時間**: 2026-12-15 15:08:02 (UTC+8)
 > **使用模型**: GPT-6 (Codex)
 > **執行 Agent**: Codex /root
 
@@ -975,3 +975,11 @@ $code-review-for-learning 'C:\Users\User\Desktop\onclass\1112-1\1112-1.ino'
   加入 並建立索引後提交推送
   ```
 - **變更摘要**: 收錄 `ec/arduino_1/` 的 DHT11 與 SSD1306 互動講義，將 Arduino 原始碼、接線圖、參考資料與稽核紀錄列為講義附件，並重建全站索引。
+
+### 🔹 [2026-12-15 15:08:02] [GPT-6 (Codex) / Codex /root] 收錄 MicroPython 物聯網監控平台與待整理教材
+- **模型/Agent**: GPT-6 (Codex) / Codex /root
+- **Prompt 原文**:
+  ```text
+  檢查資料更新 重新索引後提交上傳
+  ```
+- **變更摘要**: 收錄 NodeMCU-32S 的 MicroPython 監控平台、學習指引與測試，提交版使用 Wi-Fi 範例值，原稿另存於本機。加入 Fooocus 複習 PDF 與 Antigravity CLI 操作手冊，將內容相同的 ACR 筆記副本列於原條目的附件，重新產生全站索引。

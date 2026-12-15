@@ -1409,7 +1409,12 @@
    "files": [
     "ec/ACR_b02.md"
    ],
-   "attachments": [],
+   "attachments": [
+    {
+     "path": "ec/IOT/ACR_b02.md",
+     "title": "IoT 教材資料夾副本"
+    }
+   ],
    "category": "ec",
    "group": "other"
   },
@@ -1812,6 +1817,82 @@
    ],
    "category": "ec",
    "group": "display"
+  },
+  {
+   "title": "Fooocus 操作快速複習：從 Colab 啟動到 Civitai 模型套用",
+   "files": [
+    "AI/Fooocus_env_version_civitai_b06.pdf"
+   ],
+   "attachments": [],
+   "category": "AI"
+  },
+  {
+   "title": "用 VSCode 與 Antigravity CLI（agy）開發 NodeMCU-32S",
+   "files": [
+    "ec/AC_workflow_1_b04.md"
+   ],
+   "attachments": [],
+   "category": "ec",
+   "group": "flow"
+  },
+  {
+   "title": "NodeMCU-32S 物聯網監控平台（MicroPython）｜完整學習指引",
+   "files": [
+    "ec/python_project_1/km.html",
+    "ec/python_project_1/README.md"
+   ],
+   "attachments": [
+    {
+     "path": "ec/python_project_1/main.py",
+     "title": "主程式與排程"
+    },
+    {
+     "path": "ec/python_project_1/boot.py",
+     "title": "開機初始化"
+    },
+    {
+     "path": "ec/python_project_1/config.py",
+     "title": "硬體與網路設定範例"
+    },
+    {
+     "path": "ec/python_project_1/oled_ui.py",
+     "title": "OLED 畫面"
+    },
+    {
+     "path": "ec/python_project_1/ssd1306.py",
+     "title": "SSD1306 驅動程式"
+    },
+    {
+     "path": "ec/python_project_1/sensors.py",
+     "title": "感測器與系統資訊"
+    },
+    {
+     "path": "ec/python_project_1/weather_service.py",
+     "title": "氣象服務"
+    },
+    {
+     "path": "ec/python_project_1/web_server.py",
+     "title": "HTTP 與 WebSocket 伺服器"
+    },
+    {
+     "path": "ec/python_project_1/www/index.html",
+     "title": "裝置端網頁儀表板"
+    },
+    {
+     "path": "ec/python_project_1/tests/test_local.py",
+     "title": "電腦端測試"
+    },
+    {
+     "path": "ec/python_project_1/plan.md",
+     "title": "專案規劃"
+    },
+    {
+     "path": "ec/python_project_1/issue.md",
+     "title": "問題追蹤與修復紀錄"
+    }
+   ],
+   "category": "ec",
+   "group": "codereview"
   }
  ],
  "date_overrides": {
