@@ -1777,6 +1777,15 @@
    ],
    "category": "ec",
    "group": "codereview"
+  },
+  {
+   "title": "LEGO EV3 輪型機器人操作前設計計畫單",
+   "files": [
+    "ev3/LEGO_EV3_applicaitons_sheets.html",
+    "ev3/LEGO_EV3_applicaitons_sheets.md"
+   ],
+   "attachments": [],
+   "category": "ev3"
   }
  ],
  "date_overrides": {

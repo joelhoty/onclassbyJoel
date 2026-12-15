@@ -1,6 +1,6 @@
 # 📝 onclassbyJoel - 全站提示詞歷史與變更記錄 (CHANGELOG)
 
-> **最後更新時間**: 2026-12-03 14:56:19 (UTC+8)
+> **最後更新時間**: 2026-12-15 09:48:26 (UTC+8)
 > **使用模型**: GPT-6 (Codex)
 > **執行 Agent**: Codex /root
 
@@ -959,3 +959,11 @@ $code-review-for-learning 'C:\Users\User\Desktop\onclass\1112-1\1112-1.ino'
   git commit and push
   ```
 - **變更摘要**: 收錄 `ec/1203-3/` 的 Arduino 草稿、程式碼左右對照、規格、概念解說與提示詞紀錄。提交版的 Wi-Fi 名稱及密碼改用範例值，原稿保存在 Git 忽略的本機資料夾。同步更新全站索引。
+
+### 🔹 [2026-12-15 09:48:26] [GPT-6 (Codex) / Codex /root] 收錄 LEGO EV3 輪型機器人操作前設計計畫單
+- **模型/Agent**: GPT-6 (Codex) / Codex /root
+- **Prompt 原文**:
+  ```text
+  更新index, git commit and push
+  ```
+- **變更摘要**: 收錄 `ev3/` 下的 LEGO EV3 操作前設計計畫單 Markdown 與 HTML 版本，包含小組資料、六步動作規劃及成果檢視欄。HTML 可直接填寫並以 A4 橫式列印或匯出 PDF。同步重建全站索引。
