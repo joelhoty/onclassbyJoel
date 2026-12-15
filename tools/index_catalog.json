@@ -1786,6 +1786,32 @@
    ],
    "attachments": [],
    "category": "ev3"
+  },
+  {
+   "title": "Arduino Uno 溫濕度監測｜DHT11 感測器與 SSD1306 OLED",
+   "files": [
+    "ec/arduino_1/dht11.html"
+   ],
+   "attachments": [
+    {
+     "path": "ec/arduino_1/dht11/dht11.ino",
+     "title": "Arduino Uno 原始碼"
+    },
+    {
+     "path": "ec/arduino_1/wiring.svg",
+     "title": "DHT11 與 SSD1306 接線圖"
+    },
+    {
+     "path": "ec/arduino_1/reference.md",
+     "title": "參考資料與技術文獻索引"
+    },
+    {
+     "path": "ec/arduino_1/audit_report.md",
+     "title": "技術資料稽核紀錄"
+    }
+   ],
+   "category": "ec",
+   "group": "display"
   }
  ],
  "date_overrides": {

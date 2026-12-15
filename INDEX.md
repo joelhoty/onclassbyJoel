@@ -1,6 +1,6 @@
 # 📚 onclassbyJoel - 課程筆記與專題目錄總覽 (INDEX)
 
-> **最後更新時間**: 2026-12-15 09:48:26 (UTC+8)
+> **最後更新時間**: 2026-12-15 10:36:06 (UTC+8)
 > **使用模型**: GPT-6 (Codex)
 > **執行 Agent**: Codex /root
 > **GitHub 儲存庫**: [joelhoty/onclassbyJoel](https://github.com/joelhoty/onclassbyJoel)
@@ -12,6 +12,7 @@
 ## 🆕 最近更新 (10 篇)
 
 * `2026-12-15` | [LEGO EV3 輪型機器人操作前設計計畫單](./ev3/LEGO_EV3_applicaitons_sheets.html) · [MD](./ev3/LEGO_EV3_applicaitons_sheets.md)
+* `2026-12-15` | [Arduino Uno 溫濕度監測｜DHT11 感測器與 SSD1306 OLED](./ec/arduino_1/dht11.html) `📁 arduino_1/` · 📎 [dht11.ino](./ec/arduino_1/dht11/dht11.ino)、[wiring.svg](./ec/arduino_1/wiring.svg)、[reference.md](./ec/arduino_1/reference.md)、[audit_report.md](./ec/arduino_1/audit_report.md)
 * `2026-12-03` | [NodeMCU-32S × AI Agent｜古典藝術圖卡](./ec/AC_workflow_cards_classical_b01.html) · [MD](./ec/AC_workflow_cards_classical_b01.md) · 📎 [card-01.webp](./ec/AC_workflow_cards_classical_b01_assets/card-01.webp)、[card-02.webp](./ec/AC_workflow_cards_classical_b01_assets/card-02.webp)、[card-03.webp](./ec/AC_workflow_cards_classical_b01_assets/card-03.webp)、[card-04.webp](./ec/AC_workflow_cards_classical_b01_assets/card-04.webp)、[card-05.webp](./ec/AC_workflow_cards_classical_b01_assets/card-05.webp)、[card-06.webp](./ec/AC_workflow_cards_classical_b01_assets/card-06.webp)、[card-07.webp](./ec/AC_workflow_cards_classical_b01_assets/card-07.webp)、[card-08.webp](./ec/AC_workflow_cards_classical_b01_assets/card-08.webp)、[card-09.webp](./ec/AC_workflow_cards_classical_b01_assets/card-09.webp)、[card-10.webp](./ec/AC_workflow_cards_classical_b01_assets/card-10.webp)、[card-11.webp](./ec/AC_workflow_cards_classical_b01_assets/card-11.webp)、[card-12.webp](./ec/AC_workflow_cards_classical_b01_assets/card-12.webp)、[card-13.webp](./ec/AC_workflow_cards_classical_b01_assets/card-13.webp)、[card-14.webp](./ec/AC_workflow_cards_classical_b01_assets/card-14.webp)、[card-15.webp](./ec/AC_workflow_cards_classical_b01_assets/card-15.webp)
 * `2026-12-03` | [NodeMCU-32S 溫溼度與 IP 顯示｜規格與知識概念](./ec/1203-3/exp.html) `📁 1203-3/` · [MD](./ec/1203-3/ppp.md) · 📎 [prompts_1203.log](./ec/1203-3/prompts_1203.log)
 * `2026-12-03` | [程式碼導讀｜NodeMCU-32S 溫溼度與 IP 顯示](./ec/1203-3/iii/iii_explanation.html) `📁 1203-3/iii/` · 📎 [iii.ino](./ec/1203-3/iii/iii.ino)
@@ -20,7 +21,6 @@
 * `2026-12-01` | [用 NodeMCU-32S 學 IoT 網路基礎：從連上 Wi-Fi 到即時控制](./ec/IOT/IoT_basic_b02.md) `📁 IOT/`
 * `2026-12-01` | [NodeMCU-32S IoT × ACR 黑板圖卡](./ec/IOT/IoT_ACR_blackboard.html) `📁 IOT/` · [MD](./ec/IOT/IoT_ACR_blackboard.md) · 📎 [ACR_b02_board_01_task_and_cycle.png](./ec/IOT/blackboard/ACR_b02_board_01_task_and_cycle.png)、[ACR_b02_board_02_baseline.png](./ec/IOT/blackboard/ACR_b02_board_02_baseline.png)、[ACR_b02_board_03_boundary_tests.png](./ec/IOT/blackboard/ACR_b02_board_03_boundary_tests.png)、[ACR_b02_board_04_review_up_down.png](./ec/IOT/blackboard/ACR_b02_board_04_review_up_down.png)、[ACR_b02_board_05_evidence.png](./ec/IOT/blackboard/ACR_b02_board_05_evidence.png)、[IoT_basic_b02_board_01_sensor_to_screens.png](./ec/IOT/blackboard/IoT_basic_b02_board_01_sensor_to_screens.png)、[IoT_basic_b02_board_02_join_wifi.png](./ec/IOT/blackboard/IoT_basic_b02_board_02_join_wifi.png)、[IoT_basic_b02_board_03_lan_nat.png](./ec/IOT/blackboard/IoT_basic_b02_board_03_lan_nat.png)、[IoT_basic_b02_board_04_http.png](./ec/IOT/blackboard/IoT_basic_b02_board_04_http.png)、[IoT_basic_b02_board_05_websocket.png](./ec/IOT/blackboard/IoT_basic_b02_board_05_websocket.png)、[IoT_basic_b02_board_06_led_sync.png](./ec/IOT/blackboard/IoT_basic_b02_board_06_led_sync.png)、[IoT_basic_b02_board_07_debug_and_extend.png](./ec/IOT/blackboard/IoT_basic_b02_board_07_debug_and_extend.png)
 * `2026-12-01` | [NodeMCU-32S IoT 程式碼架構與左右對照解說](./ec/120201/viewer.html) `📁 120201/` · [MD](./ec/120201/readme.md) · 📎 [plan.md](./ec/120201/plan.md)、[promtps.log](./ec/120201/promtps.log)
-* `2026-12-01` | [程式碼導讀：iot.ino — NodeMCU-32S 溫濕度與即時網頁](./ec/120201/iot/CODE_REVIEW.html) `📁 120201/iot/` · [MD](./ec/120201/iot/CODE_REVIEW.md) · 📎 [iot.ino](./ec/120201/iot/iot.ino)
 
 ---
 
@@ -87,6 +87,7 @@
 * `2026-11-17` | [程式碼導讀：1112-1.ino — ESP32 DHT 與 OLED 教學講義](./ec/AI_CodeReview/reviews/1112-1/CODE_REVIEW.html) `📁 AI_CodeReview/reviews/1112-1/` · [MD](./ec/AI_CodeReview/reviews/1112-1/CODE_REVIEW.md) · 📎 [1112-1.ino](./ec/AI_CodeReview/reviews/1112-1/1112-1.ino)
 
 #### 🌡️ DHT11／LCD／OLED 顯示
+* `2026-12-15` | [Arduino Uno 溫濕度監測｜DHT11 感測器與 SSD1306 OLED](./ec/arduino_1/dht11.html) `📁 arduino_1/` · 📎 [dht11.ino](./ec/arduino_1/dht11/dht11.ino)、[wiring.svg](./ec/arduino_1/wiring.svg)、[reference.md](./ec/arduino_1/reference.md)、[audit_report.md](./ec/arduino_1/audit_report.md)
 * `2026-11-18` | [NodeMCU-32S (ESP32) + DHT22 + SEN0159 CO2 + SSD1306 OLED + Wi-Fi AJAX WebServer 智慧環境監測系統 1117-1](./ec/1117-1/note-1117.html) `📁 1117-1/` · [MD](./ec/1117-1/note-1117.md) · 📎 [1117-1.ino](./ec/1117-1/1117-1.ino)、[1117-1copy.txt](./ec/1117-1/1117-1copy.txt)、[1117.txt](./ec/1117-1/1117.txt)
 * `2026-11-13` | [NodeMCU-32S (ESP32) + DHT 溫濕度 + SSD1306 128×64 OLED 符號與黃金三區版面設計 1112-1](./ec/nodemcu32s_dht_ssd1306_layout_1112.html) · [MD](./ec/nodemcu32s_dht_ssd1306_layout_1112.md) · 📎 [1112-1.ino](./ec/1112-1.ino)、[2026-11-12-1457-oled-display.jpg](./ec/2026-11-12-1457-oled-display.jpg)、[2026-11-12-1457-hardware-wiring.jpg](./ec/2026-11-12-1457-hardware-wiring.jpg)
 * `2026-11-11` | [NodeMCU-32S (ESP32) + Wi-Fi DHCP Web Server + DHT + SSD1306 128×64 OLED 溫濕度與天氣符號實作 1110-1](./ec/nodemcu32s_dht_ssd1306_weather_1110.html) · [MD](./ec/nodemcu32s_dht_ssd1306_weather_1110.md) · 📎 [1110-1.ino](./ec/1110-1.ino)

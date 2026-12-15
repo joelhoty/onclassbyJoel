@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dht11.ino 程式解說與硬體原理解析</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #4ade80;
+      --red: #f87171;
+      --orange: #fb923c;
+      --purple: #c084fc;
+      --code-bg: #0b1120;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    /* 頂部導覽 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      transition: 0.2s;
+    }
+    nav a:hover {
+      color: #fff;
+      background: var(--surface);
+    }
+
+    /* 主容器 */
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    section {
+      margin-bottom: 42px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.85rem;
+      color: #fff;
+    }
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+      color: var(--accent);
+      border-left: 4px solid var(--accent);
+      padding-left: 12px;
+    }
+    h3 {
+      margin: 18px 0 10px;
+      font-size: 1.08rem;
+      color: #f8fafc;
+    }
+    p { margin: 8px 0 12px; color: var(--text); }
+    .subtitle { color: var(--muted); margin-bottom: 0; }
+
+    /* 網格與卡片 */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .card h4 {
+      margin: 0 0 6px;
+      color: #fff;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tag {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(74, 222, 128, 0.14);
+      color: var(--green);
+      font-weight: 600;
+    }
+    .tag.blue { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+    .tag.orange { background: rgba(251, 146, 60, 0.15); color: var(--orange); }
+
+    /* 表格 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    /* 程式碼區塊 */
+    pre {
+      margin: 12px 0;
+      padding: 16px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    code {
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #7dd3fc;
+      font-size: 0.88em;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+    .kw { color: #c084fc; }
+    .fn { color: #38bdf8; }
+    .str { color: #4ade80; }
+    .num { color: #fb923c; }
+    .cmt { color: #64748b; font-style: italic; }
+
+    /* SVG 容器 */
+    .svg-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+
+    /* 互動模擬器 */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .sim-layout { grid-template-columns: 1fr; }
+    }
+    .control-group {
+      margin-bottom: 14px;
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: #f1f5f9;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary {
+      background: #0284c7;
+      border-color: #0284c7;
+    }
+    button.primary:hover { background: #0369a1; color: #fff; }
+    button.active {
+      background: rgba(248, 113, 113, 0.2);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* OLED 模擬螢幕 */
+    .oled-bezel {
+      background: #1d4ed8;
+      padding: 18px 18px 22px;
+      border-radius: 12px;
+      border: 2px solid #1e40af;
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.4);
+      position: relative;
+    }
+    .oled-label {
+      font-size: 0.72rem;
+      color: #bfdbfe;
+      text-align: center;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .oled-screen {
+      position: relative;
+      background: #05080f;
+      border: 2px solid #334155;
+      border-radius: 4px;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      overflow: hidden;
+      font-family: "Cascadia Code", Consolas, monospace;
+      padding: 8% 7%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .oled-title {
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: clamp(0.85rem, 2vw, 1.15rem);
+      border-bottom: 2px solid #38bdf8;
+      padding-bottom: 4px;
+    }
+    .oled-row {
+      color: #e0f2fe;
+      font-weight: 700;
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+    }
+    /* Page Buffer 掃描高亮層 */
+    .page-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: repeat(8, 1fr);
+      pointer-events: none;
+    }
+    .page-band {
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+      transition: background 0.12s;
+    }
+    .page-band.scanning {
+      background: rgba(74, 222, 128, 0.28);
+      border-bottom: 1px solid rgba(74, 222, 128, 0.8);
+    }
+
+    .serial-box {
+      margin-top: 12px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: Consolas, monospace;
+      font-size: 0.84rem;
+      color: #a7f3d0;
+    }
+
+    /* 40-bit 封包展示 */
+    .packet-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    @media (max-width: 720px) {
+      .packet-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .byte-card {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .byte-title { font-size: 0.75rem; color: var(--muted); }
+    .byte-bits {
+      font-family: Consolas, monospace;
+      font-size: 0.88rem;
+      color: var(--accent);
+      margin: 4px 0;
+      font-weight: 700;
+    }
+    .byte-dec { font-size: 0.8rem; color: var(--green); }
+
+    /* 動畫 */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .flow-line {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.1s linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <span>dht11.ino 完整技術解說</span>
+        <span class="badge">Arduino Uno · DHT11 · SSD1306</span>
+      </div>
+      <nav>
+        <a href="#libraries">函式庫</a>
+        <a href="#dataflow">資料流圖</a>
+        <a href="#code">核心程式與變數</a>
+        <a href="#dht11">DHT11 原理</a>
+        <a href="#ssd1306">SSD1306 原理</a>
+        <a href="#simulator">動態展示</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 簡介 -->
+    <section>
+      <h1>Arduino Uno 溫濕度監測系統 (<code>dht11.ino</code>)</h1>
+      <p class="subtitle">
+        本文件深入解析 <code>dht11.ino</code> 的程式架構、所使用的函式庫、資料流向、核心變數，並圖解 DHT11 單線通訊與 SSD1306 I2C OLED 的運作原理，最後提供互動式即時模擬器。
+      </p>
+    </section>
+
+    <!-- 1. 使用的函式庫 -->
+    <section id="libraries">
+      <h2>1. 使用的函式庫 (Libraries)</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h4><code>&lt;Wire.h&gt;</code> <span class="tag blue">Arduino 內建</span></h4>
+          <p>提供硬體 <strong>I2C (TWI)</strong> 雙線串列通訊能力。在 Arduino Uno 上固定對應類比腳位 <code>A4 (SDA)</code> 與 <code>A5 (SCL)</code>，供 U8g2 底層傳輸顯示資料至 SSD1306。</p>
+        </div>
+        <div class="card">
+          <h4><code>&lt;U8g2lib.h&gt;</code> <span class="tag">olikraus/U8g2</span></h4>
+          <p>功能強大的單色 OLED/LCD 繪圖函式庫，內建多種字型與 UTF-8 支援。本程式選用 <strong>Page Buffer (<code>_1_</code>)</strong> 模式，只佔用 <strong>128 bytes SRAM</strong>，非常適合僅有 2KB SRAM 的 Arduino Uno。</p>
+        </div>
+        <div class="card">
+          <h4><code>&lt;Adafruit_Sensor.h&gt;</code> <span class="tag orange">Adafruit Unified</span></h4>
+          <p>Adafruit 統一感測器抽象層（Unified Sensor Driver）。定義了標準化結構 <code>sensor_t</code>（感測器規格）與 <code>sensors_event_t</code>（感測讀數事件），讓不同感測器能以一致介面讀取。</p>
+        </div>
+        <div class="card">
+          <h4><code>&lt;DHT.h&gt;</code> &amp; <code>&lt;DHT_U.h&gt;</code> <span class="tag orange">Adafruit DHT</span></h4>
+          <p><code>DHT.h</code> 實作 DHT11/DHT22 的單線時序底層讀取；<code>DHT_U.h</code> 則提供 <code>DHT_Unified</code> 類別，將 DHT11 包裝成符合 Adafruit Unified Sensor 標準的 <code>temperature()</code> 與 <code>humidity()</code> 物件。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 資料流圖示 -->
+    <section id="dataflow">
+      <h2>2. 系統資料流 (Data Flow)</h2>
+      <p>程式每次進入 <code>loop()</code> 時，資料會依序經過感測擷取、合法性檢查（<code>isnan</code>），再同時分流至序列埠與 OLED 顯示器：</p>
+      <div class="svg-box">
+        <svg viewBox="0 0 960 250" width="100%" height="auto" font-family="'Segoe UI', 'Microsoft JhengHei', sans-serif">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+            <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+            </marker>
+          </defs>
+
+          <!-- 節點 1: DHT11 -->
+          <rect x="16" y="75" width="155" height="90" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="93" y="106" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">DHT11 感測器</text>
+          <text x="93" y="128" fill="#cbd5e1" font-size="12" text-anchor="middle">GPIO 2 (單線協定)</text>
+          <text x="93" y="148" fill="#94a3b8" font-size="11" text-anchor="middle">40-bit 溫濕度訊號</text>
+
+          <!-- 節點 2: DHT_Unified -->
+          <rect x="220" y="75" width="180" height="90" rx="10" fill="#1e293b" stroke="#c084fc" stroke-width="2"/>
+          <text x="310" y="104" fill="#c084fc" font-size="14" font-weight="bold" text-anchor="middle">DHT_Unified</text>
+          <text x="310" y="126" fill="#cbd5e1" font-size="12" text-anchor="middle">getEvent(&amp;tempEvent)</text>
+          <text x="310" y="146" fill="#cbd5e1" font-size="12" text-anchor="middle">getEvent(&amp;humiEvent)</text>
+
+          <!-- 節點 3: 驗證 -->
+          <rect x="450" y="75" width="165" height="90" rx="10" fill="#1e293b" stroke="#fb923c" stroke-width="2"/>
+          <text x="532" y="104" fill="#fb923c" font-size="14" font-weight="bold" text-anchor="middle">資料驗證</text>
+          <text x="532" y="127" fill="#cbd5e1" font-size="12" text-anchor="middle">!isnan(temperature)</text>
+          <text x="532" y="147" fill="#cbd5e1" font-size="12" text-anchor="middle">tempValid / humiValid</text>
+
+          <!-- 節點 4A: Serial -->
+          <rect x="685" y="22" width="250" height="82" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="2"/>
+          <text x="810" y="50" fill="#4ade80" font-size="14" font-weight="bold" text-anchor="middle">Serial Monitor (USB)</text>
+          <text x="810" y="72" fill="#cbd5e1" font-size="12" text-anchor="middle">9600 bps 除錯輸出</text>
+          <text x="810" y="90" fill="#94a3b8" font-size="11" text-anchor="middle">Temperature / Humidity / Error</text>
+
+          <!-- 節點 4B: U8g2 -> SSD1306 -->
+          <rect x="685" y="138" width="250" height="92" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="810" y="165" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">U8g2 → SSD1306 OLED</text>
+          <text x="810" y="187" fill="#cbd5e1" font-size="12" text-anchor="middle">firstPage() ~ nextPage()</text>
+          <text x="810" y="207" fill="#94a3b8" font-size="11" text-anchor="middle">透過 Wire I2C (A4/A5) 顯示畫面</text>
+
+          <!-- 動態箭頭 -->
+          <line x1="171" y1="120" x2="215" y2="120" stroke="#38bdf8" stroke-width="2.5" class="flow-line" marker-end="url(#arrow)"/>
+          <line x1="400" y1="120" x2="445" y2="120" stroke="#38bdf8" stroke-width="2.5" class="flow-line" marker-end="url(#arrow)"/>
+          <path d="M 615 105 L 650 105 L 650 63 L 680 63" fill="none" stroke="#4ade80" stroke-width="2.5" class="flow-line" marker-end="url(#arrowGreen)"/>
+          <path d="M 615 135 L 650 135 L 650 184 L 680 184" fill="none" stroke="#38bdf8" stroke-width="2.5" class="flow-line" marker-end="url(#arrow)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3. 核心程式碼與變數 -->
+    <section id="code">
+      <h2>3. 核心程式碼與變數解析</h2>
+
+      <h3>3.1 關鍵變數與物件一覽</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>名稱</th>
+            <th>型別 / 定義</th>
+            <th>作用域</th>
+            <th>說明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>DHTPIN</code> / <code>DHTTYPE</code></td>
+            <td><code>#define</code> (<code>2</code> / <code>DHT11</code>)</td>
+            <td>前置處理巨集</td>
+            <td>指定 DHT11 資料腳接於 GPIO 2，感測器型號為 DHT11。</td>
+          </tr>
+          <tr>
+            <td><code>dht</code></td>
+            <td><code>DHT_Unified</code></td>
+            <td>全域物件</td>
+            <td>Unified Sensor 感測器控制物件，負責與 DHT11 溝通。</td>
+          </tr>
+          <tr>
+            <td><code>u8g2</code></td>
+            <td><code>U8G2_SSD1306_128X64_NONAME_1_HW_I2C</code></td>
+            <td>全域物件</td>
+            <td>OLED 顯示控制物件，<code>_1_</code> 代表 1-Page (128B) 緩衝區，<code>HW_I2C</code> 使用硬體 I2C。</td>
+          </tr>
+          <tr>
+            <td><code>delayMS</code></td>
+            <td><code>uint32_t</code></td>
+            <td>全域變數</td>
+            <td>每次讀取感測器的間隔毫秒數（預設 <code>2000</code>，<code>setup()</code> 會依 <code>sensor.min_delay</code> 調整且不低於 1000 ms）。</td>
+          </tr>
+          <tr>
+            <td><code>sensor</code></td>
+            <td><code>sensor_t</code></td>
+            <td><code>setup()</code> 區域</td>
+            <td>儲存感測器中繼資料，程式藉此讀取 <code>sensor.min_delay</code>（微秒）。</td>
+          </tr>
+          <tr>
+            <td><code>tempEvent</code> / <code>humiEvent</code></td>
+            <td><code>sensors_event_t</code></td>
+            <td><code>loop()</code> 區域</td>
+            <td>存放當次讀取到的溫度（<code>.temperature</code>）與相對濕度（<code>.relative_humidity</code>）。</td>
+          </tr>
+          <tr>
+            <td><code>tempValid</code> / <code>humiValid</code></td>
+            <td><code>bool</code></td>
+            <td><code>loop()</code> 區域</td>
+            <td>使用 <code>!isnan(...)</code> 判斷讀數是否有效，避免感測器斷線或超時導致顯示異常。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>3.2 核心程式碼分段說明</h3>
+      <pre><code><span class="cmt">// 1. 物件宣告：使用 Page Buffer (_1_) 模式節省 Arduino Uno 有限的 2KB SRAM</span>
+<span class="kw">DHT_Unified</span> <span class="fn">dht</span>(DHTPIN, DHTTYPE);
+<span class="kw">U8G2_SSD1306_128X64_NONAME_1_HW_I2C</span> <span class="fn">u8g2</span>(U8G2_R0, U8X8_PIN_NONE);
+
+<span class="cmt">// 2. 初始化 (setup)</span>
+u8g2.<span class="fn">begin</span>();
+u8g2.<span class="fn">enableUTF8Print</span>(); <span class="cmt">// 啟用 UTF-8 輸出，使螢幕能正確顯示 "°C" 的度數符號</span>
+dht.<span class="fn">begin</span>();
+
+<span class="kw">sensor_t</span> sensor;
+dht.<span class="fn">temperature</span>().<span class="fn">getSensor</span>(&amp;sensor); <span class="cmt">// 取得 DHT11 最小採樣週期 (約 1,000,000 µs)</span></code></pre>
+
+      <pre><code><span class="cmt">// 3. 主迴圈繪圖 (loop)：U8g2 Page Buffer 標準寫法</span>
+u8g2.<span class="fn">firstPage</span>();
+<span class="kw">do</span> {
+  u8g2.<span class="fn">setFont</span>(u8g2_font_helvB10_tf); <span class="cmt">// _tf 字型含完整 Latin1，支援 "°"</span>
+  u8g2.<span class="fn">setCursor</span>(<span class="num">0</span>, <span class="num">12</span>);
+  u8g2.<span class="fn">print</span>(<span class="fn">F</span>(<span class="str">"DHT11 Monitor"</span>));     <span class="cmt">// F() 巨集將字串留在 Flash，不佔用 SRAM</span>
+  u8g2.<span class="fn">drawHLine</span>(<span class="num">0</span>, <span class="num">16</span>, <span class="num">128</span>);
+  ...
+} <span class="kw">while</span> (u8g2.<span class="fn">nextPage</span>()); <span class="cmt">// 依序渲染並傳送 8 個 Page 至 SSD1306</span></code></pre>
+    </section>
+
+    <!-- 4. DHT11 原理 -->
+    <section id="dht11">
+      <h2>4. DHT11 介紹與運作原理</h2>
+      <div class="grid-2">
+        <div>
+          <h3>感測元件結構</h3>
+          <p>DHT11 內部整合了三個核心部分：</p>
+          <ul>
+            <li><strong>電容式濕度感測元件</strong>：利用高分子吸濕材料，環境濕度改變時介電常數隨之變化，進而改變電容量。</li>
+            <li><strong>NTC 熱敏電阻</strong>：負溫度係數電阻，阻值隨溫度上升而下降，用於量測環境溫度。</li>
+            <li><strong>8-bit 微控制器 (MCU)</strong>：將類比電訊號進行 ADC 轉換與出廠校準，並以數位單線協定輸出。</li>
+          </ul>
+          <p><strong>規格摘要</strong>：溫度 0–50°C（±2°C）、濕度 20–90% RH（±5% RH）、最低採樣間隔 1 秒（1 Hz）。</p>
+        </div>
+        <div>
+          <h3>單線雙向通訊協定 (Single-Wire)</h3>
+          <p>僅需 1 條資料線（GPIO 2）即可完成雙向通訊：</p>
+          <ol>
+            <li><strong>Start 訊號</strong>：Arduino 將腳位拉低至少 <code>18ms</code> 後釋放拉高，喚醒 DHT11。</li>
+            <li><strong>回應訊號</strong>：DHT11 拉低 <code>80µs</code> 再拉高 <code>80µs</code> 表示準備就緒。</li>
+            <li><strong>40-bit 資料傳輸</strong>：每位元皆以 <code>50µs</code> 低電位開頭，隨後依高電位持續時間區分邏輯 <code>0</code>（26–28µs）與 <code>1</code>（70µs）。</li>
+          </ol>
+        </div>
+      </div>
+
+      <h3>DHT11 單線時序圖與 40-bit 封包結構</h3>
+      <div class="svg-box">
+        <svg viewBox="0 0 920 155" width="100%" height="auto" font-family="Consolas, 'Microsoft JhengHei', monospace">
+          <!-- 時序波形 -->
+          <text x="10" y="22" fill="#94a3b8" font-size="12">MCU Start (≥18ms)</text>
+          <text x="200" y="22" fill="#fb923c" font-size="12">DHT 回應 (80µs+80µs)</text>
+          <text x="415" y="22" fill="#4ade80" font-size="12">Bit "0" (26-28µs)</text>
+          <text x="615" y="22" fill="#38bdf8" font-size="12">Bit "1" (70µs)</text>
+          <text x="805" y="22" fill="#c084fc" font-size="12">... 共 40 bits</text>
+
+          <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="
+            10,45 45,45 45,105 160,105 160,45 195,45
+            195,105 275,105 275,45 355,45
+            355,105 405,105 405,45 445,45 445,105
+            515,105 515,45 610,45 610,105
+            660,105 660,45 775,45 775,105 890,105
+          "/>
+
+          <!-- 標註底線 -->
+          <text x="102" y="132" fill="#cbd5e1" font-size="11" text-anchor="middle">低電位 ≥18ms</text>
+          <text x="235" y="132" fill="#fb923c" font-size="11" text-anchor="middle">80µs</text>
+          <text x="315" y="132" fill="#fb923c" font-size="11" text-anchor="middle">80µs</text>
+          <text x="380" y="132" fill="#94a3b8" font-size="11" text-anchor="middle">50µs</text>
+          <text x="425" y="132" fill="#4ade80" font-size="11" text-anchor="middle">26µs</text>
+          <text x="562" y="132" fill="#38bdf8" font-size="11" text-anchor="middle">70µs (高電位)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 5. SSD1306 原理 -->
+    <section id="ssd1306">
+      <h2>5. SSD1306 OLED 與 U8g2 Page Buffer 原理</h2>
+      <div class="grid-2">
+        <div>
+          <h3>SSD1306 顯示與 I2C 原理</h3>
+          <ul>
+            <li><strong>OLED 自發光</strong>：每個像素獨立發光，不需背光模組，黑色像素完全不耗電且對比度極高。</li>
+            <li><strong>GDDRAM 記憶體結構</strong>：128×64 像素共 8,192 bits（1,024 bytes），硬體上分成 <strong>8 個 Page（Page 0 ~ Page 7）</strong>，每個 Page 高度為 8 pixels、寬度為 128 pixels（128 bytes）。</li>
+            <li><strong>I2C 定址</strong>：透過 <code>SDA</code> 與 <code>SCL</code> 傳輸，模組常見 7-bit 位址為 <code>0x3C</code>（若模組電阻改焊則為 <code>0x3D</code>）。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>為何使用 <code>_1_</code> (Page Buffer) 模式？</h3>
+          <div class="svg-box" style="margin-top:6px;">
+            <svg viewBox="0 0 420 170" width="100%" height="auto" font-family="'Segoe UI', 'Microsoft JhengHei', sans-serif">
+              <rect x="10" y="12" width="185" height="145" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+              <text x="102" y="36" fill="#f87171" font-size="13" font-weight="bold" text-anchor="middle">Full Buffer (_F_)</text>
+              <rect x="30" y="50" width="145" height="72" fill="#f87171" fill-opacity="0.25" stroke="#f87171"/>
+              <text x="102" y="90" fill="#fecaca" font-size="12" text-anchor="middle">佔用 1024 Bytes RAM</text>
+              <text x="102" y="142" fill="#94a3b8" font-size="11" text-anchor="middle">佔 Uno 總 SRAM 50%，易當機</text>
+
+              <rect x="220" y="12" width="185" height="145" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+              <text x="312" y="36" fill="#4ade80" font-size="13" font-weight="bold" text-anchor="middle">Page Buffer (_1_) ✓</text>
+              <rect x="240" y="50" width="145" height="9" fill="#4ade80" fill-opacity="0.65" stroke="#4ade80"/>
+              <rect x="240" y="59" width="145" height="63" fill="none" stroke="#475569" stroke-dasharray="3 2"/>
+              <text x="312" y="96" fill="#bbf7d0" font-size="12" text-anchor="middle">僅佔 128 Bytes RAM</text>
+              <text x="312" y="142" fill="#94a3b8" font-size="11" text-anchor="middle">分 8 次迴圈渲染，穩定省記憶體</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 互動式動態展示 -->
+    <section id="simulator">
+      <h2>6. 互動式動態展示 (Live Simulator)</h2>
+      <p>調整下方溫濕度滑桿或切換錯誤狀態，即時觀察 SSD1306 畫面、Page Buffer 掃描過程、Serial 輸出與 DHT11 40-bit 封包變化：</p>
+
+      <div class="sim-layout">
+        <!-- 左側控制面板與 Serial -->
+        <div>
+          <div class="card">
+            <div class="control-group">
+              <label>
+                <span>模擬環境溫度 (<code>tempEvent.temperature</code>)</span>
+                <strong id="tempVal" style="color: var(--accent);">25.0 °C</strong>
+              </label>
+              <input type="range" id="tempSlider" min="0" max="50" step="0.5" value="25.0" />
+            </div>
+
+            <div class="control-group">
+              <label>
+                <span>模擬相對濕度 (<code>humiEvent.relative_humidity</code>)</span>
+                <strong id="humiVal" style="color: var(--green);">60.0 %</strong>
+              </label>
+              <input type="range" id="humiSlider" min="20" max="90" step="1" value="60" />
+            </div>
+
+            <div class="btn-row">
+              <button class="primary" id="btnScan">演示 U8g2 8-Page 掃描</button>
+              <button id="btnAuto">開啟自動波動</button>
+              <button id="btnNaN">模擬讀取失敗 (NaN)</button>
+            </div>
+          </div>
+
+          <div class="serial-box" id="serialOut">
+            [Serial 9600 bps]<br/>
+            Temperature: 25.0 °C<br/>
+            Humidity: 60.0 %
+          </div>
+        </div>
+
+        <!-- 右側 OLED 擬真螢幕 -->
+        <div>
+          <div class="oled-bezel">
+            <div class="oled-label">SSD1306 0.96" I2C OLED (128 × 64) · Address 0x3C</div>
+            <div class="oled-screen">
+              <div class="oled-title">DHT11 Monitor</div>
+              <div class="oled-row" id="oledTemp">Temp: 25.0 °C</div>
+              <div class="oled-row" id="oledHumi">Humi: 60.0 %</div>
+              <div class="page-overlay" id="pageOverlay">
+                <div class="page-band"></div><div class="page-band"></div>
+                <div class="page-band"></div><div class="page-band"></div>
+                <div class="page-band"></div><div class="page-band"></div>
+                <div class="page-band"></div><div class="page-band"></div>
+              </div>
+            </div>
+          </div>
+          <p id="scanStatus" style="font-size:0.84rem; color: var(--muted); margin-top: 8px; text-align: center;">
+            狀態：待機中（點擊「演示 U8g2 8-Page 掃描」可觀察 <code>firstPage() / nextPage()</code> 逐頁寫入）
+          </p>
+        </div>
+      </div>
+
+      <!-- 40-bit 封包即時拆解 -->
+      <h3>DHT11 40-bit 即時資料封包拆解</h3>
+      <div class="packet-grid" id="packetGrid">
+        <div class="byte-card">
+          <div class="byte-title">Byte 0：濕度整數</div>
+          <div class="byte-bits" id="b0">00111100</div>
+          <div class="byte-dec" id="d0">60</div>
+        </div>
+        <div class="byte-card">
+          <div class="byte-title">Byte 1：濕度小數</div>
+          <div class="byte-bits" id="b1">00000000</div>
+          <div class="byte-dec" id="d1">0</div>
+        </div>
+        <div class="byte-card">
+          <div class="byte-title">Byte 2：溫度整數</div>
+          <div class="byte-bits" id="b2">00011001</div>
+          <div class="byte-dec" id="d2">25</div>
+        </div>
+        <div class="byte-card">
+          <div class="byte-title">Byte 3：溫度小數</div>
+          <div class="byte-bits" id="b3">00000000</div>
+          <div class="byte-dec" id="d3">0</div>
+        </div>
+        <div class="byte-card">
+          <div class="byte-title">Byte 4：Checksum</div>
+          <div class="byte-bits" id="b4">01010101</div>
+          <div class="byte-dec" id="d4">85 (驗證通過 ✓)</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const tempSlider = document.getElementById('tempSlider');
+    const humiSlider = document.getElementById('humiSlider');
+    const tempVal = document.getElementById('tempVal');
+    const humiVal = document.getElementById('humiVal');
+    const oledTemp = document.getElementById('oledTemp');
+    const oledHumi = document.getElementById('oledHumi');
+    const serialOut = document.getElementById('serialOut');
+    const btnScan = document.getElementById('btnScan');
+    const btnAuto = document.getElementById('btnAuto');
+    const btnNaN = document.getElementById('btnNaN');
+    const scanStatus = document.getElementById('scanStatus');
+    const pageBands = document.querySelectorAll('.page-band');
+
+    let isNaNMode = false;
+    let autoTimer = null;
+    let scanning = false;
+
+    function toBin8(n) {
+      return (n & 0xFF).toString(2).padStart(8, '0');
+    }
+
+    function updateUI() {
+      const t = parseFloat(tempSlider.value);
+      const h = parseFloat(humiSlider.value);
+
+      tempVal.textContent = `${t.toFixed(1)} °C`;
+      humiVal.textContent = `${h.toFixed(1)} %`;
+
+      if (isNaNMode) {
+        oledTemp.textContent = 'Temp: --.- °C';
+        oledHumi.textContent = 'Humi: --.- %';
+        serialOut.innerHTML = `[Serial 9600 bps]<br/><span style="color:#f87171">Error reading temperature!<br/>Error reading humidity!</span>`;
+        ['b0','b1','b2','b3','b4'].forEach(id => document.getElementById(id).textContent = '--------');
+        ['d0','d1','d2','d3','d4'].forEach(id => document.getElementById(id).textContent = 'NaN (逾時無回應)');
+        return;
+      }
+
+      oledTemp.textContent = `Temp: ${t.toFixed(1)} °C`;
+      oledHumi.textContent = `Humi: ${h.toFixed(1)} %`;
+      serialOut.innerHTML = `[Serial 9600 bps]<br/>Temperature: ${t.toFixed(1)} °C<br/>Humidity: ${h.toFixed(1)} %`;
+
+      const hInt = Math.floor(h);
+      const hDec = Math.round((h - hInt) * 10);
+      const tInt = Math.floor(t);
+      const tDec = Math.round((t - tInt) * 10);
+      const sum = (hInt + hDec + tInt + tDec) & 0xFF;
+
+      const bytes = [hInt, hDec, tInt, tDec, sum];
+      bytes.forEach((val, idx) => {
+        document.getElementById(`b${idx}`).textContent = toBin8(val);
+        document.getElementById(`d${idx}`).textContent = idx === 4 ? `${val} (驗證通過 ✓)` : `${val}`;
+      });
+    }
+
+    function runPageScan() {
+      if (scanning) return;
+      scanning = true;
+      let page = 0;
+
+      function step() {
+        pageBands.forEach(b => b.classList.remove('scanning'));
+        if (page < 8) {
+          pageBands[page].classList.add('scanning');
+          scanStatus.innerHTML = `正在渲染：<strong>Page ${page} / 7</strong>（寫入 128 bytes 至 SSD1306 GDDRAM）`;
+          page++;
+          setTimeout(step, 180);
+        } else {
+          scanStatus.textContent = '渲染完成！共執行 8 次迴圈結束 do...while(u8g2.nextPage())';
+          scanning = false;
+        }
+      }
+      step();
+    }
+
+    tempSlider.addEventListener('input', updateUI);
+    humiSlider.addEventListener('input', updateUI);
+    btnScan.addEventListener('click', runPageScan);
+
+    btnNaN.addEventListener('click', () => {
+      isNaNMode = !isNaNMode;
+      btnNaN.classList.toggle('active', isNaNMode);
+      btnNaN.textContent = isNaNMode ? '恢復正常讀取' : '模擬讀取失敗 (NaN)';
+      updateUI();
+    });
+
+    btnAuto.addEventListener('click', () => {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        btnAuto.textContent = '開啟自動波動';
+        btnAuto.classList.remove('active');
+      } else {
+        btnAuto.textContent = '停止自動波動';
+        btnAuto.classList.add('active');
+        autoTimer = setInterval(() => {
+          if (isNaNMode) return;
+          let nt = parseFloat(tempSlider.value) + (Math.random() - 0.5) * 2;
+          let nh = parseFloat(humiSlider.value) + (Math.random() - 0.5) * 4;
+          nt = Math.max(0, Math.min(50, Math.round(nt * 2) / 2));
+          nh = Math.max(20, Math.min(90, Math.round(nh)));
+          tempSlider.value = nt;
+          humiSlider.value = nh;
+          updateUI();
+        }, 1200);
+      }
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>

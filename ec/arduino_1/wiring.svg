@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 680" width="100%" height="100%" font-family="'Segoe UI', 'Microsoft JhengHei', Arial, sans-serif">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="2" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.18"/>
+    </filter>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#E8ECEF" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="1000" height="680" fill="#F8FAFC"/>
+  <rect width="1000" height="680" fill="url(#grid)"/>
+
+  <!-- 標題列 -->
+  <rect x="0" y="0" width="1000" height="58" fill="#1E293B"/>
+  <text x="28" y="36" fill="#FFFFFF" font-size="20" font-weight="bold">Arduino Uno + DHT11 + SSD1306 (I2C) 接線圖</text>
+  <text x="972" y="36" fill="#94A3B8" font-size="13" text-anchor="end">GPIO 2 (DHT11)  |  A4 SDA / A5 SCL (OLED 0x3C)</text>
+
+  <!-- ==================== 導線 (先繪製於元件下層) ==================== -->
+  <g fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- D2 -> DHT11 DATA (綠色) -->
+    <path d="M 302 118 L 302 82 L 585 82 L 585 165 L 640 165" stroke="#2E7D32"/>
+
+    <!-- 5V -> DHT11 VCC & SSD1306 VCC (紅色) -->
+    <path d="M 172 442 L 172 515 L 480 515 L 480 130 L 640 130" stroke="#D32F2F"/>
+    <path d="M 480 375 L 640 375" stroke="#D32F2F"/>
+    <circle cx="480" cy="375" r="5" fill="#D32F2F" stroke="none"/>
+
+    <!-- GND -> DHT11 GND & SSD1306 GND (黑/深灰) -->
+    <path d="M 190 442 L 190 538 L 510 538 L 510 200 L 640 200" stroke="#212121"/>
+    <path d="M 510 345 L 640 345" stroke="#212121"/>
+    <circle cx="510" cy="345" r="5" fill="#212121" stroke="none"/>
+
+    <!-- A4 (SDA) -> SSD1306 SDA (藍色) -->
+    <path d="M 312 442 L 312 475 L 540 475 L 540 435 L 640 435" stroke="#1976D2"/>
+
+    <!-- A5 (SCL) -> SSD1306 SCL (橘色) -->
+    <path d="M 328 442 L 328 495 L 565 495 L 565 405 L 640 405" stroke="#F57C00"/>
+  </g>
+
+  <!-- 導線標籤 -->
+  <g font-size="11" font-weight="bold">
+    <rect x="415" y="70" width="98" height="20" rx="4" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1"/>
+    <text x="464" y="84" fill="#1B5E20" text-anchor="middle">D2 → DATA</text>
+
+    <rect x="530" y="118" width="52" height="18" rx="3" fill="#FFEBEE" stroke="#D32F2F" stroke-width="1"/>
+    <text x="556" y="131" fill="#B71C1C" text-anchor="middle">5V</text>
+
+    <rect x="530" y="188" width="52" height="18" rx="3" fill="#ECEFF1" stroke="#212121" stroke-width="1"/>
+    <text x="556" y="201" fill="#212121" text-anchor="middle">GND</text>
+
+    <rect x="380" y="463" width="95" height="20" rx="4" fill="#E3F2FD" stroke="#1976D2" stroke-width="1"/>
+    <text x="427" y="477" fill="#0D47A1" text-anchor="middle">A4 → SDA</text>
+
+    <rect x="380" y="483" width="95" height="20" rx="4" fill="#FFF3E0" stroke="#F57C00" stroke-width="1"/>
+    <text x="427" y="497" fill="#E65100" text-anchor="middle">A5 → SCL</text>
+  </g>
+
+  <!-- ==================== Arduino Uno R3 ==================== -->
+  <g filter="url(#shadow)">
+    <!-- 主板 PCB -->
+    <rect x="65" y="110" width="290" height="340" rx="12" fill="#00878F" stroke="#006064" stroke-width="2"/>
+    <!-- USB Type-B 接頭 -->
+    <rect x="42" y="155" width="48" height="62" rx="3" fill="#CFD8DC" stroke="#78909C" stroke-width="2"/>
+    <text x="66" y="190" fill="#455A64" font-size="10" font-weight="bold" text-anchor="middle">USB</text>
+    <!-- DC 電源座 -->
+    <rect x="42" y="345" width="52" height="46" rx="3" fill="#263238" stroke="#111111" stroke-width="2"/>
+    <text x="68" y="372" fill="#B0BEC5" font-size="10" font-weight="bold" text-anchor="middle">DC</text>
+
+    <!-- ATmega328P 晶片 -->
+    <rect x="135" y="255" width="165" height="48" rx="3" fill="#263238" stroke="#111111" stroke-width="1.5"/>
+    <text x="217" y="283" fill="#CFD8DC" font-size="11" font-weight="bold" text-anchor="middle">ATMEGA328P-PU</text>
+
+    <!-- 板載文字 -->
+    <text x="200" y="205" fill="#FFFFFF" font-size="22" font-weight="bold" text-anchor="middle">Arduino</text>
+    <text x="200" y="228" fill="#E0F7FA" font-size="16" font-weight="bold" text-anchor="middle">UNO R3</text>
+
+    <!-- Reset 按鈕 -->
+    <rect x="85" y="122" width="18" height="18" rx="3" fill="#ECEFF1" stroke="#78909C" stroke-width="1"/>
+    <circle cx="94" cy="131" r="5" fill="#E53935"/>
+  </g>
+
+  <!-- Arduino 數位腳位排針 (上方 D13 ~ D0) -->
+  <rect x="125" y="115" width="218" height="24" rx="2" fill="#1E293B"/>
+  <g fill="#FFD54F" stroke="#37474F" stroke-width="1">
+    <circle cx="136" cy="127" r="4"/><circle cx="152" cy="127" r="4"/><circle cx="168" cy="127" r="4"/>
+    <circle cx="184" cy="127" r="4"/><circle cx="200" cy="127" r="4"/><circle cx="216" cy="127" r="4"/>
+    <circle cx="238" cy="127" r="4"/><circle cx="254" cy="127" r="4"/><circle cx="270" cy="127" r="4"/>
+    <circle cx="286" cy="127" r="4"/>
+    <!-- D2 高亮 -->
+    <circle cx="302" cy="127" r="5.5" fill="#69F0AE" stroke="#1B5E20" stroke-width="2"/>
+    <circle cx="318" cy="127" r="4"/><circle cx="334" cy="127" r="4"/>
+  </g>
+  <text x="302" y="153" fill="#FFFFFF" font-size="11" font-weight="bold" text-anchor="middle">D2</text>
+  <text x="136" y="153" fill="#B2EBF2" font-size="9" text-anchor="middle">13</text>
+  <text x="334" y="153" fill="#B2EBF2" font-size="9" text-anchor="middle">0</text>
+  <text x="230" y="153" fill="#B2EBF2" font-size="9" text-anchor="middle">DIGITAL (PWM ~)</text>
+
+  <!-- Arduino 電源排針 (左下) -->
+  <rect x="130" y="420" width="90" height="24" rx="2" fill="#1E293B"/>
+  <g fill="#FFD54F" stroke="#37474F" stroke-width="1">
+    <circle cx="142" cy="432" r="4"/>
+    <circle cx="157" cy="432" r="4"/>
+    <!-- 5V 高亮 -->
+    <circle cx="172" cy="432" r="5.5" fill="#FF5252" stroke="#B71C1C" stroke-width="2"/>
+    <!-- GND 高亮 -->
+    <circle cx="190" cy="432" r="5.5" fill="#90A4AE" stroke="#111111" stroke-width="2"/>
+    <circle cx="208" cy="432" r="4"/>
+  </g>
+  <text x="172" y="413" fill="#FFFFFF" font-size="10" font-weight="bold" text-anchor="middle">5V</text>
+  <text x="193" y="413" fill="#FFFFFF" font-size="10" font-weight="bold" text-anchor="middle">GND</text>
+  <text x="150" y="413" fill="#B2EBF2" font-size="8" text-anchor="middle">3V3</text>
+
+  <!-- Arduino 類比/I2C 排針 (右下) -->
+  <rect x="238" y="420" width="102" height="24" rx="2" fill="#1E293B"/>
+  <g fill="#FFD54F" stroke="#37474F" stroke-width="1">
+    <circle cx="248" cy="432" r="4"/>
+    <circle cx="264" cy="432" r="4"/>
+    <circle cx="280" cy="432" r="4"/>
+    <circle cx="296" cy="432" r="4"/>
+    <!-- A4 (SDA) 高亮 -->
+    <circle cx="312" cy="432" r="5.5" fill="#448AFF" stroke="#0D47A1" stroke-width="2"/>
+    <!-- A5 (SCL) 高亮 -->
+    <circle cx="328" cy="432" r="5.5" fill="#FFB74D" stroke="#E65100" stroke-width="2"/>
+  </g>
+  <text x="272" y="413" fill="#B2EBF2" font-size="9" text-anchor="middle">A0..A3</text>
+  <text x="312" y="413" fill="#FFFFFF" font-size="10" font-weight="bold" text-anchor="middle">A4</text>
+  <text x="329" y="413" fill="#FFFFFF" font-size="10" font-weight="bold" text-anchor="middle">A5</text>
+
+  <!-- ==================== DHT11 溫濕度感測器模組 ==================== -->
+  <g filter="url(#shadow)">
+    <!-- PCB 底板 -->
+    <rect x="640" y="100" width="230" height="130" rx="8" fill="#263238" stroke="#111111" stroke-width="2"/>
+    <!-- 藍色 DHT11 本體 -->
+    <rect x="735" y="114" width="118" height="102" rx="4" fill="#0288D1" stroke="#01579B" stroke-width="1.5"/>
+    <!-- 感測器網格紋理 -->
+    <g stroke="#01579B" stroke-width="1.2" opacity="0.65">
+      <line x1="750" y1="130" x2="838" y2="130"/>
+      <line x1="750" y1="145" x2="838" y2="145"/>
+      <line x1="750" y1="160" x2="838" y2="160"/>
+      <line x1="750" y1="175" x2="838" y2="175"/>
+      <line x1="765" y1="122" x2="765" y2="185"/>
+      <line x1="794" y1="122" x2="794" y2="185"/>
+      <line x1="823" y1="122" x2="823" y2="185"/>
+    </g>
+    <text x="794" y="205" fill="#FFFFFF" font-size="13" font-weight="bold" text-anchor="middle">DHT11</text>
+
+    <!-- 3支腳位接點 -->
+    <circle cx="648" cy="130" r="6" fill="#FFD54F" stroke="#D32F2F" stroke-width="2"/>
+    <text x="662" y="134" fill="#FF8A80" font-size="12" font-weight="bold">VCC (+)</text>
+
+    <circle cx="648" cy="165" r="6" fill="#FFD54F" stroke="#2E7D32" stroke-width="2"/>
+    <text x="662" y="169" fill="#A5D6A7" font-size="12" font-weight="bold">DATA</text>
+
+    <circle cx="648" cy="200" r="6" fill="#FFD54F" stroke="#90A4AE" stroke-width="2"/>
+    <text x="662" y="204" fill="#CFD8DC" font-size="12" font-weight="bold">GND (-)</text>
+  </g>
+  <text x="755" y="90" fill="#1E293B" font-size="14" font-weight="bold" text-anchor="middle">DHT11 溫濕度感測器模組</text>
+
+  <!-- ==================== SSD1306 0.96" I2C OLED ==================== -->
+  <g filter="url(#shadow)">
+    <!-- PCB 底板 -->
+    <rect x="640" y="315" width="245" height="155" rx="8" fill="#1565C0" stroke="#0D47A1" stroke-width="2"/>
+    <!-- 固定孔 -->
+    <circle cx="654" cy="329" r="5" fill="#ECEFF1" stroke="#0D47A1" stroke-width="1"/>
+    <circle cx="871" cy="329" r="5" fill="#ECEFF1" stroke="#0D47A1" stroke-width="1"/>
+    <circle cx="654" cy="456" r="5" fill="#ECEFF1" stroke="#0D47A1" stroke-width="1"/>
+    <circle cx="871" cy="456" r="5" fill="#ECEFF1" stroke="#0D47A1" stroke-width="1"/>
+
+    <!-- OLED 顯示螢幕 -->
+    <rect x="710" y="335" width="158" height="114" rx="4" fill="#0F172A" stroke="#334155" stroke-width="2"/>
+    <!-- 模擬畫面內容 -->
+    <text x="720" y="357" fill="#38BDF8" font-size="12" font-weight="bold">DHT11 Monitor</text>
+    <line x1="718" y1="364" x2="858" y2="364" stroke="#38BDF8" stroke-width="1"/>
+    <text x="720" y="392" fill="#E2E8F0" font-size="14" font-weight="bold">Temp: 25.0 °C</text>
+    <text x="720" y="424" fill="#E2E8F0" font-size="14" font-weight="bold">Humi: 60.0 %</text>
+
+    <!-- 4支 I2C 腳位 -->
+    <circle cx="648" cy="345" r="6" fill="#FFD54F" stroke="#212121" stroke-width="2"/>
+    <text x="662" y="349" fill="#FFFFFF" font-size="12" font-weight="bold">GND</text>
+
+    <circle cx="648" cy="375" r="6" fill="#FFD54F" stroke="#D32F2F" stroke-width="2"/>
+    <text x="662" y="379" fill="#FFCDD2" font-size="12" font-weight="bold">VCC</text>
+
+    <circle cx="648" cy="405" r="6" fill="#FFD54F" stroke="#F57C00" stroke-width="2"/>
+    <text x="662" y="409" fill="#FFE0B2" font-size="12" font-weight="bold">SCL</text>
+
+    <circle cx="648" cy="435" r="6" fill="#FFD54F" stroke="#1976D2" stroke-width="2"/>
+    <text x="662" y="439" fill="#BBDEFB" font-size="12" font-weight="bold">SDA</text>
+  </g>
+  <text x="762" y="305" fill="#1E293B" font-size="14" font-weight="bold" text-anchor="middle">SSD1306 0.96" I2C OLED (128×64)</text>
+
+  <!-- ==================== 底部接線對照表與備註 ==================== -->
+  <rect x="40" y="558" width="920" height="110" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="60" y="582" fill="#0F172A" font-size="14" font-weight="bold">接線對照與注意事項</text>
+
+  <!-- 圖例與腳位列表 -->
+  <g font-size="12" fill="#334155">
+    <circle cx="68" cy="605" r="5" fill="#D32F2F"/>
+    <text x="80" y="609"><tspan font-weight="bold">5V (紅線)</tspan>：Arduino 5V → DHT11 VCC &amp; OLED VCC</text>
+
+    <circle cx="68" cy="630" r="5" fill="#212121"/>
+    <text x="80" y="634"><tspan font-weight="bold">GND (黑線)</tspan>：Arduino GND → DHT11 GND &amp; OLED GND</text>
+
+    <circle cx="430" cy="605" r="5" fill="#2E7D32"/>
+    <text x="442" y="609"><tspan font-weight="bold">D2 (綠線)</tspan>：GPIO 2 → DHT11 DATA</text>
+
+    <circle cx="430" cy="630" r="5" fill="#1976D2"/>
+    <text x="442" y="634"><tspan font-weight="bold">A4 (藍線)</tspan>：A4 (SDA) → OLED SDA</text>
+
+    <circle cx="710" cy="605" r="5" fill="#F57C00"/>
+    <text x="722" y="609"><tspan font-weight="bold">A5 (橘線)</tspan>：A5 (SCL) → OLED SCL</text>
+
+    <text x="60" y="656" fill="#64748B" font-size="11.5">備註：若使用裸裝 4-pin DHT11（非模組），請於 DATA 與 VCC 之間並聯一顆 10kΩ 上拉電阻；部分 SSD1306 模組的 VCC 與 GND 順序可能相反，接線前請先核對板載絲印。</text>
+  </g>
+</svg>

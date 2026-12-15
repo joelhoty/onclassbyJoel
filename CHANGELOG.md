@@ -1,6 +1,6 @@
 # 📝 onclassbyJoel - 全站提示詞歷史與變更記錄 (CHANGELOG)
 
-> **最後更新時間**: 2026-12-15 09:48:26 (UTC+8)
+> **最後更新時間**: 2026-12-15 10:36:06 (UTC+8)
 > **使用模型**: GPT-6 (Codex)
 > **執行 Agent**: Codex /root
 
@@ -967,3 +967,11 @@ $code-review-for-learning 'C:\Users\User\Desktop\onclass\1112-1\1112-1.ino'
   更新index, git commit and push
   ```
 - **變更摘要**: 收錄 `ev3/` 下的 LEGO EV3 操作前設計計畫單 Markdown 與 HTML 版本，包含小組資料、六步動作規劃及成果檢視欄。HTML 可直接填寫並以 A4 橫式列印或匯出 PDF。同步重建全站索引。
+
+### 🔹 [2026-12-15 10:36:06] [GPT-6 (Codex) / Codex /root] 收錄 Arduino Uno 溫濕度監測教材
+- **模型/Agent**: GPT-6 (Codex) / Codex /root
+- **Prompt 原文**:
+  ```text
+  加入 並建立索引後提交推送
+  ```
+- **變更摘要**: 收錄 `ec/arduino_1/` 的 DHT11 與 SSD1306 互動講義，將 Arduino 原始碼、接線圖、參考資料與稽核紀錄列為講義附件，並重建全站索引。
