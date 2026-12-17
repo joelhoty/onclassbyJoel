@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WPA2 連線與加密示範</title>
-<meta name="claude:search" content="WPA2 個人版 Wi-Fi 連線過程的互動教學頁面。輸入密碼與網路名稱後，逐步觀看主金鑰 PMK 的 PBKDF2 運算、四向交握、連線金鑰 PTK 的產生，以及用 AES-CCMP 加密訊息，所有數值都在瀏覽器內實際計算。畫面是手機與基地台兩端加上中間封包動畫的分步示範，也可模擬密碼打錯的情況。">
+<meta name="claude:search" content="WPA2 個人版 Wi-Fi 連線過程的互動教學頁面。輸入密碼與網路名稱後，逐步觀看主金鑰 PMK 的 PBKDF2 運算、四向交握、連線金鑰 PTK 的產生，以及用 AES-CCMP 加密訊息，所有數值都在瀏覽器內實際計算。每一步以原料、運算、產物的格式呈現，並左右對照手機與基地台各自手上的金鑰數值，金鑰用中文功能名稱搭配縮寫（PMK、PTK、KCK、KEK、TK、GTK），點名詞可看說明。畫面是手機與基地台兩端加上中間封包動畫的分步示範，也可模擬密碼打錯的情況。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* layout: one phone-width column; two endpoints with the air between them on top, the current step's numbers below */
-:root{--bg:#eef1f6;--card:#fff;--ink:#141c2b;--mute:#5b6577;--line:#d5dbe6;--sta:#0a7c86;--ap:#6a3fd1;--key:#a85a06;--ok:#18794e;--bad:#c2372d;--air:#e4e9f2;
+/* layout: one phone-width column; two endpoints with the air between them on top, the current step below as ingredients, operation, product; each key keeps one color everywhere */
+:root{--bg:#eef1f6;--card:#fff;--ink:#141c2b;--mute:#5b6577;--line:#d5dbe6;--sta:#0a7c86;--ap:#4a5878;--ok:#18794e;--bad:#c2372d;--air:#e4e9f2;--pmk:#a85a06;--ptk:#b0358a;--kck:#2563c9;--kek:#6f6a12;--tk:#18794e;--gtk:#6a3fd1;
 --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f141d;--card:#18202d;--ink:#e8edf5;--mute:#9aa6b8;--line:#2b3546;--sta:#4fc3cc;--ap:#a78bfa;--key:#f0a94a;--ok:#4cc38a;--bad:#f2766b;--air:#121924}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0f141d;--card:#18202d;--ink:#e8edf5;--mute:#9aa6b8;--line:#2b3546;--sta:#4fc3cc;--ap:#a78bfa;--key:#f0a94a;--ok:#4cc38a;--bad:#f2766b;--air:#121924}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f141d;--card:#18202d;--ink:#e8edf5;--mute:#9aa6b8;--line:#2b3546;--sta:#4fc3cc;--ap:#aab8d6;--ok:#4cc38a;--bad:#f2766b;--air:#121924;--pmk:#f0a94a;--ptk:#f08acb;--kck:#7fb0ff;--kek:#cfc45a;--tk:#4cc38a;--gtk:#a78bfa}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f141d;--card:#18202d;--ink:#e8edf5;--mute:#9aa6b8;--line:#2b3546;--sta:#4fc3cc;--ap:#aab8d6;--ok:#4cc38a;--bad:#f2766b;--air:#121924;--pmk:#f0a94a;--ptk:#f08acb;--kck:#7fb0ff;--kek:#cfc45a;--tk:#4cc38a;--gtk:#a78bfa}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -24,7 +24,11 @@ h1,h2{text-wrap:balance}
 code,.mono{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
 button{font:500 14px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
 button:disabled{opacity:.4;cursor:not-allowed}
-button:focus-visible,input:focus-visible{outline:2px solid var(--ap);outline-offset:2px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--kck);outline-offset:2px}
+.k-pmk{--c:var(--pmk)}.k-ptk{--c:var(--ptk)}.k-kck{--c:var(--kck)}.k-kek{--c:var(--kek)}.k-tk{--c:var(--tk)}.k-gtk{--c:var(--gtk)}
+.t{display:inline-flex;align-items:baseline;gap:5px;font:500 12.5px/1.5 var(--sans);padding:1px 9px;border-radius:11px;border:1px solid var(--c,var(--mute));color:var(--c,var(--ink));background:transparent;white-space:nowrap}
+.t small{font:400 10.5px var(--mono);opacity:.85}
+span.t{border-style:dashed;border-color:var(--line);cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -37,7 +41,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ap);outline-off
 </style>
 <header class="top">
 <h1>WPA2 連線與加密示範</h1>
-<p>從輸入密碼到加密傳輸，每個數值都在這個頁面裡實際算出來。</p>
+<p>從輸入密碼到加密傳輸，每個數值都在這個頁面裡實際算出來。點任何名詞可以看它的說明。</p>
 </header>
 
 <style>
@@ -73,27 +77,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ap);outline-off
 .track::before,.track::after{content:"";position:absolute;top:50%;width:10px;height:10px;border-radius:50%;transform:translateY(-50%)}
 .track::before{left:8px;background:var(--sta)}.track::after{right:8px;background:var(--ap)}
 .idle{font-size:12.5px;color:var(--mute);padding:0 26px;text-align:center;line-height:1.3}
-.pkt{position:absolute;top:50%;font:500 12.5px var(--sans);color:#fff;padding:5px 10px;border-radius:14px;white-space:nowrap;transition:left 1.1s cubic-bezier(.45,0,.2,1),transform 1.1s cubic-bezier(.45,0,.2,1)}
+.pkt{position:absolute;top:50%;font:500 12.5px var(--sans);color:var(--card);padding:5px 10px;border-radius:14px;white-space:nowrap;transition:left 1.1s cubic-bezier(.45,0,.2,1),transform 1.1s cubic-bezier(.45,0,.2,1)}
 .pkt.from-sta{background:var(--sta)}.pkt.from-ap{background:var(--ap)}
-:root[data-theme="dark"] .pkt{color:#0f141d}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pkt{color:#0f141d}}
 .pkt.at-sta{left:24px;transform:translate(0,-50%)}
 .pkt.at-ap{left:calc(100% - 24px);transform:translate(-100%,-50%)}
-.chips{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
-.chips.ap{justify-content:flex-end}
-.chip{font-size:11.5px;padding:2px 8px;border-radius:10px;border:1px dashed var(--line);color:var(--mute);opacity:.55;transition:all .4s}
-.chip.on{opacity:1;border-style:solid;border-color:var(--key);color:var(--key)}
-.chip.on.pub{border-color:var(--mute);color:var(--ink)}
-.chip.bad{border-color:var(--bad);color:var(--bad)}
-.scene .cap{grid-column:1/-1;font-size:11.5px;color:var(--mute);margin-top:-4px}
+.led{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;gap:5px 8px;align-items:center}
+.led code{font-size:11.5px;color:var(--c,var(--ink));padding:1px 5px;border-radius:6px;justify-self:start;transition:background .4s}
+.led code.r{justify-self:end;text-align:right}
+.led code.no{color:var(--mute);opacity:.5}
+.led code.new{background:var(--air);font-weight:500}
+.led code.bad{color:var(--bad)}
+.led .t{justify-self:center;font-size:11.5px}
+.led .hd{font-size:11.5px;color:var(--mute)}
+.led .hd.r{justify-self:end}.led .hd.c{justify-self:center}
+.scene .cap{grid-column:1/-1;font-size:11.5px;color:var(--mute)}
 </style>
-<section class="card scene" aria-label="手機與基地台">
+<section class="card scene" id="scene" aria-label="手機與基地台">
 <div class="node sta"><b>手機</b><small id="macS"></small></div>
 <div class="node ap"><b>基地台 AP</b><small id="macA"></small></div>
 <div class="track"><span class="idle" id="idle">空中沒有任何傳輸</span><span class="pkt at-sta from-sta" id="pkt" hidden></span></div>
-<div class="chips sta" id="chS"></div>
-<div class="chips ap" id="chA"></div>
-<p class="cap">下方標籤是各自手上已有的資料，橘色是秘密，灰色是公開傳過的。</p>
+<div class="led" id="led"></div>
+<p class="cap">左右是雙方各自手上的值，只顯示開頭 8 碼。「—」表示還沒有，有底色的是這一步剛拿到的。</p>
 </section>
 
 <style>
@@ -113,31 +117,59 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ap);outline-off
 </nav>
 
 <style>
+.map{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.map .ml{font-size:11.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.map .mr{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.map .ar{color:var(--mute);font-size:12px}
+.map .t.dim{opacity:.4;border-style:dashed}
+.map .t.use{background:var(--c,var(--ink));color:var(--card)}
 .panel{display:flex;flex-direction:column;gap:12px;min-height:260px}
 .panel h2{font-size:18px;font-weight:700;line-height:1.35}
-.panel p{color:var(--ink)}
 .panel .sub{color:var(--mute);font-size:13.5px}
-.f{font-family:var(--mono);font-size:12.5px;background:var(--bg);border-radius:8px;padding:9px 10px;overflow-wrap:anywhere;line-height:1.5}
-.kv{display:flex;flex-direction:column;gap:8px}
-.kv>div{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:baseline}
-.kv .k{font-size:12.5px;color:var(--mute);line-height:1.4}
-.kv code{line-height:1.5}
-.sec{color:var(--key)}.cS{color:var(--sta)}.cA{color:var(--ap)}
-.tag{display:inline-block;font:500 11.5px var(--sans);padding:1px 7px;border-radius:9px;border:1px solid currentColor;margin-right:6px}
+.nw{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px}
+.nb,.rl{font-size:11.5px;color:var(--mute);letter-spacing:.04em}
+.ni{display:flex;flex-direction:column;gap:3px;align-items:flex-start;font-size:13.5px;line-height:1.5}
+.ni .en{font:400 11.5px var(--mono);color:var(--mute);display:block}
+.rc{background:var(--bg);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.rr{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:baseline}
+.rp{display:flex;flex-wrap:wrap;gap:5px}
+.rr.op{font-size:13.5px}
+.rr.op b{font-family:var(--mono);font-weight:500}
+.rr.op .sub{font-size:12.5px}
+.rr.out .t{background:var(--c,var(--ink));color:var(--card)}
+.rr.out span.t{background:transparent;color:var(--ink);border-style:solid;border-color:var(--mute)}
+.kv{display:flex;flex-direction:column;gap:10px}
+.kv>div{display:flex;flex-direction:column;gap:1px}
+.kv .k{font-size:12.5px;color:var(--mute)}
+.kv code{line-height:1.5;color:var(--c,var(--ink))}
+.cS{color:var(--sta)}.cA{color:var(--ap)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.duo>div{border:1px solid var(--line);border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.duo .who{font-weight:700;font-size:13px}
+.duo .act{font-size:12.5px;line-height:1.45}
+.duo .kv{gap:8px}.duo .kv .k{font-size:11.5px}.duo code{font-size:11.5px}
+.duo .wait{color:var(--mute)}
 .verdict{font-weight:500;padding:9px 12px;border-radius:8px;border:1px solid currentColor}
 .verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
 .bar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
-.bar i{display:block;height:100%;width:100%;background:var(--key)}
+.bar i{display:block;height:100%;width:100%;background:var(--pmk)}
 .tick{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px}
 .tick .hd{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
-.tick button{padding:4px 10px;font-size:12.5px}
+.tick .hd button{padding:4px 10px;font-size:12.5px}
+.segs{display:flex;flex-direction:column;gap:12px}
+.seg{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.seg .en{font:400 11.5px var(--mono);color:var(--mute)}
+.seg code{color:var(--c)}
 .chat{display:flex;gap:8px}
 .chat input{flex:1;min-width:0;font:400 15px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .send{display:flex;gap:8px;flex-wrap:wrap}
 .send button{flex:1}
 .send .s{border-color:var(--sta);color:var(--sta)}.send .a{border-color:var(--ap);color:var(--ap)}
 </style>
-<section class="card panel" id="panel" aria-live="polite"></section>
+<section class="card panel">
+<div class="map" id="map" aria-label="金鑰推導路線"></div>
+<div class="panel" id="panel" aria-live="polite"></div>
+</section>
 <button type="button" class="auto" id="auto">自動播放</button>
 
 <style>
@@ -151,10 +183,33 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ap);outline-off
 </style>
 <section class="card air" aria-label="空中紀錄">
 <h3>旁人在空中能錄到的內容</h3>
-<p class="sub">密碼、PMK、PTK 從頭到尾都不會出現在這裡。</p>
+<p class="sub">密碼、主金鑰、連線金鑰從頭到尾都不會出現在這裡。</p>
 <ol id="air"></ol>
 </section>
-<p class="note">封包格式已簡化：檢查碼與加密的演算法（PBKDF2、PRF-512、HMAC-SHA1、AES Key Wrap、AES-CCM）都是真的，但封包只保留關鍵欄位，MAC 位址是範例值。</p>
+
+<style>
+.gl summary{font-size:14px;font-weight:700;cursor:pointer}
+.gl .list{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.gi{display:flex;flex-direction:column;gap:2px;align-items:flex-start;font-size:13.5px;line-height:1.5}
+.gi .en{font:400 11.5px var(--mono);color:var(--mute)}
+.gi .fr{color:var(--mute);font-size:12.5px}
+</style>
+<details class="card gl">
+<summary>全部名詞對照表</summary>
+<div class="list" id="gl"></div>
+</details>
+<p class="note">封包格式已簡化：檢查碼與加密的演算法（PBKDF2、PRF-512、HMAC-SHA1、AES Key Wrap、AES-CCM）都是真的，但封包只保留關鍵欄位，MAC 位址是範例值。「檢查碼金鑰」「封裝金鑰」「資料金鑰」是依用途取的中文稱呼，正式名稱以縮寫為準。</p>
+
+<style>
+.tip{position:fixed;left:12px;right:12px;bottom:12px;max-width:616px;margin:0 auto;background:var(--card);border:1px solid var(--ink);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.tip .th{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tip h3{font-size:17px;font-weight:700;color:var(--c,var(--ink))}
+.tip h3 small{font:400 12px var(--mono);color:var(--mute);display:block}
+.tip dl{margin:0;display:grid;grid-template-columns:64px 1fr;gap:6px 10px;font-size:13.5px;line-height:1.5}
+.tip dt{color:var(--mute);font-size:12.5px}.tip dd{margin:0}
+.tip .x{padding:4px 10px;font-size:13px}
+</style>
+<aside class="tip" id="tip" hidden aria-live="polite"></aside>
 
 </main>
 <script>
@@ -345,12 +400,35 @@ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matc
 var S={step:0,msgs:[],pn:{sta:0,ap:0},draft:'Hello, 你好！',valid:true};
 var AA=W.unhex('001a2b3c4d5e'),SPA=W.unhex('3c22fba1b2c3');
 var N=7,timer=null,tick=null,autoT=null;
+var TM={
+pw:{zh:'Wi-Fi 密碼',ab:'',en:'Passphrase',use:'你輸入的那組密碼，8 到 63 個字元。',from:'由人設定。',who:'手機和基地台事先都知道，從不傳送。'},
+pmk:{zh:'主金鑰',ab:'PMK',en:'Pairwise Master Key',use:'長期不變的總鑰匙。不直接加密資料，只用來推導連線金鑰。',from:'密碼＋網路名稱，經 PBKDF2 運算 4096 輪。',who:'雙方各自算出，從不傳送。'},
+an:{zh:'隨機數 A',ab:'ANonce',en:'Authenticator Nonce',use:'讓每次連線算出的金鑰都不同。A 指 Authenticator，也就是基地台。',from:'基地台每次連線時隨機產生。',who:'明文傳送，任何人都看得到。'},
+sn:{zh:'隨機數 B',ab:'SNonce',en:'Supplicant Nonce',use:'和隨機數 A 一樣，讓每次連線的金鑰都不同。S 指 Supplicant，也就是手機。',from:'手機每次連線時隨機產生。',who:'明文傳送，任何人都看得到。'},
+ptk:{zh:'連線金鑰',ab:'PTK',en:'Pairwise Transient Key',use:'只屬於這台手機和這次連線。長 384 位元，切成三段使用。',from:'主金鑰＋隨機數 A、B＋雙方 MAC 位址，經 PRF-512 運算。',who:'雙方各自算出，從不傳送。'},
+kck:{zh:'檢查碼金鑰',ab:'KCK',en:'Key Confirmation Key',use:'替交握封包算檢查碼，用來證明雙方密碼相同。',from:'連線金鑰的第 1 段。',who:'手機和基地台，從不傳送。'},
+kek:{zh:'封裝金鑰',ab:'KEK',en:'Key Encryption Key',use:'把群組金鑰加密（封裝）後再傳送，只在交握時用。',from:'連線金鑰的第 2 段。',who:'手機和基地台，從不傳送。'},
+tk:{zh:'資料金鑰',ab:'TK',en:'Temporal Key',use:'真正加密你上網資料的那一把。',from:'連線金鑰的第 3 段。',who:'手機和基地台，從不傳送。'},
+gtk:{zh:'群組金鑰',ab:'GTK',en:'Group Temporal Key',use:'加密基地台發出的廣播封包，所有已連線裝置共用同一把。',from:'基地台隨機產生，不是推導來的。',who:'用各裝置的封裝金鑰加密後，個別傳給每台裝置。'},
+mic:{zh:'檢查碼',ab:'MIC',en:'Message Integrity Code',use:'附在封包後面。對方算得出一樣的值，就代表封包沒被改過，而且發送者握有正確的金鑰。',from:'檢查碼金鑰＋封包內容，經 HMAC-SHA1 運算。',who:'明文傳送，任何人都看得到。'}
+};
 function rnd(n){var b=new Uint8Array(n);try{crypto.getRandomValues(b)}catch(e){for(var i=0;i<n;i++)b[i]=Math.random()*256|0}return b}
 function hx(b){return W.hex(b).replace(/(.{8})/g,'$1 ').trim()}
 function hs(s){return s.replace(/(.{8})/g,'$1 ').trim()}
 function mac(b){return W.hex(b).replace(/(..)(?=.)/g,'$1:')}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function row(k,v,cls){return '<div><span class="k">'+k+'</span><code'+(cls?' class="'+cls+'"':'')+'>'+v+'</code></div>'}
+function T(k,cls,noab){var t=TM[k];return '<button type="button" class="t k-'+k+(cls?' '+cls:'')+'" data-term="'+k+'">'+t.zh+(t.ab&&!noab?'<small>'+t.ab+'</small>':'')+'</button>'}
+function P(s){return '<span class="t">'+s+'</span>'}
+function val(k,v,key,cls){return '<div><span class="k">'+k+'</span><code class="'+(key?'k-'+key:'')+(cls?' '+cls:'')+'">'+v+'</code></div>'}
+function recipe(ins,op,note,out){return '<div class="rc"><div class="rr"><span class="rl">原料</span><div class="rp">'+ins.join('')+'</div></div>'+
+  '<div class="rr op"><span class="rl">運算</span><div><b>'+op+'</b><span class="sub">　'+note+'</span></div></div>'+
+  '<div class="rr out"><span class="rl">產物</span><div class="rp">'+out+'</div></div></div>'}
+function pktbox(items){return '<div class="rc"><div class="rr"><span class="rl">封包</span><div class="rp">'+items.join('')+'</div></div></div>'}
+function nw(keys){return '<div class="nw"><span class="nb">這一步的新名詞</span>'+keys.map(function(k){var t=TM[k];return '<div class="ni">'+T(k)+'<span><span class="en">'+t.en+'</span>'+t.use+'</span></div>'}).join('')+'</div>'}
+function duo(l,r){return '<div class="duo"><div><span class="who cS">手機</span>'+l+'</div><div><span class="who cA">基地台</span>'+r+'</div></div>'}
+function act(t,w){return '<span class="act'+(w?' wait':'')+'">'+t+'</span>'}
+function kv(a){return '<div class="kv">'+a.join('')+'</div>'}
+function seg(k,b){var t=TM[k];return '<div class="seg k-'+k+'">'+T(k)+'<span class="en">'+t.en+'</span><span class="sub">'+t.from+t.use+'</span><code>'+hx(b)+'</code></div>'}
 
 function reroll(){S.anonce=rnd(32);S.snonce=rnd(32);S.gtk=rnd(16);S.msgs=[];S.pn={sta:0,ap:0}}
 function compute(){
@@ -374,17 +452,24 @@ function compute(){
   S.msgs=[];S.pn={sta:0,ap:0};
 }
 
-var PK=[null,['ap','隨機數 A'],null,['sta','隨機數 B＋檢查碼'],['ap','加密的 GTK＋檢查碼'],['sta','確認＋檢查碼'],null];
+var PK=[null,['ap','隨機數 A'],null,['sta','隨機數 B＋檢查碼'],['ap','加密的群組金鑰＋檢查碼'],['sta','確認＋檢查碼'],null];
 var IDLE=['空中沒有任何傳輸，雙方各自在內部計算','','手機在內部計算，沒有傳輸','','','','輸入訊息後送出，看封包怎麼加密'];
-var CH=[['pw','密碼',0,0],['pmk','PMK',0,0],['an','隨機數 A',1,1,1],['sn','隨機數 B',2,3,1],['ptk','PTK',2,3],['gtk','GTK',4,0]];
+var HAVE={pw:0,pmk:0,ptk:2,kck:2,kek:2,tk:2,gtk:4};
+var USE=[['pw','pmk'],[],['pmk','ptk','kck','kek','tk'],['kck'],['kek','gtk'],['kck'],['tk']];
 
 function scene(){
-  var hS='',hA='',st=S.step,i,c;
-  for(i=0;i<CH.length;i++){c=CH[i];
-    var bad=!S.ok&&(c[0]==='pw'||c[0]==='pmk'||c[0]==='ptk');
-    hS+='<span class="chip'+(st>=c[2]?' on':'')+(c[4]?' pub':'')+(bad&&st>=c[2]?' bad':'')+'">'+c[1]+(bad&&st>=c[2]?'（錯）':'')+'</span>';
-    hA+='<span class="chip'+(st>=c[3]?' on':'')+(c[4]?' pub':'')+'">'+c[1]+'</span>';}
-  $('chS').innerHTML=hS;$('chA').innerHTML=hA;
+  var st=S.step,sh=function(b){return W.hex(b).slice(0,8)+'…'},q=function(x){return '"'+esc(x)+'"'};
+  var R=[['pw',0,0,q(S.pw2||''),q(S.pw||'')],['pmk',0,0,S.pmkS,S.pmkA],['an',1,1,S.anonce,S.anonce],['sn',2,3,S.snonce,S.snonce],
+    ['ptk',2,3,S.ptkS&&S.ptkS.all,S.ptkA&&S.ptkA.all],['kck',2,3,S.ptkS&&S.ptkS.kck,S.ptkA&&S.ptkA.kck],['kek',2,3,S.ptkS&&S.ptkS.kek,S.ptkA&&S.ptkA.kek],
+    ['tk',2,3,S.ptkS&&S.ptkS.tk,S.ptkA&&S.ptkA.tk],['gtk',4,0,S.gtk,S.gtk]];
+  var h='<span class="hd">手機手上的值</span><span class="hd c">名詞</span><span class="hd r">基地台手上的值</span>';
+  if(S.valid)R.forEach(function(r){
+    var l=typeof r[3]==='string'?r[3]:sh(r[3]),a=typeof r[4]==='string'?r[4]:sh(r[4]),hl=st>=r[1],ha=st>=r[2];
+    var bad=hl&&l!==a&&r[0]!=='an'&&r[0]!=='sn'&&r[0]!=='gtk';
+    h+='<code class="k-'+r[0]+(hl?'':' no')+(hl&&st===r[1]?' new':'')+(bad?' bad':'')+'">'+(hl?l:'—')+'</code>'+T(r[0])+
+       '<code class="r k-'+r[0]+(ha?'':' no')+(ha&&st===r[2]?' new':'')+'">'+(ha?a:'—')+'</code>';
+  });
+  $('led').innerHTML=h;
   var p=PK[st];
   if(p)fly(p[0],p[1]);else{$('pkt').hidden=true;$('idle').hidden=false;$('idle').textContent=IDLE[st]}
 }
@@ -393,70 +478,89 @@ function fly(from,label){
   p.style.transition='none';p.className='pkt from-'+from+' at-'+from;void p.offsetWidth;p.style.transition='';
   p.className='pkt from-'+from+' at-'+(from==='ap'?'sta':'ap');
 }
+function map(){
+  var st=S.step,m=function(k){return T(k,USE[st].indexOf(k)>=0?'use':(st>=HAVE[k]?'':'dim'))},a='<span class="ar">→</span>';
+  $('map').innerHTML='<div class="ml"><span>金鑰推導路線</span><span>實心：這一步用到的　虛線：還沒產生</span></div>'+
+    '<div class="mr">'+m('pw')+a+m('pmk')+a+m('ptk')+'</div>'+
+    '<div class="mr"><span class="ar">連線金鑰切成</span>'+m('kck')+m('kek')+m('tk')+'</div>'+
+    '<div class="mr"><span class="ar">基地台另外產生</span>'+m('gtk')+'</div>';
+}
 
 function panel(){
   var st=S.step,h='';
   if(!S.valid){$('panel').innerHTML='<h2>請先修正上方的設定</h2><p class="sub">'+esc($('err').textContent)+'</p>';return}
   if(st===0){
-    h='<h2>雙方各自用密碼算出主金鑰 PMK</h2>'+
-    '<p>還沒開始連線。手機和基地台各自拿「密碼＋網路名稱」做 4096 輪運算，結果只留在自己身上。</p>'+
-    '<div class="f">PMK = PBKDF2(HMAC-SHA1, "'+esc(S.pw2)+'", "'+esc(S.ssid)+'", 4096, 256 位元)</div>'+
+    h='<h2>雙方各自用密碼算出主金鑰</h2>'+
+    '<p>還沒開始連線。手機和基地台各自在內部計算，結果只留在自己身上。</p>'+
+    nw(['pmk'])+
+    recipe([P('密碼 "'+esc(S.pw2)+'"'),P('網路名稱 "'+esc(S.ssid)+'"')],'PBKDF2','重複 4096 輪，故意算得慢',T('pmk'))+
     '<div class="tick"><div class="hd"><span>手機運算中：第 <b id="tkI">4096</b>／4096 輪</span><button type="button" data-act="replay">重播運算</button></div>'+
-    '<div class="bar"><i id="tkB"></i></div><div class="kv">'+row('這一輪的 U','<span id="tkU"></span>')+row('累計 XOR','<span id="tkT"></span>','sec')+'</div>'+
-    '<p class="sub">這是第 1 個區塊（160 位元）。再算一次第 2 個區塊，接起來取前 256 位元就是 PMK。</p></div>'+
-    '<div class="kv">'+row('<span class="cS">手機</span>的 PMK',hx(S.pmkS),'sec')+row('<span class="cA">AP</span> 的 PMK',hx(S.pmkA),'sec')+'</div>'+
-    (S.ok?'<p class="verdict ok">兩邊密碼相同，PMK 也相同。但此時雙方還不知道對方算出什麼。</p>':
-          '<p class="verdict bad">手機的密碼打錯一個字，PMK 就完全不同。此時雙方都還不知道。</p>');
+    '<div class="bar"><i id="tkB"></i></div><div class="kv">'+val('這一輪的結果','<span id="tkU"></span>')+val('累計到目前（每輪結果做 XOR）','<span id="tkT"></span>','pmk')+'</div>'+
+    '<p class="sub">這是前 160 位元。同樣的流程再算一段，接起來取 256 位元就是主金鑰。</p></div>'+
+    duo(act('用「'+esc(S.pw2)+'」算出主金鑰')+kv([val('主金鑰',hx(S.pmkS),'pmk')]),
+        act('用「'+esc(S.pw)+'」算出主金鑰')+kv([val('主金鑰',hx(S.pmkA),'pmk')]))+
+    (S.ok?'<p class="verdict ok">兩邊密碼相同，主金鑰也相同。但此時雙方還不知道對方算出什麼。</p>':
+          '<p class="verdict bad">手機的密碼打錯一個字，主金鑰就完全不同。此時雙方都還不知道。</p>');
   }else if(st===1){
-    h='<h2>訊息 1：AP 送出隨機數 A</h2>'+
+    h='<h2>訊息 1：基地台送出隨機數 A</h2>'+
     '<p>基地台產生一個 256 位元的隨機數，用明文送給手機。這一步還沒有任何驗證，誰都收得到。</p>'+
-    '<div class="kv">'+row('隨機數 A<br>(ANonce)',hx(S.anonce))+'</div>'+
+    nw(['an'])+pktbox([T('an')])+
+    duo(act('收到隨機數 A，存起來備用')+kv([val('隨機數 A',hx(S.anonce))]),
+        act('隨機產生隨機數 A，明文送出')+kv([val('隨機數 A',hx(S.anonce))]))+
     '<p class="sub">每次連線都重新產生，所以就算密碼不變，後面算出的金鑰每次都不同。</p>';
   }else if(st===2){
-    h='<h2>手機算出連線金鑰 PTK</h2>'+
-    '<p>手機自己也產生隨機數 B，再把五樣東西一起丟進 PRF-512 運算，得到 384 位元的 PTK。</p>'+
-    '<div class="kv">'+row('PMK',hx(S.pmkS),'sec')+row('隨機數 A',hx(S.anonce))+row('隨機數 B<br>(SNonce)',hx(S.snonce))+row('手機 MAC',mac(SPA))+row('AP MAC',mac(AA))+'</div>'+
-    '<div class="f">PTK = PRF(PMK, "Pairwise key expansion", MAC×2 ‖ 隨機數×2)</div>'+
-    '<p>PTK 切成三段，各有用途：</p>'+
-    '<div class="kv">'+row('<span class="tag sec">KCK</span>算檢查碼',hx(S.ptkS.kck),'sec')+row('<span class="tag sec">KEK</span>加密金鑰',hx(S.ptkS.kek),'sec')+row('<span class="tag sec">TK</span>加密資料',hx(S.ptkS.tk),'sec')+'</div>';
+    h='<h2>手機算出連線金鑰</h2>'+
+    '<p>手機自己也產生一個隨機數 B。加上剛收到的隨機數 A 和原本的主金鑰，就能算出這次連線專用的金鑰。</p>'+
+    nw(['sn','ptk'])+
+    recipe([T('pmk'),T('an'),T('sn'),P('手機 MAC'),P('基地台 MAC')],'PRF-512','把五樣原料混在一起',T('ptk'))+
+    duo(act('產生隨機數 B，算出連線金鑰')+kv([val('隨機數 B',hx(S.snonce)),val('連線金鑰（384 位元）',hx(S.ptkS.all),'ptk')]),
+        act('還在等手機回覆。沒有隨機數 B，算不出連線金鑰。',1)+kv([val('隨機數 B','—'),val('連線金鑰','—')]))+
+    '<p>連線金鑰不會整把使用，而是切成三段，各做一件事：</p>'+
+    '<div class="segs">'+seg('kck',S.ptkS.kck)+seg('kek',S.ptkS.kek)+seg('tk',S.ptkS.tk)+'</div>';
   }else if(st===3){
     h='<h2>訊息 2：手機送出隨機數 B 和檢查碼</h2>'+
-    '<p>手機用 KCK 對這個封包算出檢查碼（MIC）一起送出。基地台收到隨機數 B 後，才有辦法算自己的 PTK。</p>'+
-    '<div class="kv">'+row('隨機數 B',hx(S.snonce))+row('手機附上的檢查碼',hx(S.mic2),'cS')+'</div>'+
-    '<div class="f">檢查碼 = HMAC-SHA1(KCK, 封包) 取前 128 位元</div>'+
-    '<p><span class="cA">基地台</span>用自己的 PMK 算出 PTK，再對同一個封包算一次檢查碼：</p>'+
-    '<div class="kv">'+row('AP 的 KCK',hx(S.ptkA.kck),'sec')+row('AP 算出的檢查碼',hx(S.mic2x),'cA')+'</div>'+
+    '<p>手機要證明自己知道密碼，但不能把密碼或金鑰送出去。做法是用檢查碼金鑰替封包算一個檢查碼，附在後面。</p>'+
+    nw(['mic'])+
+    recipe([T('kck'),P('封包內容')],'HMAC-SHA1','取前 128 位元',T('mic'))+
+    pktbox([T('sn'),T('mic')])+
+    duo(act('用檢查碼金鑰算出檢查碼，連同隨機數 B 送出')+kv([val('檢查碼金鑰',hx(S.ptkS.kck),'kck'),val('送出的檢查碼',hx(S.mic2))]),
+        act('收到隨機數 B，算出自己的連線金鑰，再對同一個封包算檢查碼')+kv([val('檢查碼金鑰',hx(S.ptkA.kck),'kck'),val('自己算的檢查碼',hx(S.mic2x))]))+
     (S.ok?'<p class="verdict ok">兩個檢查碼相同。基地台確認手機知道密碼，而密碼本身從未傳送。</p>':
           '<p class="verdict bad">兩個檢查碼不同，連線到此失敗。這就是「密碼錯誤」實際發生的地方。取消上方的「模擬手機打錯密碼」可繼續。</p>');
   }else if(st===4){
-    h='<h2>訊息 3：AP 送出群組金鑰和檢查碼</h2>'+
-    '<p>基地台把廣播用的群組金鑰 GTK 用 KEK 加密後送出，並附上自己的檢查碼。</p>'+
-    '<div class="kv">'+row('GTK 原文<br>（只有 AP 有）',hx(S.gtk),'sec')+row('用 KEK 加密後',hx(S.wrapped))+row('AP 附上的檢查碼',hx(S.mic3),'cA')+'</div>'+
-    '<p><span class="cS">手機</span>用自己的 KCK 驗算，再用 KEK 解出 GTK：</p>'+
-    '<div class="kv">'+row('手機算出的檢查碼',hx(S.mic3x),'cS')+row('解出的 GTK',hx(S.gtk),'sec')+'</div>'+
+    h='<h2>訊息 3：基地台送出群組金鑰</h2>'+
+    '<p>換基地台證明自己也知道密碼，同時把廣播用的群組金鑰交給手機。群組金鑰不能明文傳送，要先用封裝金鑰加密。</p>'+
+    nw(['gtk'])+
+    recipe([T('gtk'),T('kek')],'AES Key Wrap','加密後才能安全傳送',P('加密的群組金鑰'))+
+    pktbox([P('加密的群組金鑰'),T('mic')])+
+    duo(act('驗算檢查碼，再用封裝金鑰解開群組金鑰')+kv([val('自己算的檢查碼',hx(S.mic3x)),val('封裝金鑰',hx(S.ptkS.kek),'kek'),val('解出的群組金鑰',hx(S.gtk),'gtk')]),
+        act('用封裝金鑰加密群組金鑰，附上檢查碼送出')+kv([val('群組金鑰',hx(S.gtk),'gtk'),val('封裝金鑰',hx(S.ptkA.kek),'kek'),val('加密的群組金鑰',hx(S.wrapped)),val('送出的檢查碼',hx(S.mic3))]))+
     '<p class="verdict ok">檢查碼相同。手機確認這台基地台也知道密碼，不是冒牌的。</p>';
   }else if(st===5){
     h='<h2>訊息 4：手機確認，雙方啟用金鑰</h2>'+
-    '<p>手機回覆確認（同樣附檢查碼）。四向交握完成，雙方從這一刻起改用 TK 加密所有資料。</p>'+
-    '<div class="kv">'+row('手機附上的檢查碼',hx(S.mic4),'cS')+row('<span class="tag sec">TK</span>雙方共用',hx(S.ptkS.tk),'sec')+row('<span class="tag sec">GTK</span>廣播用',hx(S.gtk),'sec')+'</div>'+
-    '<p class="sub">整個過程在空中出現過的只有兩個隨機數、檢查碼和加密過的 GTK。</p>';
+    '<p>手機回覆確認，同樣用檢查碼金鑰附上檢查碼。四向交握完成，雙方從這一刻起改用資料金鑰加密所有資料。</p>'+
+    pktbox([P('確認'),T('mic')])+
+    duo(act('送出確認，開始使用資料金鑰')+kv([val('送出的檢查碼',hx(S.mic4)),val('資料金鑰',hx(S.ptkS.tk),'tk'),val('群組金鑰',hx(S.gtk),'gtk')]),
+        act('驗算檢查碼無誤，開始使用資料金鑰')+kv([val('自己算的檢查碼',hx(S.mic4)),val('資料金鑰',hx(S.ptkA.tk),'tk'),val('群組金鑰',hx(S.gtk),'gtk')]))+
+    '<p class="sub">整個過程在空中出現過的只有兩個隨機數、檢查碼和加密過的群組金鑰。</p>';
   }else{
-    h='<h2>加密通訊：用 TK 加密每個封包</h2>'+
-    '<p>輸入一段文字送出。每個封包用 AES-CCMP 加密，並搭配一個遞增的封包編號。</p>'+
+    h='<h2>加密通訊：用資料金鑰加密每個封包</h2>'+
+    '<p>輸入一段文字送出。每個封包搭配一個遞增的編號，編號用過就不再用。</p>'+
+    recipe([P('明文'),T('tk'),P('封包編號')],'AES-CCMP','加密並產生完整性碼',P('密文＋完整性碼'))+
     '<div class="chat"><input type="text" id="msg" value="'+esc(S.draft)+'" maxlength="80" aria-label="要傳送的訊息"></div>'+
     '<p class="err" id="merr" hidden>先輸入要傳送的文字。</p>'+
-    '<div class="send"><button type="button" class="s" data-act="send" data-from="sta">從手機送出</button><button type="button" class="a" data-act="send" data-from="ap">從 AP 送出</button></div>'+
+    '<div class="send"><button type="button" class="s" data-act="send" data-from="sta">從手機送出</button><button type="button" class="a" data-act="send" data-from="ap">從基地台送出</button></div>'+
     '<div id="last">'+last()+'</div>';
   }
   $('panel').innerHTML=h;
   if(st===0)ticker(!S.played);
 }
 function last(){
-  if(!S.msgs.length)return '<p class="sub">還沒有送出任何封包。</p>';
-  var m=S.msgs[S.msgs.length-1],to=m.from==='sta'?'AP':'手機';
-  return '<div class="kv">'+row('明文',esc(m.text))+row('明文位元組',hx(m.pt))+row('封包編號 PN',String(m.pn))+
-    row('Nonce<br>(MAC＋PN)',hx(m.nonce))+row('密文',hx(m.ct),m.from==='sta'?'cS':'cA')+row('完整性碼 MIC',hx(m.mic))+
-    row(to+' 解密結果',esc(m.back)+(m.okd?' ✓':' ✗'))+'</div>'+
+  if(!S.msgs.length)return duo(act('等待送出',1)+kv([val('資料金鑰',hx(S.ptkS.tk),'tk')]),act('等待送出',1)+kv([val('資料金鑰',hx(S.ptkA.tk),'tk')]));
+  var m=S.msgs[S.msgs.length-1];
+  var tx=act('加密後送出')+kv([val('明文',esc(m.text)),val('明文的位元組',hx(m.pt)),val('資料金鑰',hx(S.ptkS.tk),'tk'),val('封包編號',String(m.pn)),val('送出的密文',hx(m.ct)),val('完整性碼',hx(m.mic))]);
+  var rx=act('收到後解密')+kv([val('收到的密文',hx(m.ct)),val('資料金鑰',hx(S.ptkA.tk),'tk'),val('完整性碼驗算',m.okd?'相符 ✓':'不符 ✗'),val('解出的明文',esc(m.back))]);
+  return (m.from==='sta'?duo(tx,rx):duo(rx,tx))+
     '<p class="sub" style="margin-top:10px">同一段文字再送一次，因為封包編號變了，密文會完全不同。旁人即使錄下密文重送，編號過期也會被丟棄。</p>';
 }
 function send(from){
@@ -481,19 +585,26 @@ function air(){
   if(S.valid){
     if(st>=1)L('AP→手機','cA','隨機數 A：<code>'+hx(S.anonce)+'</code>');
     if(st>=3)L('手機→AP','cS','隨機數 B 與檢查碼：<code>'+hx(S.snonce)+' / '+hx(S.mic2)+'</code>');
-    if(st>=4)L('AP→手機','cA','加密的 GTK 與檢查碼：<code>'+hx(S.wrapped)+' / '+hx(S.mic3)+'</code>');
+    if(st>=4)L('AP→手機','cA','加密的群組金鑰與檢查碼：<code>'+hx(S.wrapped)+' / '+hx(S.mic3)+'</code>');
     if(st>=5)L('手機→AP','cS','確認的檢查碼：<code>'+hx(S.mic4)+'</code>');
     if(st>=6)S.msgs.forEach(function(m){L(m.from==='sta'?'手機→AP':'AP→手機',m.from==='sta'?'cS':'cA','密文 #'+m.pn+'：<code>'+hx(m.ct)+' / '+hx(m.mic)+'</code>')});
   }
   $('air').innerHTML=h||'<li class="none">目前什麼都還沒傳送。</li>';
 }
+function tip(k){
+  var t=TM[k],e=$('tip');
+  e.className='tip k-'+k;
+  e.innerHTML='<div class="th"><h3>'+t.zh+(t.ab?'　'+t.ab:'')+'<small>'+t.en+'</small></h3><button type="button" class="x" data-act="close">關閉</button></div>'+
+    '<dl><dt>做什麼</dt><dd>'+t.use+'</dd><dt>怎麼來的</dt><dd>'+t.from+'</dd><dt>誰知道</dt><dd>'+t.who+'</dd></dl>';
+  e.hidden=false;
+}
 function render(){
   var st=S.step,d='';for(var i=0;i<N;i++)d+='<i'+(i<=st?' class="on"':'')+'></i>';
   $('dots').innerHTML=d;$('stepN').textContent='步驟 '+(st+1)+'／'+N;
   $('prev').disabled=st===0;$('next').disabled=!S.valid||st===N-1||(st===3&&!S.ok);
-  scene();panel();air();
+  scene();map();panel();air();
 }
-function go(n){if(n<0||n>=N)return;if(n>3&&!S.ok)n=3;S.step=n;render()}
+function go(n){if(n<0||n>=N)return;if(n>3&&!S.ok)n=3;S.step=n;$('tip').hidden=true;render()}
 function stopAuto(){clearInterval(autoT);autoT=null;$('auto').textContent='自動播放'}
 function recalc(){stopAuto();compute();S.played=false;S.step=0;render()}
 
@@ -503,12 +614,15 @@ $('auto').onclick=function(){
   if(autoT){stopAuto();return}
   if(S.step===N-1||(S.step===3&&!S.ok))go(0);
   $('auto').textContent='停止播放';
-  autoT=setInterval(function(){if($('next').disabled){stopAuto();return}go(S.step+1)},4500);
+  autoT=setInterval(function(){if($('next').disabled){stopAuto();return}go(S.step+1)},5500);
 };
-$('panel').addEventListener('click',function(e){
-  var b=e.target.closest('[data-act]');if(!b)return;
-  if(b.dataset.act==='replay')ticker(true);
-  if(b.dataset.act==='send')send(b.dataset.from);
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-term]'),a=e.target.closest('[data-act]');
+  if(b){stopAuto();tip(b.dataset.term);return}
+  if(a&&a.dataset.act==='close'){$('tip').hidden=true;return}
+  if(a&&a.dataset.act==='replay'){ticker(true);return}
+  if(a&&a.dataset.act==='send'){send(a.dataset.from);return}
+  if(!e.target.closest('#tip'))$('tip').hidden=true;
 });
 $('panel').addEventListener('input',function(e){if(e.target.id==='msg'){S.draft=e.target.value;$('merr').hidden=true}});
 $('panel').addEventListener('keydown',function(e){if(e.target.id==='msg'&&e.key==='Enter')send('sta')});
@@ -517,10 +631,13 @@ $('pw').oninput=deb;$('ssid').oninput=deb;$('pw2').oninput=deb;
 $('wrong').onchange=function(){$('pw2wrap').hidden=!this.checked;recalc()};
 $('reroll').onclick=function(){reroll();recalc()};
 document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){$('tip').hidden=true;return}
   if(e.target.tagName==='INPUT')return;
   if(e.key==='ArrowRight'&&!$('next').disabled){stopAuto();go(S.step+1)}
   if(e.key==='ArrowLeft'){stopAuto();go(S.step-1)}
 });
+$('gl').innerHTML=['pw','pmk','an','sn','ptk','kck','kek','tk','gtk','mic'].map(function(k){var t=TM[k];
+  return '<div class="gi">'+T(k)+'<span class="en">'+t.en+'</span><span>'+t.use+'</span><span class="fr">來源：'+t.from+'</span></div>'}).join('');
 $('macS').textContent=mac(SPA);$('macA').textContent=mac(AA);
 reroll();compute();render();
 })();
