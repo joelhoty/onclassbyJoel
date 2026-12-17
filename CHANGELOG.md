@@ -1,7 +1,7 @@
 # 📝 onclassbyJoel - 全站提示詞歷史與變更記錄 (CHANGELOG)
 
-> **最後更新時間**: 2026-12-15 15:08:02 (UTC+8)
-> **使用模型**: GPT-6 (Codex)
+> **最後更新時間**: 2026-12-17 12:41:37 (UTC+8)
+> **使用模型**: GPT-6
 > **執行 Agent**: Codex /root
 
 ---
@@ -983,3 +983,19 @@ $code-review-for-learning 'C:\Users\User\Desktop\onclass\1112-1\1112-1.ino'
   檢查資料更新 重新索引後提交上傳
   ```
 - **變更摘要**: 收錄 NodeMCU-32S 的 MicroPython 監控平台、學習指引與測試，提交版使用 Wi-Fi 範例值，原稿另存於本機。加入 Fooocus 複習 PDF 與 Antigravity CLI 操作手冊，將內容相同的 ACR 筆記副本列於原條目的附件，重新產生全站索引。
+
+### 🔹 [2026-12-17 12:40:13] [GPT-6 / Codex /root] 收錄 NodeMCU-32S 氣象網站開發指引
+- **模型/Agent**: GPT-6 / Codex /root
+- **Prompt 原文**:
+  ```text
+  1. IOT基本功能基本不改動 2.操作步驟可以適當的補充細節，但以快速指引操作為主 3.加入agents補充的相關內容 4.提供review程式碼，並能理解核心程式 函數 資料流的prompts在最後
+  ```
+- **變更摘要**: 收錄 `ec/Agents_Arduino_workflow/wordflow.md` 與 HTML 版，包含快速操作、氣象資料流、驗收與四組程式碼導讀提示詞。教材以佔位符取代 Wi-Fi 連線資料。
+
+### 🔹 [2026-12-17 12:41:37] [GPT-6 / Codex /root] 核對氣象網站教材與全站索引
+- **模型/Agent**: GPT-6 / Codex /root
+- **Prompt 原文**:
+  ```text
+  檢查檔案更新及索引後推送
+  ```
+- **變更摘要**: 確認 NodeMCU-32S 氣象網站指引的 HTML 與 Markdown 版本列於「開發流程與環境」同一條目，重建全站索引與變更記錄頁，檢查索引連結。

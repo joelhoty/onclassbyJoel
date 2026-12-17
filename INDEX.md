@@ -1,7 +1,7 @@
 # 📚 onclassbyJoel - 課程筆記與專題目錄總覽 (INDEX)
 
-> **最後更新時間**: 2026-12-15 15:08:02 (UTC+8)
-> **使用模型**: GPT-6 (Codex)
+> **最後更新時間**: 2026-12-17 12:41:37 (UTC+8)
+> **使用模型**: GPT-6
 > **執行 Agent**: Codex /root
 > **GitHub 儲存庫**: [joelhoty/onclassbyJoel](https://github.com/joelhoty/onclassbyJoel)
 > **變更記錄**: [CHANGELOG.md](./CHANGELOG.md)
@@ -11,6 +11,7 @@
 
 ## 🆕 最近更新 (10 篇)
 
+* `2026-12-17` | [用 agy 開發 NodeMCU-32S 氣象網站](./ec/Agents_Arduino_workflow/wordflow.html) `📁 Agents_Arduino_workflow/` · [MD](./ec/Agents_Arduino_workflow/wordflow.md)
 * `2026-12-15` | [LEGO EV3 輪型機器人操作前設計計畫單](./ev3/LEGO_EV3_applicaitons_sheets.html) · [MD](./ev3/LEGO_EV3_applicaitons_sheets.md)
 * `2026-12-15` | [Arduino Uno 溫濕度監測｜DHT11 感測器與 SSD1306 OLED](./ec/arduino_1/dht11.html) `📁 arduino_1/` · 📎 [dht11.ino](./ec/arduino_1/dht11/dht11.ino)、[wiring.svg](./ec/arduino_1/wiring.svg)、[reference.md](./ec/arduino_1/reference.md)、[audit_report.md](./ec/arduino_1/audit_report.md)
 * `2026-12-15` | [Fooocus 操作快速複習：從 Colab 啟動到 Civitai 模型套用](./AI/Fooocus_env_version_civitai_b06.pdf)
@@ -20,7 +21,6 @@
 * `2026-12-03` | [NodeMCU-32S 溫溼度與 IP 顯示｜規格與知識概念](./ec/1203-3/exp.html) `📁 1203-3/` · [MD](./ec/1203-3/ppp.md) · 📎 [prompts_1203.log](./ec/1203-3/prompts_1203.log)
 * `2026-12-03` | [程式碼導讀｜NodeMCU-32S 溫溼度與 IP 顯示](./ec/1203-3/iii/iii_explanation.html) `📁 1203-3/iii/` · 📎 [iii.ino](./ec/1203-3/iii/iii.ino)
 * `2026-12-02` | [NodeMCU-32S × AI Agent｜ImageGen 黑板教學圖卡](./ec/AC_workflow_cards_imagegen_b01.html) · 📎 [card-01.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-01.webp)、[card-02.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-02.webp)、[card-03.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-03.webp)、[card-04.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-04.webp)、[card-05.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-05.webp)、[card-06.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-06.webp)、[card-07.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-07.webp)、[card-08.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-08.webp)、[card-09.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-09.webp)、[card-10.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-10.webp)、[card-11.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-11.webp)、[card-12.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-12.webp)、[card-13.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-13.webp)、[card-14.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-14.webp)、[card-15.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-15.webp)
-* `2026-12-01` | [NodeMCU-32S IoT × ACR 手繪圖卡](./ec/IOT/IoT_ACR_handdrawn.html) `📁 IOT/` · [MD](./ec/IOT/IoT_ACR_handdrawn.md) · 📎 [ACR_b02_01_oled_challenge.png](./ec/IOT/handdrawn/ACR_b02_01_oled_challenge.png)、[ACR_b02_02_acr_cycle.png](./ec/IOT/handdrawn/ACR_b02_02_acr_cycle.png)、[ACR_b02_03_verify_baseline.png](./ec/IOT/handdrawn/ACR_b02_03_verify_baseline.png)、[ACR_b02_04_threshold_test.png](./ec/IOT/handdrawn/ACR_b02_04_threshold_test.png)、[ACR_b02_05_review_up_down.png](./ec/IOT/handdrawn/ACR_b02_05_review_up_down.png)、[ACR_b02_06_retest_boundary.png](./ec/IOT/handdrawn/ACR_b02_06_retest_boundary.png)、[ACR_b02_07_evidence_next_round.png](./ec/IOT/handdrawn/ACR_b02_07_evidence_next_round.png)、[IoT_basic_b02_01_iot_roadmap.png](./ec/IOT/handdrawn/IoT_basic_b02_01_iot_roadmap.png)、[IoT_basic_b02_02_wifi_join.png](./ec/IOT/handdrawn/IoT_basic_b02_02_wifi_join.png)、[IoT_basic_b02_03_wifi_radio_security.png](./ec/IOT/handdrawn/IoT_basic_b02_03_wifi_radio_security.png)、[IoT_basic_b02_04_dhcp_subnet.png](./ec/IOT/handdrawn/IoT_basic_b02_04_dhcp_subnet.png)、[IoT_basic_b02_05_classroom_nat.png](./ec/IOT/handdrawn/IoT_basic_b02_05_classroom_nat.png)、[IoT_basic_b02_06_http_exchange.png](./ec/IOT/handdrawn/IoT_basic_b02_06_http_exchange.png)、[IoT_basic_b02_07_http_oled_dht22.png](./ec/IOT/handdrawn/IoT_basic_b02_07_http_oled_dht22.png)、[IoT_basic_b02_08_websocket_lifecycle.png](./ec/IOT/handdrawn/IoT_basic_b02_08_websocket_lifecycle.png)、[IoT_basic_b02_09_websocket_hardware.png](./ec/IOT/handdrawn/IoT_basic_b02_09_websocket_hardware.png)、[IoT_basic_b02_10_two_phone_sync.png](./ec/IOT/handdrawn/IoT_basic_b02_10_two_phone_sync.png)、[IoT_basic_b02_11_diagnostics_extensions.png](./ec/IOT/handdrawn/IoT_basic_b02_11_diagnostics_extensions.png)
 
 ---
 
@@ -73,6 +73,7 @@
 * `2026-09-26` | [電磁繼電器 SPDT 控制電路](./ec/relay_spdt_circuit_analysis.html) · [MD](./ec/relay_spdt_circuit_analysis.md) · 📎 [relay1.jpg](./ec/relay1.jpg)
 
 #### 🛠️ 開發流程與環境
+* `2026-12-17` | [用 agy 開發 NodeMCU-32S 氣象網站](./ec/Agents_Arduino_workflow/wordflow.html) `📁 Agents_Arduino_workflow/` · [MD](./ec/Agents_Arduino_workflow/wordflow.md)
 * `2026-12-15` | [用 VSCode 與 Antigravity CLI（agy）開發 NodeMCU-32S](./ec/AC_workflow_1_b04.md)
 * `2026-12-03` | [NodeMCU-32S × AI Agent｜古典藝術圖卡](./ec/AC_workflow_cards_classical_b01.html) · [MD](./ec/AC_workflow_cards_classical_b01.md) · 📎 [card-01.webp](./ec/AC_workflow_cards_classical_b01_assets/card-01.webp)、[card-02.webp](./ec/AC_workflow_cards_classical_b01_assets/card-02.webp)、[card-03.webp](./ec/AC_workflow_cards_classical_b01_assets/card-03.webp)、[card-04.webp](./ec/AC_workflow_cards_classical_b01_assets/card-04.webp)、[card-05.webp](./ec/AC_workflow_cards_classical_b01_assets/card-05.webp)、[card-06.webp](./ec/AC_workflow_cards_classical_b01_assets/card-06.webp)、[card-07.webp](./ec/AC_workflow_cards_classical_b01_assets/card-07.webp)、[card-08.webp](./ec/AC_workflow_cards_classical_b01_assets/card-08.webp)、[card-09.webp](./ec/AC_workflow_cards_classical_b01_assets/card-09.webp)、[card-10.webp](./ec/AC_workflow_cards_classical_b01_assets/card-10.webp)、[card-11.webp](./ec/AC_workflow_cards_classical_b01_assets/card-11.webp)、[card-12.webp](./ec/AC_workflow_cards_classical_b01_assets/card-12.webp)、[card-13.webp](./ec/AC_workflow_cards_classical_b01_assets/card-13.webp)、[card-14.webp](./ec/AC_workflow_cards_classical_b01_assets/card-14.webp)、[card-15.webp](./ec/AC_workflow_cards_classical_b01_assets/card-15.webp)
 * `2026-12-03` | [NodeMCU-32S 溫溼度與 IP 顯示｜規格與知識概念](./ec/1203-3/exp.html) `📁 1203-3/` · [MD](./ec/1203-3/ppp.md) · 📎 [prompts_1203.log](./ec/1203-3/prompts_1203.log)

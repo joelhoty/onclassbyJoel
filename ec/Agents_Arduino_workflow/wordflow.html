@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用 agy 開發 NodeMCU-32S 氣象網站</title>
+<style>
+:root{--ink:#132f40;--accent:#096e65;--rule:#d6e2e6;--paper:#fff;--muted:#516978}
+*{box-sizing:border-box}
+html{scroll-padding-top:5rem}
+body{margin:0;background:#f2f6f6;color:var(--ink);font:16px/1.8 system-ui,"Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+header{background:#11303f;color:white;position:sticky;top:0;z-index:2}
+.bar,main{max-width:960px;margin:auto}
+.bar,nav,figcaption,.brand{display:flex;align-items:center;gap:1rem}
+.bar,figcaption{justify-content:space-between}
+.bar{padding:12px 24px}
+.brand{gap:.55rem;font-weight:700;letter-spacing:.05em}
+nav{font-size:.92rem}
+a{color:var(--accent);text-underline-offset:3px}
+header a{color:#fff;text-decoration:none}
+header a:hover{color:#91f3d8}
+button{border:0;border-radius:6px;padding:.4rem .95rem;background:#b0f1da;color:#113b36;font-size:.88rem;line-height:1.6;font-family:inherit;font-weight:700;cursor:pointer}
+button:hover{background:#84e1c1}
+main{padding:0 24px 50px}
+section{background:var(--paper);border:1px solid var(--rule);border-radius:14px;margin:20px 0;padding:clamp(18px,4vw,40px)}
+#top{border:0;background:none;padding:24px 0 2px}
+h1,h2,h3{line-height:1.45;text-wrap:balance}
+h1{font-size:clamp(1.8rem,4vw,2.55rem);letter-spacing:-.025em;margin:0 0 12px}
+h2{font-size:1.48rem;margin:0 0 16px;color:var(--accent)}
+h3{font-size:1.15rem;margin:1.55em 0 .55em}
+p,ol,ul,figure,table{margin:0 0 1rem}
+section>:last-child{margin-bottom:0}
+blockquote{color:var(--muted);font-size:.83rem;margin:0}
+blockquote br{display:none}
+blockquote strong:not(:first-child){margin-left:1.3em}
+ol,ul{padding-left:1.6em}
+li{padding-left:.25em;margin:.4em 0}
+li::marker{color:var(--accent);font-weight:bold}
+code{font: .94em/1.65 Consolas,"Microsoft JhengHei",monospace}
+:not(pre)>code{background:#ebf2f4;padding:.08em .28em;border-radius:4px}
+figure{border-radius:10px;overflow:hidden;background:#132f40;color:#f0f7fb}
+figcaption{background:#204456;color:#bef6e1;font-size:.88rem;letter-spacing:.03em;padding:8px 18px}
+pre{margin:0;padding:18px 22px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+pre code{font-family:inherit;font-size:.97em}
+table{width:100%;border-collapse:collapse;font-size:.95em;line-height:1.65}
+td,th{padding:.65em .8em;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}
+th{background:#eaf4f1;color:#145a55}
+td:first-child{width:25%;font-weight:600}
+#s3 td:first-child{width:42%}
+#s6{font-size:.88em;color:var(--muted)}
+#s6 h2{font-size:1.2rem}
+#s6 h3{font-size:1rem}
+@media(max-width:740px){
+.bar{padding:10px 14px;flex-wrap:wrap;gap:6px}
+nav{order:3;width:100%;justify-content:space-between;font-size:.87rem;gap:2px}
+main{padding:0 10px 24px}
+#top{padding:8px}
+html{scroll-padding-top:7rem}
+blockquote br{display:block}
+blockquote strong:not(:first-child){margin:0}
+td,th{padding:.4em;font-size:.93em}
+pre{padding:14px}
+}
+@page{size:A4;margin:14mm 15mm}
+@media print{
+body{background:white;font:10pt/1.52 "Microsoft JhengHei",sans-serif;color:black}
+header,figcaption{display:none}
+main,section,#top{padding:0;margin:0;border:0;max-width:none}
+section{margin-top:12pt}
+h1{font-size:19pt;margin:0 0 4pt}
+h2{font-size:14pt;margin:0 0 5pt}
+h3,#s6 h3{font-size:11pt;margin:9pt 0 4pt}
+h1,h2,h3{break-after:avoid}
+p,ol,ul,figure,table{margin:0 0 5pt}
+li{margin:2pt 0}
+pre{padding:6pt 8pt}
+figure{background:white;color:black;border:1px solid #9cabad;border-radius:4pt;overflow:visible}
+figure,li,tr{break-inside:avoid}
+td,th{padding:3pt 5pt}
+a{color:inherit}
+#s3,#s4,#s5{break-before:page;margin-top:0}
+#top,#s1,#s2{line-height:1.4}
+#s3,#s4{font-size:11pt;line-height:1.65}
+#s3 h3,#s4 h3{font-size:12pt;margin:14pt 0 6pt}
+#s3 p,#s4 p{margin-bottom:8pt}
+#s5{font-size:9.5pt;line-height:1.38}
+#s6{font-size:8.5pt;line-height:1.35;break-inside:avoid}
+#s6 h2,#s6 h3{font-size:10pt;margin:3pt 0}
+#s6 figure{border:0}
+#s6 pre{padding:0}
+}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<a href="#top" class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a9f2d9" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>Arduino 實作</a>
+<nav aria-label="章節"><a href="#s1">需求</a><a href="#s2">操作</a><a href="#s3">原理</a><a href="#s4">架構</a><a href="#s5">Review 提示詞</a></nav>
+<button type="button" id="pdf">匯出成 PDF</button>
+</div></header>
+<main>
+<section id="top"><h1>用 agy 開發 NodeMCU-32S 氣象網站</h1>
+<blockquote>
+<p><strong>最後更新時間</strong>: 2026-12-17 12:37:44 (UTC+8)<br />
+<strong>使用模型</strong>: GPT-6<br />
+<strong>執行 Agent</strong>: Codex /root</p>
+</blockquote>
+<p>先把第 1 節貼進 <code>plan.md</code>，跟著第 2 節上傳程式。看到網頁後，用第 5 節的提示詞讀懂自己生成的 <code>iot.ino</code>。</p>
+</section><section id="s1"><h2>1. IoT 網站基本功能</h2>
+<p>以下四點可直接複製。保留 Wi-Fi 佔位符，等到上傳前再於本機填入連線資料。</p>
+<figure><figcaption><span>plan.md</span><button type="button" class="copy" aria-label="複製plan.md">複製</button></figcaption><pre><code>1. 在 NodeMCU-32S 上接 SSD1306 I2C，128×64，使用 U8g2 程式庫。
+2. 增加 Wi-Fi 連線，SSID &lt;你的 Wi-Fi 名稱&gt;，WPA2 &lt;你的 Wi-Fi 密碼&gt;，自動取得 IP，IP 顯示在 SSD1306 上。
+3. 在 NodeMCU-32S 建立 Web Server，連線後可以顯示硬體的資訊與資源。
+4. 串接免費開放平台（ip-api.com 自動定位 + Open-Meteo 即時氣象，免 API Key），在網頁與 SSD1306 顯示目前所在位置的溫度、濕度與氣候資訊，支援每 10 分鐘自動更新與網頁手動更新。</code></pre></figure>
+</section><section id="s2"><h2>2. 快速操作指引</h2>
+<p><strong>準備好</strong> VS Code、Antigravity CLI（<code>agy</code>）、Arduino IDE、NodeMCU-32S、I²C 版 SSD1306、杜邦線和可傳輸資料的 USB 線。</p>
+<h3>在 VS Code 產生程式</h3>
+<ol>
+<li>開啟 VS Code，選「檔案 → 開啟資料夾」，在 D 槽建立並開啟 <code>D:\D1217</code>。</li>
+<li>新增 <code>plan.md</code>，貼上第 1 節的四點需求，按 <strong>Ctrl + S</strong> 儲存。</li>
+<li>選「終端機 → 新增終端機」，確認路徑為 <code>D:\D1217</code>。輸入 <code>agy</code>，按 Enter，首次使用依畫面提示登入。</li>
+<li>在 agy 對話框貼上以下指令。完成後，在檔案總管確認有 <code>iot\iot.ino</code>。</li>
+</ol>
+<figure><figcaption><span>agy 開發指令</span><button type="button" class="copy" aria-label="複製agy 開發指令">複製</button></figcaption><pre><code>請讀取目前資料夾的 plan.md，依四點需求完成 Arduino 程式，儲存為 iot/iot.ino。
+請保留 Wi-Fi 名稱與密碼的佔位符，在主要函式加上繁體中文註解。
+完成後列出所需的開發板套件、程式庫、OLED 接線腳位、填入 Wi-Fi 資料的位置及測試步驟。若未實際編譯或上板，請明確註明。</code></pre></figure>
+<h3>在 Arduino IDE 上傳與驗收</h3>
+<ol start="5">
+<li>用 Arduino IDE 開啟 <code>D:\D1217\iot\iot.ino</code>。在開發板管理員安裝 <strong>esp32 by Espressif Systems</strong>，在程式庫管理員安裝 <strong>U8g2</strong> 及 agy 列出的其他相依程式庫。已安裝可略過。</li>
+<li>在本機填入 Wi-Fi 名稱和密碼。開發板斷電時接好 OLED，核對模組電壓、GND、SDA、SCL 與程式設定，再用 USB 接上電腦。</li>
+<li>選 <strong>NodeMCU-32S</strong> 和插入 USB 後出現的 <strong>COM 埠</strong>。按「驗證」確認編譯通過，再按「上傳」。</li>
+<li>等 OLED 顯示 IP。讓電腦或手機連到可互通的同一區域網路，在瀏覽器輸入板子的網址，例如 <code>http://192.168.1.42/</code>。請換成螢幕上的實際 IP。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>驗收項目</th>
+<th>怎麼確認</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>連線與硬體</td>
+<td>OLED 有 IP，瀏覽器開得了首頁，看得到晶片資訊與資源數值。</td>
+</tr>
+<tr>
+<td>兩處顯示</td>
+<td>比對網頁與 OLED 的溫度、相對濕度、天氣描述及單位。</td>
+</tr>
+<tr>
+<td>手動更新</td>
+<td>按一次網頁的更新按鈕，從更新時間或序列訊息確認板子確實重新查詢。</td>
+</tr>
+<tr>
+<td>自動更新</td>
+<td>記下上次查詢時間，接下來不按按鈕。約 10 分鐘後檢查有無新查詢紀錄。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>數值相同也可能更新成功。</strong> 氣象資料的時間和板子的查詢時間可能不同。若程式沒有留下查詢紀錄，先把更新功能標為「待驗證」，再用最後一組提示詞找出適合觀察的位置。</p>
+</section><section id="s3"><h2>3. 基本功能解釋</h2>
+<h3>螢幕上的 IP 和定位用的 IP 有何差別？</h3>
+<p>NodeMCU-32S 是搭載 ESP32 的開發板。它連上 Wi-Fi 後，通常由路由器透過 DHCP 分配區域網路 IP。你把這個位址輸入瀏覽器，便能向板子上的 <strong>Web Server</strong> 要求網頁。網頁可以列出晶片型號、快閃記憶體容量與目前可用的動態記憶體（Free Heap）。</p>
+<p>板子向外查詢時則扮演 <strong>HTTP 用戶端</strong>。<a href="https://ip-api.com/docs/api:json">ip-api.com</a> 可依請求的公網出口 IP 估算經緯度。全校共用同一個網路出口時，不同教室可能得到同一組座標。免費端點使用未加密的 HTTP，限非商業用途，請勿夾帶帳號密碼。</p>
+<h3>OLED 如何顯示文字？</h3>
+<p>SSD1306 控制 128 × 64 像素的單色畫面。I²C 用 SDA 傳資料、SCL 傳時脈。U8g2 負責把文字畫成像素並送往螢幕。若採全畫面緩衝，光是像素資料就需要 <strong>128 × 64 ÷ 8 = 1,024 位元組</strong>。分頁繪製能省記憶體，但同一畫面要分次繪製。</p>
+<h3>氣象數字從哪裡來？</h3>
+<p>板子將經緯度交給 <a href="https://open-meteo.com/en/docs">Open-Meteo</a>，再從回傳的 JSON 讀取指定欄位。JSON 用欄位名稱組織資料，以下用一筆假設的 <code>current</code> 資料示範。</p>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>範例值</th>
+<th>畫面上的意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>current.temperature_2m</code></td>
+<td>26.5</td>
+<td>氣溫 26.5 °C，採攝氏設定</td>
+</tr>
+<tr>
+<td><code>current.relative_humidity_2m</code></td>
+<td>72</td>
+<td>相對濕度 72%</td>
+</tr>
+<tr>
+<td><code>current.weather_code</code></td>
+<td>0</td>
+<td>依 WMO 天氣代碼表顯示「晴朗」</td>
+</tr>
+</tbody>
+</table>
+<p>這些是定位地區的氣象模型資料，無法代表教室內的實測溫濕度。即使每 10 分鐘查詢一次，氣象模型也可能仍提供同一筆資料。</p>
+</section><section id="s4"><h2>4. 步驟補充與程式架構</h2>
+<h3>開機到顯示的流程圖</h3>
+<p>以下是依需求整理的參考流程。實際呼叫順序、函式名稱與錯誤處理，請對照 agy 產生的程式。</p>
+<figure><figcaption><span>參考流程</span><button type="button" class="copy" aria-label="複製參考流程">複製</button></figcaption><pre><code>開機，初始化 OLED，連線 Wi-Fi 並顯示區網 IP
+  ↓
+啟動網站，查詢定位並取得經緯度
+  ↓
+首次查詢、每 10 分鐘或按下網頁更新按鈕
+  ↓
+查詢 Open-Meteo，檢查回應與 JSON
+  ├─ 成功 → 儲存最新氣象 → 網頁與 OLED
+  └─ 失敗 → 提示錯誤，若有舊資料則標示時間</code></pre></figure>
+<h3>從哪裡開始讀？</h3>
+<ol>
+<li><strong>找 <code>setup()</code></strong>。追蹤重開機後執行一次的初始化，圈出 OLED、Wi-Fi 和網站開始工作的地方。</li>
+<li><strong>找 <code>loop()</code> 和事件處理函式</strong>。確認程式如何接收瀏覽器請求，以及在哪裡判斷滿 10 分鐘。10 × 60 × 1,000 = <strong>600,000 毫秒</strong>。若同一迴圈也要服務網頁，長時間等待可能讓按鈕失去回應。可檢查是否用 <a href="https://docs.arduino.cc/language-reference/en/functions/time/millis/">millis()</a> 比較經過時間。</li>
+<li><strong>沿著一個值追到底</strong>。搜尋 <code>temperature_2m</code>，找出解析後寫入哪個變數，再找網頁與 OLED 分別在哪裡讀取它。若只有網頁變新，先檢查 OLED 是否重畫並送出畫面。</li>
+<li><strong>反查一次手動更新</strong>。從網頁按鈕找到請求網址，再找板子對應的處理函式。重新載入網頁可能只讀到舊值，追到實際對外查詢才知道按鈕做了什麼。</li>
+</ol>
+<h3>操作卡住時先查這裡</h3>
+<table>
+<thead>
+<tr>
+<th>現象</th>
+<th>先檢查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>終端機找不到 <code>agy</code></td>
+<td>確認已依 <a href="https://antigravity.google/docs/install/?tab=cli">Antigravity CLI 指引</a> 安裝，再重新開啟終端機。</td>
+</tr>
+<tr>
+<td>IDE 要求移動檔案</td>
+<td><a href="https://docs.arduino.cc/arduino-cli/sketch-specification/">Arduino 草稿規則</a> 要求主檔與資料夾同名，確認是 <code>iot\iot.ino</code>。</td>
+</tr>
+<tr>
+<td>OLED 黑屏</td>
+<td>核對供電、共地、I²C 位址與 <a href="https://github.com/olikraus/u8g2/wiki/u8g2setupcpp">U8g2 顯示器設定</a>。<a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html">通用 ESP32 範例</a> 使用 SDA 21、SCL 22，實際接線以板型與程式為準。</td>
+</tr>
+<tr>
+<td>有 IP 卻打不開網站</td>
+<td>核對網址、連接埠和網路隔離設定。有些校園網路會限制裝置互連。</td>
+</tr>
+<tr>
+<td>網站可開卻沒有氣象</td>
+<td>依序檢查板子能否上網、定位是否成功、經緯度是否有效、氣象請求及 JSON 解析是否成功。</td>
+</tr>
+</tbody>
+</table>
+</section><section id="s5"><h2>5. 程式碼 Review 與導讀提示詞</h2>
+<p>先讓 Agent 能讀取 <code>iot/iot.ino</code>，或貼上已遮蔽 Wi-Fi 資料的完整程式。以下四段可獨立複製。想先看全貌就從第一段開始，想追查更新問題可直接用第三段。</p>
+<h3>① 看懂核心程式與執行順序</h3>
+<figure><figcaption><span>核心程式</span><button type="button" class="copy" aria-label="複製核心程式">複製</button></figcaption><pre><code>請用繁體中文帶 Arduino 初學者閱讀 iot/iot.ino，只讀不改，隱去 Wi-Fi 帳密。
+先用一句話說明程式目的，再畫出「上電到首次顯示」與「平常持續運作」兩條流程。
+從 setup()、loop() 出發，標出哪些工作只做一次、哪些會重複、哪些由瀏覽器事件觸發。
+挑出最值得先讀的三段核心程式，逐段列出檔名、行號、簡短原碼及白話解釋，說明少了該段會看到什麼現象。
+請以實際程式為準，區分原碼可確認與需上板驗證的部分。讀不到檔案時請先向我索取，不要猜測。</code></pre></figure>
+<h3>② 理解函式分工與呼叫關係</h3>
+<figure><figcaption><span>函式分工</span><button type="button" class="copy" aria-label="複製函式分工">複製</button></figcaption><pre><code>請靜態閱讀 iot/iot.ino，用繁體中文解說，不修改檔案，不輸出帳密。
+先畫函式呼叫圖，標示網頁事件註冊與實際執行的位置，區分自訂函式和函式庫提供的功能。
+用表格整理核心函式的名稱、定義行號、呼叫者或觸發條件、參數、回傳值、讀寫的全域變數及對硬體或網路的影響。
+選一個負責更新氣象的函式，用一組標明為假設的輸入，逐步說明正常與失敗時各走哪個分支。若邏輯寫在 loop() 內，就分析該段。
+請引用實際檔名與行號，若缺少原碼請先索取，無法確認的行為請標為待查證。</code></pre></figure>
+<h3>③ 追蹤資料流與兩種更新方式</h3>
+<figure><figcaption><span>資料流</span><button type="button" class="copy" aria-label="複製資料流">複製</button></figcaption><pre><code>請只讀 iot/iot.ino，使用繁體中文，遮蔽帳密。若沒有程式請先索取。
+從「按下網頁更新按鈕」與「滿 10 分鐘」兩個起點畫出資料流，指出兩條路徑在哪裡合併，或為何分開。
+追蹤定位結果如何成為氣象查詢參數，再選溫度值一路追到網頁與 OLED。
+請用表格列出每一站的檔名與行號、實際欄位或變數、資料型別、誰寫入、誰讀取、單位及顯示格式。
+用假設值 26.5 °C 走一次，再推演 API 逾時或缺少溫度欄位時兩個畫面會顯示什麼。
+指出哪一行真正發出外部請求，如何區分「只重載網頁」和「已取得新資料」。程式沒做的步驟請明列，請勿補造。</code></pre></figure>
+<h3>④ 對照需求做 Code Review</h3>
+<figure><figcaption><span>Code Review</span><button type="button" class="copy" aria-label="複製Code Review">複製</button></figcaption><pre><code>請對照 plan.md 四點需求審查 iot/iot.ino。只做靜態審查，使用繁體中文，不修改原始檔、不揭露帳密。缺少檔案時請先索取。
+逐項列出「已實作、部分實作、未實作、待實測」及檔名、行號與證據。核對註解是否符合實際行為。
+優先檢查 Wi-Fi 斷線、API 逾時、JSON 缺欄、阻塞網頁服務、計時器回繞、手動與自動更新重疊、兩個畫面不同步及憑證外洩。
+依影響程度排序問題，每項寫出觸發條件、可觀察的症狀、最小修正建議及驗證方法。請區分確定的缺陷與可能風險。
+最後列出可在實機操作的測試表，包含操作、預期結果、觀察位置。未執行的測試請標為未測，並指出可加入查詢紀錄的行號。</code></pre></figure>
+
+</section><section id="s6"><h2>📝 提示詞歷史與變更記錄 (Prompt Archive)</h2>
+<h3>🔹 [2026-12-17 12:37:44] [Codex / GPT-6] 變更紀錄</h3>
+<ul>
+<li><strong>模型/Agent</strong>: GPT-6 / Codex /root</li>
+<li><strong>Prompt 原文</strong>:</li>
+</ul>
+<figure><figcaption><span>提示詞紀錄 1</span><button type="button" class="copy" aria-label="複製提示詞紀錄 1">複製</button></figcaption><pre><code>@workflow.md 先閱讀檔案，嘗試理解這份檔案需要你做什麼 不做什麼</code></pre></figure>
+<figure><figcaption><span>提示詞紀錄 2</span><button type="button" class="copy" aria-label="複製提示詞紀錄 2">複製</button></figcaption><pre><code>1. IOT基本功能基本不改動 2.操作步驟可以適當的補充細節，但以快速指引操作為主 3.加入agents補充的相關內容 4.提供review程式碼，並能理解核心程式 函數 資料流的prompts在最後</code></pre></figure>
+<ul>
+<li><strong>變更摘要</strong>: 保留四項功能，以佔位符代替連線資料。整理操作與驗收流程，補充技術原理、架構示意、故障排查與四組程式碼導讀提示詞，同步製作 HTML 版。</li>
+</ul>
+</section>
+</main>
+<script>
+// 開啟列印對話框，使用瀏覽器的「另存為 PDF」。
+document.querySelector('#pdf').addEventListener('click',()=>window.print());
+// 僅複製同一區塊中的純文字，保留原有換行。
+for (const button of document.querySelectorAll('.copy')) {
+  button.addEventListener('click',async()=>{
+    const code=button.closest('figure').querySelector('code');
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent='已複製';
+    } catch {
+      // 本機檔案若無剪貼簿權限，先選取內容供手動複製。
+      const range=document.createRange();
+      range.selectNodeContents(code);
+      const selection=window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent=document.execCommand('copy')?'已複製':'已選取，請手動複製';
+    }
+    setTimeout(()=>button.textContent='複製',2200);
+  });
+}
+</script>
+</body>
+</html>

@@ -1893,6 +1893,16 @@
    ],
    "category": "ec",
    "group": "codereview"
+  },
+  {
+   "title": "用 agy 開發 NodeMCU-32S 氣象網站",
+   "files": [
+    "ec/Agents_Arduino_workflow/wordflow.html",
+    "ec/Agents_Arduino_workflow/wordflow.md"
+   ],
+   "attachments": [],
+   "category": "ec",
+   "group": "flow"
   }
  ],
  "date_overrides": {
