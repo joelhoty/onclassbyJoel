@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WPA2 連線與加密示範</title>
-<meta name="claude:search" content="WPA2 個人版 Wi-Fi 連線過程的互動教學頁面。輸入密碼與網路名稱後，逐步觀看主金鑰 PMK 的 PBKDF2 運算、四向交握、連線金鑰 PTK 的產生，以及用 AES-CCMP 加密訊息，所有數值都在瀏覽器內實際計算。每一步以原料、運算、產物的格式呈現，並左右對照手機與基地台各自手上的金鑰數值，金鑰用中文功能名稱搭配縮寫（PMK、PTK、KCK、KEK、TK、GTK），點名詞可看說明。畫面是手機與基地台兩端加上中間封包動畫的分步示範，也可模擬密碼打錯的情況。">
+<meta name="claude:search" content="WPA2 個人版 Wi-Fi 連線過程的互動教學頁面。輸入密碼與網路名稱後，逐步觀看主金鑰 PMK 的 PBKDF2 運算、四向交握、連線金鑰 PTK 的產生，以及用 AES-CCMP 加密訊息，所有數值都在瀏覽器內實際計算。每一步以原料、運算、產物的格式呈現，並左右對照手機與基地台各自手上的金鑰數值，寬螢幕時左側固定顯示對照表、步驟按鈕與金鑰推導路線，右側是步驟內容；金鑰用中文功能名稱搭配縮寫（PMK、PTK、KCK、KEK、TK、GTK），點名詞可看說明。頁尾另有 WPA2 與 WPA3 在主金鑰產生方式上的文字比較。畫面是手機與基地台兩端加上中間封包動畫的分步示範，也可模擬密碼打錯的情況。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -67,6 +67,15 @@ span.t{border-style:dashed;border-color:var(--line);cursor:default}
 </section>
 
 <style>
+.cols,.side,.mainc{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (min-width:700px){
+main{max-width:1120px}
+.cols{display:grid;grid-template-columns:minmax(340px,380px) minmax(0,1fr);align-items:start}
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+}
+</style>
+<div class="cols"><div class="side">
+<style>
 .scene{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
 .node{display:flex;flex-direction:column;gap:2px}
 .node.ap{text-align:right;align-items:flex-end}
@@ -117,7 +126,7 @@ span.t{border-style:dashed;border-color:var(--line);cursor:default}
 </nav>
 
 <style>
-.map{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.map{display:flex;flex-direction:column;gap:6px}
 .map .ml{font-size:11.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .map .mr{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .map .ar{color:var(--mute);font-size:12px}
@@ -166,11 +175,11 @@ span.t{border-style:dashed;border-color:var(--line);cursor:default}
 .send button{flex:1}
 .send .s{border-color:var(--sta);color:var(--sta)}.send .a{border-color:var(--ap);color:var(--ap)}
 </style>
-<section class="card panel">
-<div class="map" id="map" aria-label="金鑰推導路線"></div>
-<div class="panel" id="panel" aria-live="polite"></div>
-</section>
+<section class="card map" id="map" aria-label="金鑰推導路線"></section>
+</div><div class="mainc">
+<section class="card panel" id="panel" aria-live="polite"></section>
 <button type="button" class="auto" id="auto">自動播放</button>
+</div></div>
 
 <style>
 .air h3{font-size:14px;font-weight:700}
@@ -185,6 +194,48 @@ span.t{border-style:dashed;border-color:var(--line);cursor:default}
 <h3>旁人在空中能錄到的內容</h3>
 <p class="sub">密碼、主金鑰、連線金鑰從頭到尾都不會出現在這裡。</p>
 <ol id="air"></ol>
+</section>
+
+<style>
+.w3 h3{font-size:16px;font-weight:700}
+.w3 .lead{margin-top:6px;font-size:14px}
+.w3 .lead small{font:400 11.5px var(--mono);color:var(--mute)}
+.cmp{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.cr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.cr .q{grid-column:1/-1;font-size:12.5px;color:var(--mute)}
+.cr .c{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.5;min-width:0}
+.cr .c b{display:block;font:500 11.5px var(--mono);color:var(--mute);margin-bottom:2px}
+.cr .c.n{border-color:var(--tk)}
+.cr .c.n b{color:var(--tk)}
+.cr .same{grid-column:1/-1;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.5}
+.w3 .ft{margin-top:12px;font-size:12.5px;color:var(--mute)}
+</style>
+<section class="card w3" aria-label="WPA2 與 WPA3 的比較">
+<h3>延伸：WPA3 把步驟 1 換成什麼</h3>
+<p class="lead">上面示範的是 WPA2 個人版。WPA3 個人版只改了「主金鑰怎麼來」這一步，改用 SAE 交握。<small>　Simultaneous Authentication of Equals</small></p>
+<div class="cmp">
+<div class="cr"><span class="q">主金鑰的原料</span>
+<div class="c"><b>WPA2</b>密碼＋網路名稱，直接算出來。</div>
+<div class="c n"><b>WPA3</b>雙方各自產生的一次性隨機值。密碼只用來確認對方身分，不直接變成金鑰。</div></div>
+<div class="cr"><span class="q">這一步空中傳了什麼</span>
+<div class="c"><b>WPA2</b>什麼都不傳，雙方各自計算。</div>
+<div class="c n"><b>WPA3</b>雙方來回交換兩輪訊息（交換值、確認值），內容都不含密碼。</div></div>
+<div class="cr"><span class="q">算出的主金鑰</span>
+<div class="c"><b>WPA2</b>同一個網路的所有裝置、每一次連線，都是同一把。</div>
+<div class="c n"><b>WPA3</b>每台裝置、每次連線都不同。</div></div>
+<div class="cr"><span class="q">什麼時候確認密碼正確</span>
+<div class="c"><b>WPA2</b>要等到四向交握的訊息 2，靠檢查碼間接確認。</div>
+<div class="c n"><b>WPA3</b>在 SAE 階段雙方就先互相確認。每次嘗試都必須和基地台實際互動，基地台可以限制次數。</div></div>
+<div class="cr"><span class="q">同網路的其他人、或密碼日後外洩</span>
+<div class="c"><b>WPA2</b>主金鑰大家都一樣，所以你的連線隱私依賴「密碼沒有外流」。</div>
+<div class="c n"><b>WPA3</b>每次連線的主金鑰獨立，過去的通訊不受影響（前向保密）。</div></div>
+<div class="cr"><span class="q">斷線通知等管理封包的保護</span>
+<div class="c"><b>WPA2</b>選用，很多裝置沒開。</div>
+<div class="c n"><b>WPA3</b>強制啟用。</div></div>
+<div class="cr"><span class="q">之後的步驟</span>
+<div class="same">兩者相同。拿到主金鑰後，都接著做四向交握、把連線金鑰切成三段、用資料金鑰做 AES-CCMP 加密。所以上面的步驟 2 到 7 在 WPA3 仍然適用。</div></div>
+</div>
+<p class="ft">這一段是文字對照，沒有實際運算；上方的數值示範只涵蓋 WPA2。</p>
 </section>
 
 <style>
