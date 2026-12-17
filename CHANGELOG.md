@@ -1,6 +1,6 @@
 # 📝 onclassbyJoel - 全站提示詞歷史與變更記錄 (CHANGELOG)
 
-> **最後更新時間**: 2026-12-17 12:41:37 (UTC+8)
+> **最後更新時間**: 2026-12-17 12:58:39 (UTC+8)
 > **使用模型**: GPT-6
 > **執行 Agent**: Codex /root
 
@@ -999,3 +999,19 @@ $code-review-for-learning 'C:\Users\User\Desktop\onclass\1112-1\1112-1.ino'
   檢查檔案更新及索引後推送
   ```
 - **變更摘要**: 確認 NodeMCU-32S 氣象網站指引的 HTML 與 Markdown 版本列於「開發流程與環境」同一條目，重建全站索引與變更記錄頁，檢查索引連結。
+
+### 🔹 [2026-12-17 12:52:36] [GPT-6 / Codex /root] 收錄 WPA2 連線與加密示範
+- **模型/Agent**: GPT-6 / Codex /root
+- **Prompt 原文**:
+  ```text
+  增加一個連結 "WPA2 連線與加密示範.html"
+  ```
+- **變更摘要**: 在 NodeMCU-32S 氣象網站指引的傳輸安全討論題加入示範連結，並將示範頁收錄於全站索引。
+
+### 🔹 [2026-12-17 12:58:39] [GPT-6 / Codex /root] 核對 IoT 資安討論與 WPA2 互動示範
+- **模型/Agent**: GPT-6 / Codex /root
+- **Prompt 原文**:
+  ```text
+  檢查檔案更新及索引後推送
+  ```
+- **變更摘要**: 核對氣象網站指引新增的六項資安討論與課堂練習，確認 Markdown 與 HTML 均連到「WPA2 連線與加密示範」，並重建全站索引與變更記錄頁。

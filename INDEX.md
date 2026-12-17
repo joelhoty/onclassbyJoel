@@ -1,6 +1,6 @@
 # 📚 onclassbyJoel - 課程筆記與專題目錄總覽 (INDEX)
 
-> **最後更新時間**: 2026-12-17 12:41:37 (UTC+8)
+> **最後更新時間**: 2026-12-17 12:58:39 (UTC+8)
 > **使用模型**: GPT-6
 > **執行 Agent**: Codex /root
 > **GitHub 儲存庫**: [joelhoty/onclassbyJoel](https://github.com/joelhoty/onclassbyJoel)
@@ -12,6 +12,7 @@
 ## 🆕 最近更新 (10 篇)
 
 * `2026-12-17` | [用 agy 開發 NodeMCU-32S 氣象網站](./ec/Agents_Arduino_workflow/wordflow.html) `📁 Agents_Arduino_workflow/` · [MD](./ec/Agents_Arduino_workflow/wordflow.md)
+* `2026-12-17` | [WPA2 連線與加密示範](./ec/Agents_Arduino_workflow/WPA2%20連線與加密示範.html) `📁 Agents_Arduino_workflow/`
 * `2026-12-15` | [LEGO EV3 輪型機器人操作前設計計畫單](./ev3/LEGO_EV3_applicaitons_sheets.html) · [MD](./ev3/LEGO_EV3_applicaitons_sheets.md)
 * `2026-12-15` | [Arduino Uno 溫濕度監測｜DHT11 感測器與 SSD1306 OLED](./ec/arduino_1/dht11.html) `📁 arduino_1/` · 📎 [dht11.ino](./ec/arduino_1/dht11/dht11.ino)、[wiring.svg](./ec/arduino_1/wiring.svg)、[reference.md](./ec/arduino_1/reference.md)、[audit_report.md](./ec/arduino_1/audit_report.md)
 * `2026-12-15` | [Fooocus 操作快速複習：從 Colab 啟動到 Civitai 模型套用](./AI/Fooocus_env_version_civitai_b06.pdf)
@@ -20,7 +21,6 @@
 * `2026-12-03` | [NodeMCU-32S × AI Agent｜古典藝術圖卡](./ec/AC_workflow_cards_classical_b01.html) · [MD](./ec/AC_workflow_cards_classical_b01.md) · 📎 [card-01.webp](./ec/AC_workflow_cards_classical_b01_assets/card-01.webp)、[card-02.webp](./ec/AC_workflow_cards_classical_b01_assets/card-02.webp)、[card-03.webp](./ec/AC_workflow_cards_classical_b01_assets/card-03.webp)、[card-04.webp](./ec/AC_workflow_cards_classical_b01_assets/card-04.webp)、[card-05.webp](./ec/AC_workflow_cards_classical_b01_assets/card-05.webp)、[card-06.webp](./ec/AC_workflow_cards_classical_b01_assets/card-06.webp)、[card-07.webp](./ec/AC_workflow_cards_classical_b01_assets/card-07.webp)、[card-08.webp](./ec/AC_workflow_cards_classical_b01_assets/card-08.webp)、[card-09.webp](./ec/AC_workflow_cards_classical_b01_assets/card-09.webp)、[card-10.webp](./ec/AC_workflow_cards_classical_b01_assets/card-10.webp)、[card-11.webp](./ec/AC_workflow_cards_classical_b01_assets/card-11.webp)、[card-12.webp](./ec/AC_workflow_cards_classical_b01_assets/card-12.webp)、[card-13.webp](./ec/AC_workflow_cards_classical_b01_assets/card-13.webp)、[card-14.webp](./ec/AC_workflow_cards_classical_b01_assets/card-14.webp)、[card-15.webp](./ec/AC_workflow_cards_classical_b01_assets/card-15.webp)
 * `2026-12-03` | [NodeMCU-32S 溫溼度與 IP 顯示｜規格與知識概念](./ec/1203-3/exp.html) `📁 1203-3/` · [MD](./ec/1203-3/ppp.md) · 📎 [prompts_1203.log](./ec/1203-3/prompts_1203.log)
 * `2026-12-03` | [程式碼導讀｜NodeMCU-32S 溫溼度與 IP 顯示](./ec/1203-3/iii/iii_explanation.html) `📁 1203-3/iii/` · 📎 [iii.ino](./ec/1203-3/iii/iii.ino)
-* `2026-12-02` | [NodeMCU-32S × AI Agent｜ImageGen 黑板教學圖卡](./ec/AC_workflow_cards_imagegen_b01.html) · 📎 [card-01.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-01.webp)、[card-02.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-02.webp)、[card-03.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-03.webp)、[card-04.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-04.webp)、[card-05.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-05.webp)、[card-06.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-06.webp)、[card-07.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-07.webp)、[card-08.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-08.webp)、[card-09.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-09.webp)、[card-10.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-10.webp)、[card-11.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-11.webp)、[card-12.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-12.webp)、[card-13.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-13.webp)、[card-14.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-14.webp)、[card-15.webp](./ec/AC_workflow_cards_imagegen_b01_assets/card-15.webp)
 
 ---
 
@@ -74,6 +74,7 @@
 
 #### 🛠️ 開發流程與環境
 * `2026-12-17` | [用 agy 開發 NodeMCU-32S 氣象網站](./ec/Agents_Arduino_workflow/wordflow.html) `📁 Agents_Arduino_workflow/` · [MD](./ec/Agents_Arduino_workflow/wordflow.md)
+* `2026-12-17` | [WPA2 連線與加密示範](./ec/Agents_Arduino_workflow/WPA2%20連線與加密示範.html) `📁 Agents_Arduino_workflow/`
 * `2026-12-15` | [用 VSCode 與 Antigravity CLI（agy）開發 NodeMCU-32S](./ec/AC_workflow_1_b04.md)
 * `2026-12-03` | [NodeMCU-32S × AI Agent｜古典藝術圖卡](./ec/AC_workflow_cards_classical_b01.html) · [MD](./ec/AC_workflow_cards_classical_b01.md) · 📎 [card-01.webp](./ec/AC_workflow_cards_classical_b01_assets/card-01.webp)、[card-02.webp](./ec/AC_workflow_cards_classical_b01_assets/card-02.webp)、[card-03.webp](./ec/AC_workflow_cards_classical_b01_assets/card-03.webp)、[card-04.webp](./ec/AC_workflow_cards_classical_b01_assets/card-04.webp)、[card-05.webp](./ec/AC_workflow_cards_classical_b01_assets/card-05.webp)、[card-06.webp](./ec/AC_workflow_cards_classical_b01_assets/card-06.webp)、[card-07.webp](./ec/AC_workflow_cards_classical_b01_assets/card-07.webp)、[card-08.webp](./ec/AC_workflow_cards_classical_b01_assets/card-08.webp)、[card-09.webp](./ec/AC_workflow_cards_classical_b01_assets/card-09.webp)、[card-10.webp](./ec/AC_workflow_cards_classical_b01_assets/card-10.webp)、[card-11.webp](./ec/AC_workflow_cards_classical_b01_assets/card-11.webp)、[card-12.webp](./ec/AC_workflow_cards_classical_b01_assets/card-12.webp)、[card-13.webp](./ec/AC_workflow_cards_classical_b01_assets/card-13.webp)、[card-14.webp](./ec/AC_workflow_cards_classical_b01_assets/card-14.webp)、[card-15.webp](./ec/AC_workflow_cards_classical_b01_assets/card-15.webp)
 * `2026-12-03` | [NodeMCU-32S 溫溼度與 IP 顯示｜規格與知識概念](./ec/1203-3/exp.html) `📁 1203-3/` · [MD](./ec/1203-3/ppp.md) · 📎 [prompts_1203.log](./ec/1203-3/prompts_1203.log)
