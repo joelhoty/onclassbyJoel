@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WPA2 連線與加密示範</title>
-<meta name="claude:search" content="WPA2 個人版 Wi-Fi 連線過程的互動教學頁面。輸入密碼與網路名稱後，逐步觀看主金鑰 PMK 的 PBKDF2 運算、四向交握、連線金鑰 PTK 的產生，以及用 AES-CCMP 加密訊息，所有數值都在瀏覽器內實際計算。每一步以原料、運算、產物的格式呈現，並左右對照手機與基地台各自手上的金鑰數值，寬螢幕時左側固定顯示對照表、步驟按鈕與金鑰推導路線，右側是步驟內容；金鑰用中文功能名稱搭配縮寫（PMK、PTK、KCK、KEK、TK、GTK），點名詞可看說明。頁尾另有 WPA2 與 WPA3 在主金鑰產生方式上的文字比較。畫面是手機與基地台兩端加上中間封包動畫的分步示範，也可模擬密碼打錯的情況。">
+<meta name="claude:search" content="WPA2 個人版 Wi-Fi 連線過程的互動教學頁面。輸入密碼與網路名稱後，逐步觀看主金鑰 PMK 的 PBKDF2 運算、四向交握、連線金鑰 PTK 的產生，以及用 AES-CCMP 加密訊息，所有數值都在瀏覽器內實際計算。每一步以原料、運算、產物的格式呈現，並左右對照手機與基地台各自手上的金鑰數值，寬螢幕時左側固定顯示對照表、步驟按鈕與金鑰推導路線，右側是步驟內容；金鑰用中文功能名稱搭配縮寫（PMK、PTK、KCK、KEK、TK、GTK），點名詞可看說明。頁尾另有 WPA2 與 WPA3 在主金鑰產生方式上的文字比較，以及共用密碼造成的兩種風險（同網路的人看得到連線、冒牌基地台）的分格動畫說明。畫面是手機與基地台兩端加上中間封包動畫的分步示範，也可模擬密碼打錯的情況。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -236,6 +236,53 @@ main{max-width:1120px}
 <div class="same">兩者相同。拿到主金鑰後，都接著做四向交握、把連線金鑰切成三段、用資料金鑰做 AES-CCMP 加密。所以上面的步驟 2 到 7 在 WPA3 仍然適用。</div></div>
 </div>
 <p class="ft">這一段是文字對照，沒有實際運算；上方的數值示範只涵蓋 WPA2。</p>
+</section>
+
+<style>
+.th h3{font-size:16px;font-weight:700}
+.th .lead{margin-top:6px;font-size:14px}
+.th .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.th .tabs button{padding:8px 6px;font-size:13.5px}
+.th .tabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.th .stage{margin-top:14px;min-height:190px}
+.ga{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:7px 6px;align-items:center}
+.ga .h{font-size:12px;font-weight:700;text-align:center;line-height:1.3}
+.ga .h.x{color:var(--bad)}
+.ga code{font-size:11px;text-align:center;color:var(--c,var(--ink));transition:opacity .5s}
+.ga code.no{opacity:.25;color:var(--mute)}
+.ga code.hit{color:var(--bad);font-weight:500}
+.ga .t{font-size:11.5px;justify-self:start}
+.gb{display:flex;flex-direction:column;gap:10px}
+.lk{display:grid;grid-template-columns:auto 1fr minmax(130px,auto);gap:8px;align-items:center;transition:opacity .5s}
+.lk .ph{font-weight:700;font-size:13px;color:var(--sta)}
+.lk .ln{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.lk .ln i{display:block;width:100%;border-top:2px dotted var(--line);transition:border-color .5s}
+.lk .ln em{font-style:normal;font-size:11.5px;color:var(--mute);text-align:center;line-height:1.3;min-height:15px}
+.lk .apb{border:1px solid var(--line);border-radius:8px;padding:7px 9px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.lk .apb b{font-size:13px}
+.lk .apb code{font-size:11px}
+.lk .apb code.k-pmk{color:var(--pmk)}
+.lk.fake .apb{border-style:dashed;border-color:var(--bad)}
+.lk.fake .apb b{color:var(--bad)}
+.lk.maybe .ln i{border-top-style:dashed;border-color:var(--mute)}
+.lk.on .ln i{border-top-style:solid;border-color:var(--bad)}
+.lk.on .ln em{color:var(--bad);font-weight:500}
+.lk.off{opacity:.35}
+.th .cap{margin-top:12px;font-size:14px;min-height:92px}
+.thnav{display:flex;gap:8px;align-items:center;margin-top:4px}
+.thnav button{padding:6px 12px;font-size:13px}
+.thnav .n{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;margin-right:auto}
+.th .fix{margin-top:12px;background:var(--bg);border-radius:8px;padding:9px 10px;font-size:13.5px;line-height:1.5}
+.th .fix b{display:block;font-size:11.5px;color:var(--mute);font-weight:500}
+</style>
+<section class="card th" id="threat" aria-label="共用密碼的風險">
+<h3>延伸：共用密碼帶來的兩個風險</h3>
+<p class="lead">兩者的根源相同：密碼只能證明「這個人知道密碼」，分辨不出「這個人是誰」。</p>
+<div class="tabs"><button type="button" data-th="a" class="on">風險一：連線不保密</button><button type="button" data-th="b">風險二：冒牌基地台</button></div>
+<div class="stage" id="thStage"></div>
+<p class="cap" id="thCap" aria-live="polite"></p>
+<div class="thnav"><span class="n" id="thN">第 1／4 格</span><button type="button" data-thact="prev">上一格</button><button type="button" data-thact="next">下一格</button><button type="button" data-thact="play">播放</button></div>
+<div class="fix" id="thFix"></div>
 </section>
 
 <style>
@@ -653,12 +700,54 @@ function render(){
   var st=S.step,d='';for(var i=0;i<N;i++)d+='<i'+(i<=st?' class="on"':'')+'></i>';
   $('dots').innerHTML=d;$('stepN').textContent='步驟 '+(st+1)+'／'+N;
   $('prev').disabled=st===0;$('next').disabled=!S.valid||st===N-1||(st===3&&!S.ok);
-  scene();map();panel();air();
+  scene();map();panel();air();threat();
 }
 function go(n){if(n<0||n>=N)return;if(n>3&&!S.ok)n=3;S.step=n;$('tip').hidden=true;render()}
 function stopAuto(){clearInterval(autoT);autoT=null;$('auto').textContent='自動播放'}
 function recalc(){stopAuto();compute();S.played=false;S.step=0;render()}
 
+var TH={k:'a',f:0,t:null};
+var THC={a:['同一個網路裡，每個知道密碼的人手上都是同一組密碼。這裡多了一位「同網路的另一人」，可能是室友、同事，或咖啡廳裡的其他客人。',
+'主金鑰只由密碼和網路名稱決定，所以三方算出的主金鑰完全相同。',
+'手機和基地台交握時，隨機數 A、B 是明文傳送，訊號範圍內的人都收得到。',
+'連線金鑰的原料是主金鑰、兩個隨機數和雙方 MAC 位址。另一人全部都有，所以能得到同一把連線金鑰與資料金鑰，你的加密對他不再保密。'],
+b:['有人架了一台同名的基地台。他知道密碼，所以手上的主金鑰和真的那台一模一樣。',
+'手機只認網路名稱。兩台名稱相同，手機分不出哪台是真的，通常會挑訊號比較強的那台。',
+'手機和冒牌基地台交握。訊息 3 的檢查碼只能證明「對方知道密碼」，而它確實知道，所以驗證通過。',
+'連線建立，加密也正常運作，只是加密的對象是冒牌基地台。手機的流量都會先經過它。']};
+var THF={a:'<b>WPA3 個人版怎麼處理</b>主金鑰改成每次連線當場協商，另一人就算知道密碼也拿不到，這條路在第 2 格就斷了。',
+b:'<b>WPA3 個人版怎麼處理</b>沒有解決，因為它仍是共用密碼。要靠企業版的伺服器憑證、SAE-PK，或每台裝置各自一組密碼。'};
+function threat(){
+  if(!S.valid||!S.pmkA)return;
+  var f=TH.f,h='',sh=function(b){return W.hex(b).slice(0,8)+'…'},nm=esc(S.ssid);
+  if(TH.k==='a'){
+    var R=[['pw',0,'"'+esc(S.pw)+'"'],['pmk',1,sh(S.pmkA)],['an',2,sh(S.anonce)],['sn',2,sh(S.snonce)],['ptk',3,sh(S.ptkA.all)],['tk',3,sh(S.ptkA.tk)]];
+    h='<div class="ga"><span></span><span class="h cS">手機</span><span class="h cA">基地台</span><span class="h x">同網路的<br>另一人</span>';
+    R.forEach(function(r){var on=f>=r[1],c='<code class="k-'+r[0]+(on?'':' no')+'">'+(on?r[2]:'—')+'</code>';
+      h+=T(r[0],'',1)+c+c+'<code class="k-'+r[0]+(on?'':' no')+(on&&r[1]===f&&f>0?' hit':'')+'">'+(on?r[2]:'—')+'</code>'});
+    h+='</div>';
+  }else{
+    var ap=function(cls,st,name,msg){return '<div class="lk '+cls+' '+st+'"><span class="ph">手機</span><span class="ln"><i></i><em>'+msg+'</em></span>'+
+      '<div class="apb"><b>'+name+'</b><code>名稱 "'+nm+'"</code><code class="k-pmk">主金鑰 '+sh(S.pmkA)+'</code></div></div>'};
+    h='<div class="gb">'+ap('real',['','maybe','off','off'][f],'真正的基地台',['','同名，分不出來','',''][f])+
+      ap('fake',['','maybe','on','on'][f],'冒牌基地台',['','同名，分不出來','交握：檢查碼相符 ✓','手機的流量經過這裡'][f])+'</div>';
+  }
+  $('thStage').innerHTML=h;$('thCap').textContent=THC[TH.k][f];$('thFix').innerHTML=THF[TH.k];
+  $('thN').textContent='第 '+(f+1)+'／4 格';
+  var bs=$('threat').querySelectorAll('[data-th]');for(var i=0;i<bs.length;i++)bs[i].className=bs[i].dataset.th===TH.k?'on':'';
+  $('threat').querySelector('[data-thact=prev]').disabled=f===0;$('threat').querySelector('[data-thact=next]').disabled=f===3;
+  $('threat').querySelector('[data-thact=play]').textContent=TH.t?'停止':'播放';
+}
+function thStop(){clearInterval(TH.t);TH.t=null}
+$('threat').addEventListener('click',function(e){
+  var a=e.target.closest('[data-th]'),b=e.target.closest('[data-thact]');
+  if(a){thStop();TH.k=a.dataset.th;TH.f=0;threat();return}
+  if(!b)return;
+  if(b.dataset.thact==='play'){
+    if(TH.t){thStop();threat();return}
+    TH.f=0;TH.t=setInterval(function(){if(TH.f>=3){thStop();threat();return}TH.f++;threat()},reduce?1200:3200);threat();return}
+  thStop();TH.f=Math.max(0,Math.min(3,TH.f+(b.dataset.thact==='next'?1:-1)));threat();
+});
 $('prev').onclick=function(){stopAuto();go(S.step-1)};
 $('next').onclick=function(){stopAuto();go(S.step+1)};
 $('auto').onclick=function(){
