@@ -1912,6 +1912,152 @@
    "attachments": [],
    "category": "ec",
    "group": "flow"
+  },
+  {
+   "title": "機器學習基本概念入門（24 頁互動版）",
+   "files": [
+    "AI/ML/機器學習基本概念（24頁互動版）/機器學習基本概念.html",
+    "AI/ML/機器學習基本概念（24頁互動版）/機器學習基本概念.md"
+   ],
+   "attachments": [
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/可編輯教材.zip",
+     "title": "可編輯教材.zip"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/build.py",
+     "title": "build.py"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/使用說明.txt",
+     "title": "使用說明.txt"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/clusters.svg",
+     "title": "clusters.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/cover.png",
+     "title": "cover.png"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/cycle.svg",
+     "title": "cycle.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/decision.svg",
+     "title": "decision.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/feedback.svg",
+     "title": "feedback.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/fit.svg",
+     "title": "fit.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/gradient.svg",
+     "title": "gradient.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/groups.svg",
+     "title": "groups.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/icon0.svg",
+     "title": "icon0.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/icon1.svg",
+     "title": "icon1.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/icon2.svg",
+     "title": "icon2.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/kmeans.svg",
+     "title": "kmeans.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/labels.svg",
+     "title": "labels.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/learning.svg",
+     "title": "learning.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/lesson.js",
+     "title": "lesson.js"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/line.svg",
+     "title": "line.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/loss.svg",
+     "title": "loss.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/matrix.svg",
+     "title": "matrix.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/maze.svg",
+     "title": "maze.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/network.svg",
+     "title": "network.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/params.svg",
+     "title": "params.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/quiz.svg",
+     "title": "quiz.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/regression.svg",
+     "title": "regression.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/rules.svg",
+     "title": "rules.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/sets.svg",
+     "title": "sets.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/split.svg",
+     "title": "split.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/supervised.svg",
+     "title": "supervised.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/tree.svg",
+     "title": "tree.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/trend.svg",
+     "title": "trend.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/unlabeled.svg",
+     "title": "unlabeled.svg"
+    },
+    {
+     "path": "AI/ML/機器學習基本概念（24頁互動版）/assets/封面提示詞.txt",
+     "title": "封面提示詞.txt"
+    }
+   ],
+   "category": "AI"
   }
  ],
  "date_overrides": {
