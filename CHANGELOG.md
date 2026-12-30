@@ -1,6 +1,6 @@
 # 📝 onclassbyJoel - 全站提示詞歷史與變更記錄 (CHANGELOG)
 
-> **最後更新時間**: 2026-12-30 10:01:20 (UTC+8)
+> **最後更新時間**: 2026-12-30 12:00:00 (UTC+8)
 > **使用模型**: Claude Opus 5.6
 > **執行 Agent**: Claude Code
 
@@ -1072,3 +1072,11 @@ $code-review-for-learning 'C:\Users\User\Desktop\onclass\1112-1\1112-1.ino'
   更新索引後 commit 並 push
   ```
 - **變更摘要**: 在 `AI/ML/` 新增兩份互動示範（HTML 與 Markdown）：K-means 分群（咖啡店 60 位會員，含手肘點與輪廓係數動畫）、線性回歸（40 天氣溫與冰飲銷量，含梯度下降、最小平方法、R²，以及與數學課二元一次方程式的比較），並重建全站索引與變更記錄頁。
+
+### 🔹 [2026-12-30 12:00:00] [Claude Opus 5.6 / Claude Code] 收錄 K-means 與線性回歸完全指南
+- **模型/Agent**: Claude Opus 5.6 / Claude Code
+- **Prompt 原文**:
+  ```text
+  更新索引後 commit 並 push
+  ```
+- **變更摘要**: 將 `AI/ML/` 新增的兩份兩階段互動教材 `k-means-complete.html`（初級分章動畫與 120 筆商業數據分群）、`linear-regression-complete.html`（初級 1D 動畫與進階 2D 等高線實驗室）照原樣收錄，並重建全站索引與變更記錄頁。

@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>線性回歸完全指南：從初級 1D 動畫到進階 2D 實戰模擬</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+
+      --point: #2563eb;
+      --point-soft: #eff6ff;
+      --point-border: #bfdbfe;
+
+      --line: #ea580c;
+      --line-soft: #fff7ed;
+      --line-border: #fed7aa;
+
+      --gd: #059669;
+      --gd-soft: #ecfdf5;
+      --gd-border: #a7f3d0;
+
+      --resid: #f43f5e;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --violet-border: #ddd6fe;
+
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Sticky Bar with 2-Stage Switcher */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .stage-switcher {
+      display: inline-flex;
+      background: #eef2f6;
+      padding: 4px;
+      border-radius: 11px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .stage-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .stage-tab:hover { color: var(--ink); }
+
+    .stage-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+
+    .stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 22px 64px;
+    }
+
+    .view[hidden] { display: none !important; }
+
+    /* Shared Typography & Cards */
+    .page-head { margin-bottom: 16px; }
+    .page-head h1 {
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .page-head .lede {
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 72ch;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: #94a3b8; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn-dark:hover { background: #1e293b; border-color: #1e293b; }
+
+    .btn-primary { background: var(--point); border-color: var(--point); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+
+    .btn-accent { background: var(--line); border-color: var(--line); color: #fff; }
+    .btn-accent:hover { background: #c2410c; border-color: #c2410c; }
+
+    select {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* ============================================================
+       STAGE 1: Guided Beginner Storytelling (1D Bowl + Step-by-Step)
+       ============================================================ */
+    .chapters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chapters button {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .chapters button:hover { border-color: var(--ink); color: var(--ink); }
+
+    .chapters button[aria-current="step"] {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .caption-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--line);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      min-height: 7.8rem;
+      box-shadow: var(--shadow);
+    }
+
+    .caption-box h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--ink);
+    }
+
+    .caption-box p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      max-width: 78ch;
+      margin-bottom: 6px;
+    }
+
+    .formula-inline {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      margin-top: 6px;
+      line-height: 2.1;
+      overflow-x: auto;
+      color: var(--ink);
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      text-align: center;
+      vertical-align: middle;
+      line-height: 1.35;
+      margin: 0 5px;
+      font-size: 0.88rem;
+    }
+    .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 6px 2px; }
+    .frac > span:last-child { padding: 2px 6px 0; }
+
+    .hl { color: var(--line); font-weight: 700; }
+    .hg { color: var(--gd); font-weight: 700; }
+    .hb { color: var(--point); font-weight: 700; }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    .tile span { display: block; font-size: 0.78rem; color: var(--subtle); font-weight: 600; }
+    .tile b {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .s1-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 860px) { .s1-stage { grid-template-columns: 1fr; } }
+
+    .s1-right { display: flex; flex-direction: column; gap: 12px; }
+
+    figure.chart-fig {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    figure.chart-fig[hidden] { display: none; }
+
+    #s1Plot { width: 100%; height: 390px; display: block; }
+    #s1Aux { width: 100%; height: 245px; display: block; }
+
+    figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 0.78rem;
+      color: var(--subtle);
+      margin-top: 8px;
+    }
+
+    .sw { display: inline-block; vertical-align: middle; margin-right: 5px; width: 10px; height: 10px; }
+    .sw.dot { border-radius: 50%; }
+    .sw.ln { width: 16px; height: 3px; border-radius: 2px; }
+    .sw.bar { width: 3px; height: 12px; border-radius: 1px; }
+
+    .side-table-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    .side-table-box[hidden] { display: none; }
+    .side-table-box h3 { font-size: 0.85rem; color: var(--subtle); margin-bottom: 6px; font-weight: 700; }
+
+    table.mini-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.mini-tbl th, table.mini-tbl td {
+      text-align: right;
+      padding: 4px 7px;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+    }
+    table.mini-tbl th {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      color: var(--subtle);
+      font-weight: 600;
+      border-bottom-color: var(--border);
+    }
+    table.mini-tbl tr.cur td { background: #eff6ff; color: var(--ink); font-weight: 700; }
+    table.mini-tbl tfoot td { font-weight: 700; border-bottom: none; padding-top: 6px; }
+    table.mini-tbl tfoot tr.sum td { border-top: 2px solid var(--ink); }
+    table.mini-tbl td.lab { font-family: var(--font-sans); text-align: left; color: var(--subtle); font-weight: 500; }
+
+    /* Playback Bar */
+    .s1-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .ctrl-grp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ctrl-grp label { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+    #s1Scrub { flex: 1 1 200px; accent-color: var(--line); min-width: 140px; cursor: pointer; }
+
+    /* Stage 1 Reading Article (Below Stage — Editorial Style) */
+    .read-article {
+      margin-top: 26px;
+      padding-top: 26px;
+      border-top: 2px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .read-article h2 {
+      font-size: 1.32rem;
+      font-weight: 700;
+      margin-top: 8px;
+      color: var(--ink);
+    }
+
+    .read-article h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--ink);
+    }
+
+    .read-article p, .read-article li { max-width: 74ch; color: var(--muted); font-size: 0.95rem; }
+    .read-article ul, .read-article ol { padding-left: 1.35em; display: flex; flex-direction: column; gap: 5px; }
+
+    .plain-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gd);
+      border-radius: 0 10px 10px 0;
+      padding: 13px 17px;
+      max-width: 74ch;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .plain-box b.t { color: var(--gd); }
+
+    .eq-box {
+      font-family: var(--font-mono);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 16px;
+      max-width: 74ch;
+      overflow-x: auto;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .try-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--point);
+      border-radius: 0 10px 10px 0;
+      padding: 12px 16px;
+      max-width: 74ch;
+    }
+
+    .try-bar input {
+      font: inherit;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      width: 84px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .cmp-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      max-width: 860px;
+    }
+
+    table.cmp-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    table.cmp-tbl th, table.cmp-tbl td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+      color: var(--muted);
+    }
+    table.cmp-tbl th { color: var(--subtle); font-size: 0.8rem; border-bottom-color: var(--border); }
+    table.cmp-tbl td.num { font-family: var(--font-mono); text-align: right; white-space: nowrap; color: var(--ink); }
+    table.cmp-tbl th.num { text-align: right; }
+    table.cmp-tbl tr:last-child td { border-bottom: none; }
+
+    .example-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 14px;
+    }
+
+    .ex-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ex-card h4 { font-size: 0.96rem; color: var(--ink); }
+    .ex-card small { font-size: 0.78rem; color: var(--subtle); }
+    .ex-card .eqs { font-family: var(--font-mono); color: var(--line); font-weight: 700; font-size: 0.92rem; }
+    .ex-card p { font-size: 0.86rem; color: var(--muted); }
+
+    /* Bridge CTA to Stage 2 */
+    .bridge-cta {
+      margin-top: 12px;
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+      border: 1px solid var(--point-border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .bridge-cta h3 { font-size: 1.08rem; color: var(--ink); margin-bottom: 4px; }
+    .bridge-cta p { font-size: 0.9rem; color: var(--muted); max-width: 64ch; }
+
+    /* ============================================================
+       STAGE 2: Advanced 2D Interactive Lab (w & b Together)
+       ============================================================ */
+    .bridge-intro {
+      background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
+      border: 1px solid var(--point-border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 0.91rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 1060px) { .cases-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .cases-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .case-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-sans);
+      transition: all 0.14s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .case-card:hover { border-color: var(--point-border); background: #fafcff; }
+    .case-card.active { border-color: var(--point); background: var(--point-soft); }
+    .case-card .ct { font-size: 0.87rem; font-weight: 700; color: var(--ink); }
+    .case-card .cs { font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
+
+    .preset-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .preset-pill {
+      font-size: 0.81rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .preset-pill:hover { background: var(--point-soft); border-color: var(--point-border); color: var(--point); }
+    .preset-pill.active { background: var(--point); border-color: var(--point); color: #fff; }
+
+    .alert-banner {
+      display: none;
+      padding: 11px 15px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.89rem;
+      font-weight: 500;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .alert-banner.show { display: flex; }
+    .alert-banner.danger { background: var(--danger-soft); border: 1px solid var(--danger-border); color: #991b1b; }
+    .alert-banner.success { background: var(--gd-soft); border: 1px solid var(--gd-border); color: #065f46; }
+
+    .s2-controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .s2-ctrl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 900px) { .sliders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .sliders-grid { grid-template-columns: 1fr; } }
+
+    .slider-item { display: flex; flex-direction: column; gap: 4px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.82rem; }
+    .slider-head .name { font-weight: 600; color: var(--muted); }
+    .slider-head .val { font-family: var(--font-mono); font-weight: 700; color: var(--point); }
+    .slider-hint { font-size: 0.73rem; color: var(--subtle); }
+    input[type="range"] { width: 100%; accent-color: var(--point); cursor: pointer; }
+
+    .toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .s2-viz {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 980px) { .s2-viz { grid-template-columns: 1fr; } }
+
+    .s2-right { display: flex; flex-direction: column; gap: 14px; }
+    .canvas-wrap { position: relative; width: 100%; }
+
+    #s2Scatter { width: 100%; height: 470px; display: block; border-radius: 8px; cursor: crosshair; }
+    #s2Contour { width: 100%; height: 230px; display: block; border-radius: 8px; cursor: pointer; }
+    #s2Loss { width: 100%; height: 175px; display: block; border-radius: 8px; }
+
+    .viz-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .viz-title { font-size: 0.94rem; font-weight: 700; color: var(--ink); }
+    .viz-sub { font-size: 0.76rem; color: var(--subtle); }
+
+    .predictor-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);
+      border: 1px solid var(--violet-border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .predictor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 860px) { .predictor-grid { grid-template-columns: 1fr; } }
+
+    .pred-box {
+      background: #fff;
+      border: 1px solid var(--violet-border);
+      border-radius: 10px;
+      padding: 13px 16px;
+    }
+    .pred-big { font-family: var(--font-mono); font-size: 1.38rem; font-weight: 800; color: var(--violet); margin: 2px 0; }
+    .pred-calc { font-family: var(--font-mono); font-size: 0.8rem; color: var(--subtle); }
+    .pred-insight { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.87rem; color: var(--ink); }
+
+    details.data-details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+    details.data-details summary {
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .table-wrap { max-height: 320px; overflow: auto; margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; }
+
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 6px 9px;
+      border-radius: 7px;
+      line-height: 1.45;
+      display: none;
+      z-index: 15;
+      white-space: nowrap;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--subtle);
+      font-size: 0.82rem;
+      margin-top: 44px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-icon">ŷ</span>
+        <span>線性回歸完全指南</span>
+      </a>
+      <div class="stage-switcher" role="tablist" aria-label="學習階段切換">
+        <button class="stage-tab active" id="tabStage1" role="tab" aria-selected="true">
+          <span class="stage-dot" style="background:#10b981"></span>
+          第一階段：初級入門（分章 1D 動畫）
+        </button>
+        <button class="stage-tab" id="tabStage2" role="tab" aria-selected="false">
+          <span class="stage-dot" style="background:#3b82f6"></span>
+          第二階段：進階實戰（2D 模擬實驗室）
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- ============================================================
+         STAGE 1: BEGINNER GUIDED LESSON (1D Bowl, Progressive Chapters)
+         ============================================================ -->
+    <section class="view" id="viewStage1">
+      <div class="page-head">
+        <h1>第一階段（初級入門）：一次只懂一件事，搞定斜率 a 與截距 b</h1>
+        <p class="lede">
+          同時調整「斜率」和「截距」對初學者太容易混亂！我們先用 <strong>8 筆外送訂單</strong>，把問題拆成兩步：<strong>先用公式算好斜率 a 固定住，再專心調整高度（截距 b）</strong>，用一條直覺的 1D 碗狀曲線徹底看懂梯度下降！
+        </p>
+      </div>
+
+      <!-- Chapter Pills -->
+      <nav class="chapters" id="s1Chapters" aria-label="初級章節">
+        <button type="button" data-ch="0" aria-current="step">1 認識 8 筆資料</button>
+        <button type="button" data-ch="1">2 先固定斜率 a</button>
+        <button type="button" data-ch="2">3 找高度 b（1D 碗狀線）</button>
+        <button type="button" data-ch="3">4 梯度下降 ＆ 學習率</button>
+        <button type="button" data-ch="4">5 預測與總結</button>
+      </nav>
+
+      <!-- Live Story Caption -->
+      <section class="caption-box" aria-live="polite">
+        <h2 id="s1CapTitle">第 1 章　先看 8 筆外送紀錄</h2>
+        <div id="s1CapBody"></div>
+      </section>
+
+      <!-- 4 Clean Metric Tiles -->
+      <section class="tiles">
+        <div class="tile"><span>斜率 a（每公里多幾分鐘）</span><b id="s1T0">—</b></div>
+        <div class="tile"><span>截距 b（基本備餐時間）</span><b id="s1T1">—</b></div>
+        <div class="tile"><span>SSE（誤差平方總和）</span><b id="s1T2">—</b></div>
+        <div class="tile"><span>MSE（平均每筆誤差平方）</span><b id="s1T3">—</b></div>
+      </section>
+
+      <!-- Stage 1 Main Charts + Progressive Table -->
+      <section class="s1-stage">
+        <figure class="chart-fig">
+          <canvas id="s1Plot"></canvas>
+          <figcaption>
+            <span><i class="sw dot" style="background:var(--point)"></i>8 筆歷史訂單 (距離, 時間)</span>
+            <span><i class="sw ln" style="background:var(--line)"></i>目前的預測直線</span>
+            <span><i class="sw bar" style="background:var(--resid)"></i>殘差（猜錯距離）</span>
+          </figcaption>
+        </figure>
+
+        <div class="s1-right">
+          <figure class="chart-fig" id="s1AuxFig" hidden>
+            <canvas id="s1Aux"></canvas>
+            <figcaption>
+              <span><i class="sw ln" style="background:var(--line)"></i>每個高度 b 對應的 MSE（1D 碗）</span>
+              <span><i class="sw dot" style="background:var(--gd)"></i>梯度下降位置與切線坡度</span>
+            </figcaption>
+          </figure>
+          <div class="side-table-box" id="s1SideBox" hidden></div>
+        </div>
+      </section>
+
+      <!-- Playback Controls -->
+      <section class="s1-controls">
+        <div class="ctrl-grp">
+          <button type="button" id="s1Play" class="btn btn-dark">⏸ 暫停</button>
+          <button type="button" id="s1Prev" class="btn">⏮ 上一步</button>
+          <button type="button" id="s1Next" class="btn">⏭ 下一步</button>
+          <button type="button" id="s1Restart" class="btn">↺ 從頭播放</button>
+        </div>
+        <input type="range" id="s1Scrub" min="0" max="1000" value="0" aria-label="動畫進度條" />
+        <div class="ctrl-grp">
+          <label for="s1Speed">速度</label>
+          <select id="s1Speed">
+            <option value="0.6">0.6 倍</option>
+            <option value="1" selected>1 倍</option>
+            <option value="2">2 倍</option>
+          </select>
+        </div>
+        <div class="ctrl-grp">
+          <label for="s1Eta">學習率 η</label>
+          <select id="s1Eta">
+            <option value="0.1">0.1（走得慢）</option>
+            <option value="0.3" selected>0.3（剛剛好）</option>
+            <option value="0.9">0.9（左右來回跳）</option>
+            <option value="1.05">1.05（跨過頭發散！）</option>
+          </select>
+        </div>
+        <button type="button" id="s1Regen" class="btn">🎲 換一組 8 筆資料</button>
+      </section>
+
+      <!-- Below-the-Stage Concise Reference Reading -->
+      <article class="read-article">
+        <h2>白話複習：線性回歸到底在做什麼？</h2>
+        <div class="plain-box">
+          <p><b class="t">一句話白話說</b>　在一堆散開的歷史紀錄裡，畫出一條最貼近大家的直線，以後就拿這條線去猜還沒發生過的答案。</p>
+          <p>以剛才的 8 筆外送紀錄為例：我們希望學出「<strong>送達時間 ＝ 每公里耗時 (a) × 距離 (x) ＋ 基本備餐時間 (b)</strong>」，讓任何新訂單都能快速算出預估分鐘數。</p>
+        </div>
+
+        <div class="eq-box">y = a · x + b + 誤差</div>
+        <ul>
+          <li><strong>斜率 a（決定線有多斜）</strong>：x 每增加 1，y 平均會跟著變多少。像外送每多 1 公里多花約 4 分鐘。</li>
+          <li><strong>截距 b（決定線放多高）</strong>：x 等於 0 時的基本起跳值。就算距離 0 公里，廚房做餐也要先花約 10 分鐘。</li>
+          <li><strong>殘差（猜錯多少）</strong>：真實答案 y 減掉直線預測值，也就是圖上每一條紅色垂直短線的長度。</li>
+        </ul>
+
+        <!-- Interactive Quick Predictor -->
+        <div class="try-bar">
+          <label for="s1PredX"><strong>🔮 拿剛學出的直線試猜一筆新訂單：</strong>距離 x =</label>
+          <input type="number" id="s1PredX" value="5.5" step="0.5" />
+          <span>公里 → 預估時間 ≈ <b id="s1PredY" style="font-family:var(--font-mono);color:var(--point);font-size:1.05rem;">—</b> 分鐘</span>
+          <small id="s1PredNote" style="color:var(--subtle);"></small>
+        </div>
+
+        <h2>SSE、MSE、RMSE 差在哪？為什麼梯度下降愛用 MSE？</h2>
+        <p>三種指標都是把所有點的「猜錯距離（殘差）」整理成一個分數，而且找到的**最佳直線完全一樣**，只差在用途不同：</p>
+        <div class="cmp-wrap">
+          <table class="cmp-tbl">
+            <thead>
+              <tr><th>指標</th><th>怎麼算（白話）</th><th>目前最佳線數值</th><th>什麼時候用？</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>SSE</strong></td>
+                <td>把每個點猜錯距離的平方<strong>全部加起來</strong></td>
+                <td class="num" id="s1ValSse">—</td>
+                <td>同一份資料比哪條線好、推導公式或算 R² 時用。</td>
+              </tr>
+              <tr>
+                <td><strong>MSE</strong></td>
+                <td>SSE 再<strong>除以資料筆數 N</strong>（取平均）</td>
+                <td class="num" id="s1ValMse">—</td>
+                <td><strong>梯度下降最常用！</strong>資料從 8 筆變 8000 筆時，步伐大小不會暴增。</td>
+              </tr>
+              <tr>
+                <td><strong>RMSE</strong></td>
+                <td>把 MSE <strong>開根號</strong>，還原回原本單位</td>
+                <td class="num" id="s1ValRmse">—</td>
+                <td>向主管或客人報告準確度（例如「平均誤差約 ±1.5 分鐘」）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>實算給你看：為什麼梯度下降用 MSE，不用 SSE？</h3>
+        <p>
+          因為 SSE 是 MSE 的 N 倍（這裡 N = 8），它的碗壁陡 8 倍、梯度也大 8 倍！用剛才同一組資料、同樣從 <span id="s1CmpB0" style="font-family:var(--font-mono);font-weight:700;">—</span> 出發、同樣設學習率 <strong>η = 0.3</strong>，跨出第一步的差別一目了然：
+        </p>
+        <div class="cmp-wrap">
+          <table class="cmp-tbl">
+            <thead>
+              <tr><th>當作誤差分數</th><th class="num">梯度（坡度）</th><th class="num">跨出步伐</th><th class="num">下一步的 b</th><th>發生了什麼事？</th></tr>
+            </thead>
+            <tbody id="s1GdCmpBody"></tbody>
+          </table>
+        </div>
+
+        <h2>生活中的常見應用案例</h2>
+        <div class="example-cards">
+          <div class="ex-card">
+            <h4>🛵 外送時間預估</h4>
+            <small>x：距離（公里）｜ y：送達時間（分鐘）</small>
+            <span class="eqs">y = 4x + 10</span>
+            <p>基本備餐 10 分鐘，每多 1 公里平均多花 4 分鐘。外送 App 就是靠類似模型估計抵達時間。</p>
+          </div>
+          <div class="ex-card">
+            <h4>🏠 房價粗估行情</h4>
+            <small>x：坪數 ｜ y：總價（萬元）</small>
+            <span class="eqs">y = 45x + 300</span>
+            <p>每多 1 坪平均多 45 萬，截距 300 萬可視為地段與公設基本底價。</p>
+          </div>
+          <div class="ex-card">
+            <h4>📣 廣告費與營業額</h4>
+            <small>x：廣告費（萬元）｜ y：營收（萬元）</small>
+            <span class="eqs">y = 8.5x + 14</span>
+            <p>不投廣告也有 14 萬自然流量營收；每多投 1 萬廣告平均能多帶回 8.5 萬營收。</p>
+          </div>
+          <div class="ex-card">
+            <h4>🌡️ 感測器電壓校正</h4>
+            <small>x：輸出電壓（V）｜ y：溫度（°C）</small>
+            <span class="eqs">y = 100x − 50</span>
+            <p>實務上量幾組已知溫度與電壓做線性回歸，就能校正每顆感測器專屬的換算公式。</p>
+          </div>
+        </div>
+
+        <!-- Seamless Transition CTA to Stage 2 -->
+        <div class="bridge-cta">
+          <div>
+            <h3>✅ 看懂 1D 碗狀曲線、斜率與截距了嗎？進階挑戰在這裡！</h3>
+            <p>
+              真實機器學習通常<strong>不會先套公式固定斜率</strong>，而是讓電腦同時在 2D 空間裡一起找斜率 w 和截距 b。進入第二階段，你可以親眼看到「1D 碗怎麼升級成 2D 等高線山谷」、體驗離群值拉偏直線，並玩 5 個真實商業案例！
+            </p>
+          </div>
+          <button type="button" id="goStage2Btn" class="btn btn-primary" style="padding:11px 18px;font-size:0.93rem;">
+            🚀 進入第二階段：2D 進階實戰實驗室 →
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================================================
+         STAGE 2: ADVANCED 2D INTERACTIVE LAB (w & b Together + Scenarios)
+         ============================================================ -->
+    <section class="view" id="viewStage2" hidden>
+      <div class="page-head">
+        <h1>第二階段（進階實戰）：斜率 w ＆ 截距 b 同時訓練（2D 等高線實驗室）</h1>
+        <p class="lede">
+          現在拿掉「先固定斜率」的輔助輪！把斜率 <strong>w</strong> 和截距 <strong>b</strong> 一起交給梯度下降同時學習，觀察 1D 碗狀曲線如何立體化成 <strong>2D 等高線山谷</strong>，並親手操作真實商業模擬與異常點干擾。
+        </p>
+      </div>
+
+      <div class="bridge-intro">
+        <span><strong>🔗 跟第一階段的連結：</strong>剛剛只有截距 b 在動，所以誤差是一條「U 字線」；現在 w 與 b <strong>兩個參數一起動</strong>，誤差變成一個立體大碗，從正上方俯視就是右上的<strong>等高線地形圖</strong>（顏色越淺越接近碗底）！</span>
+        <button type="button" id="backStage1Btn" class="btn" style="font-size:0.8rem;padding:5px 11px;">← 回到第一階段複習 1D 動畫</button>
+      </div>
+
+      <!-- 5 Real-World Scenarios -->
+      <div class="cases-grid" id="s2CasesGrid">
+        <button class="case-card active" data-sc="delivery">
+          <span class="ct">🛵 外送時間預估</span>
+          <span class="cs">距離(km) → 送達時間(分)</span>
+        </button>
+        <button class="case-card" data-sc="study">
+          <span class="ct">📚 讀書與分數</span>
+          <span class="cs">每日讀書(時) → 考試分數</span>
+        </button>
+        <button class="case-card" data-sc="ad">
+          <span class="ct">📣 電商廣告投報</span>
+          <span class="cs">廣告費(萬) → 單月營收(萬)</span>
+        </button>
+        <button class="case-card" data-sc="salary">
+          <span class="ct">💼 年資與月薪</span>
+          <span class="cs">工作年資(年) → 月薪(萬)</span>
+        </button>
+        <button class="case-card" data-sc="power">
+          <span class="ct">⚡ 升溫耗電（已置中）</span>
+          <span class="cs">溫差(°C) → 用電增減（圓形碗！）</span>
+        </button>
+      </div>
+
+      <!-- Quick Phenomenon Experiments -->
+      <div class="preset-bar">
+        <span style="font-size:0.83rem;font-weight:700;color:var(--muted);margin-right:4px;">🧪 一鍵體驗進階現象：</span>
+        <button class="preset-pill active" data-preset="ideal">🎯 正常 2D 收斂</button>
+        <button class="preset-pill" data-preset="slow">🐢 學習率太小</button>
+        <button class="preset-pill" data-preset="diverge">💥 學習率過大爆走</button>
+        <button class="preset-pill" data-preset="outlier">⚠️ 加入離群值（看線被拉歪）</button>
+        <button class="preset-pill" data-preset="centered">🧭 特徵置中（斜峽谷變正圓碗！）</button>
+      </div>
+
+      <!-- Alert Banner -->
+      <div id="s2Alert" class="alert-banner" role="status">
+        <span id="s2AlertText"></span>
+        <button type="button" id="s2AlertFix" class="btn" style="padding:4px 10px;font-size:0.8rem;">調回安全學習率並重來</button>
+      </div>
+
+      <!-- KPI Tiles -->
+      <section class="tiles">
+        <div class="tile"><span id="s2StatusLbl">已訓練回合 (Epoch)</span><b id="s2KpiEp">0</b></div>
+        <div class="tile"><span>目前學到的規則 ŷ = wx + b</span><b id="s2KpiEq" style="font-size:1.05rem;">—</b></div>
+        <div class="tile"><span>平均誤差 MSE（理論最低 <span id="s2KpiMseOpt" style="display:inline;font-family:var(--font-mono);">—</span>）</span><b id="s2KpiMse">—</b></div>
+        <div class="tile"><span>解釋力評分 R²（滿分 100%）</span><b id="s2KpiR2">—</b></div>
+      </section>
+
+      <!-- Controls -->
+      <div class="s2-controls">
+        <div class="s2-ctrl-top">
+          <div class="ctrl-grp">
+            <button type="button" id="s2Play" class="btn btn-primary">▶ 開始 2D 訓練</button>
+            <button type="button" id="s2Step" class="btn">⏭ 走一步 (+1)</button>
+            <button type="button" id="s2Reset" class="btn">↺ 歸零重練</button>
+            <button type="button" id="s2Regen" class="btn">🎲 換一批資料</button>
+          </div>
+          <span id="s2StoryText" style="font-size:0.84rem;color:var(--muted);font-weight:500;">—</span>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="slider-item">
+            <div class="slider-head"><span class="name">學習率 η</span><span class="val" id="s2LrVal">0.040</span></div>
+            <input id="s2Lr" type="range" min="0.002" max="0.18" step="0.001" value="0.040" />
+            <span class="slider-hint" id="s2LrHint">安全上限：—</span>
+          </div>
+          <div class="slider-item">
+            <div class="slider-head"><span class="name">訓練速度</span><span class="val" id="s2SpdVal">中速</span></div>
+            <input id="s2Spd" type="range" min="1" max="10" step="1" value="5" />
+            <span class="slider-hint">調慢可看清楚等高線每一步</span>
+          </div>
+          <div class="slider-item">
+            <div class="slider-head"><span class="name">資料筆數 N</span><span class="val" id="s2CntVal">16 筆</span></div>
+            <input id="s2Cnt" type="range" min="8" max="36" step="1" value="16" />
+            <span class="slider-hint">也可在散佈圖左鍵點擊加點</span>
+          </div>
+          <div class="slider-item">
+            <div class="slider-head"><span class="name">隨機雜訊 σ</span><span class="val" id="s2NoiseVal">2.6</span></div>
+            <input id="s2Noise" type="range" min="0" max="12" step="0.2" value="2.6" />
+            <span class="slider-hint">現實干擾越多，最低誤差越高</span>
+          </div>
+        </div>
+
+        <div class="toggles-row">
+          <label class="toggle-pill"><input type="checkbox" id="s2TogResid" checked />殘差線</label>
+          <label class="toggle-pill"><input type="checkbox" id="s2TogSq" checked />誤差紅方塊 (e²)</label>
+          <label class="toggle-pill"><input type="checkbox" id="s2TogOls" checked />綠色標準答案 (OLS)</label>
+          <label class="toggle-pill"><input type="checkbox" id="s2TogPin" checked />紫色新情境預測點 ◆</label>
+        </div>
+      </div>
+
+      <!-- 3-Chart Synchronized Stage -->
+      <section class="s2-viz">
+        <div class="panel">
+          <div class="viz-head">
+            <span class="viz-title">📈 散佈圖與 2D 擬合動畫</span>
+            <span class="viz-sub">左鍵點擊可加離群點 ｜ 右鍵點資料點可刪除</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="s2Scatter"></canvas>
+            <div id="s2Tooltip" class="tooltip"></div>
+          </div>
+        </div>
+
+        <div class="s2-right">
+          <div class="panel">
+            <div class="viz-head">
+              <span class="viz-title">🗺️ 2D 誤差等高線（點擊可換出發起點）</span>
+              <span class="viz-sub">淺綠 = 碗底最佳解 (w*, b*)</span>
+            </div>
+            <canvas id="s2Contour"></canvas>
+          </div>
+
+          <div class="panel">
+            <div class="viz-head">
+              <span class="viz-title">📉 MSE 誤差隨回合下降曲線</span>
+              <span class="viz-sub">綠虛線 = 理論最低誤差</span>
+            </div>
+            <canvas id="s2Loss"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Real-World Predictor -->
+      <section class="predictor-card">
+        <div class="viz-head" style="margin-bottom:10px;">
+          <span class="viz-title">🔮 實際應用試算（連動上方紫色菱形 ◆）</span>
+          <span class="viz-sub" style="color:var(--violet);font-weight:600;">邊訓練邊看預測結果怎麼從離譜變準！</span>
+        </div>
+        <div class="predictor-grid">
+          <div class="slider-item">
+            <div class="slider-head">
+              <span class="name" id="s2PredLbl">輸入新條件：</span>
+              <span class="val" id="s2PredInVal" style="color:var(--violet);font-size:1rem;">3.0 公里</span>
+            </div>
+            <input id="s2PredSlider" type="range" min="0.5" max="5.4" step="0.1" value="3.0" style="accent-color:#7c3aed;" />
+            <span class="slider-hint">左右拖動滑桿，試算這條線對任意新情況的預估答案。</span>
+          </div>
+          <div class="pred-box">
+            <div style="font-size:0.79rem;color:var(--subtle);font-weight:600;" id="s2PredTitle">模型預估結果：</div>
+            <div class="pred-big" id="s2PredOut">—</div>
+            <div class="pred-calc" id="s2PredCalc">—</div>
+            <div class="pred-insight" id="s2PredInsight">—</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Expandable Data & Gradient Table -->
+      <details class="data-details">
+        <summary>📋 展開查看：逐筆模擬數據、殘差與即時梯度計算明細（含 CSV 複製）</summary>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;">
+          <span id="s2GradSummary" style="font-family:var(--font-mono);font-size:0.82rem;color:var(--muted);">—</span>
+          <button type="button" id="s2CopyCsv" class="btn" style="padding:5px 10px;font-size:0.8rem;">📋 複製 CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="mini-tbl">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th id="s2ThX">x</th>
+                <th id="s2ThY">y</th>
+                <th>預測 ŷ</th>
+                <th>殘差 e</th>
+                <th>誤差平方 e²</th>
+              </tr>
+            </thead>
+            <tbody id="s2TableBody"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <footer>
+      線性回歸完全指南（初級 1D 劇情導覽 ＋ 進階 2D 實戰實驗室）· 純前端離線單檔版
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // Shared Utilities
+      // ============================================================
+      const $ = (id) => document.getElementById(id);
+      const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const fmt = (n, d = 2) => (!Number.isFinite(n) ? '∞' : (Math.abs(n) >= 1e6 ? n.toExponential(2) : n.toFixed(d)));
+      const fmtSigned = (n, d = 2) => (!Number.isFinite(n) ? '+ ∞' : (n >= 0 ? '+ ' : '− ') + Math.abs(n).toFixed(d));
+      const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+
+      function setupHiDPI(canvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(100, Math.round(rect.width));
+        const h = Math.max(80, Math.round(rect.height));
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function randNorm(rng) {
+        let u = 0, v = 0;
+        while (u === 0) u = rng();
+        while (v === 0) v = rng();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      }
+
+      // ============================================================
+      // Top-Level Stage Switcher
+      // ============================================================
+      let activeStage = 1;
+
+      function switchStage(stageNum) {
+        activeStage = stageNum;
+        $('viewStage1').hidden = stageNum !== 1;
+        $('viewStage2').hidden = stageNum !== 2;
+
+        $('tabStage1').classList.toggle('active', stageNum === 1);
+        $('tabStage1').setAttribute('aria-selected', String(stageNum === 1));
+        $('tabStage2').classList.toggle('active', stageNum === 2);
+        $('tabStage2').setAttribute('aria-selected', String(stageNum === 2));
+
+        // Pause the inactive stage so resources stay tidy
+        if (stageNum === 1) {
+          S2.pause();
+          requestAnimationFrame(() => S1.render());
+        } else {
+          S1.pause();
+          requestAnimationFrame(() => S2.syncUI(true));
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      $('tabStage1').addEventListener('click', () => switchStage(1));
+      $('tabStage2').addEventListener('click', () => switchStage(2));
+      $('goStage2Btn').addEventListener('click', () => switchStage(2));
+      $('backStage1Btn').addEventListener('click', () => switchStage(1));
+
+      // ============================================================
+      // STAGE 1 MODULE: Beginner 5-Chapter Guided 1D Storytelling
+      // ============================================================
+      const S1 = (() => {
+        const N = 8, K = 10;
+        // 11 timeline steps mapped across 5 chapters (0..4)
+        const STEP_DEFS = [
+          { dur: 4500, ch: 0 }, // 0: Points pop in
+          { dur: 4500, ch: 1 }, // 1: Mean point (x̄, ȳ)
+          { dur: 11000, ch: 1 }, // 2: Point-by-point rectangles
+          { dur: 6500, ch: 1 }, // 3: Slope formula & line tilt
+          { dur: 5500, ch: 2 }, // 4: Fix slope a, place low b, show residuals
+          { dur: 8500, ch: 2 }, // 5: Sweep b low->high, draw 1D MSE bowl
+          { dur: 5000, ch: 2 }, // 6: Slide back to bowl bottom b*
+          { dur: 6000, ch: 3 }, // 7: Drop GD ball at b0 + tangent slope
+          { dur: 14000, ch: 3 }, // 8: 10 steps of GD animation
+          { dur: 5500, ch: 3 }, // 9: GD result summary
+          { dur: 5500, ch: 4 }  // 10: Final summary & predict
+        ];
+
+        const START = [];
+        let TOTAL = 0;
+        for (const s of STEP_DEFS) { START.push(TOTAL); TOTAL += s.dur; }
+
+        let seed = 42;
+        let eta = 0.3;
+        let speed = 1;
+        let T = 0;
+        let playing = true;
+        let lastKey = '';
+        let D = {};
+
+        const mse = (b) => D.mseMin + (b - D.bs) * (b - D.bs);
+        const grad = (b) => 2 * (b - D.bs);
+
+        function locate(t) {
+          const ct = clamp(t, 0, TOTAL);
+          for (let i = STEP_DEFS.length - 1; i >= 0; i--) {
+            if (ct >= START[i]) {
+              return { s: i, p: clamp((ct - START[i]) / STEP_DEFS[i].dur) };
+            }
+          }
+          return { s: 0, p: 0 };
+        }
+
+        function gdPos(p) {
+          const q = p * K;
+          const k = Math.min(K - 1, Math.floor(q));
+          const f = q - k;
+          const b = lerp(D.gd[k], D.gd[k + 1], ease(clamp((f - 0.38) / 0.62)));
+          const shown = Math.min(K, Math.floor(q + 0.001));
+          return { k, f, b, shown };
+        }
+
+        function bAt(s, p) {
+          if (s < 4) return null;
+          if (s === 4) return D.bLo;
+          if (s === 5) return lerp(D.bLo, D.bHi, p);
+          if (s === 6) return lerp(D.bHi, D.bs, ease(clamp(p * 1.5)));
+          if (s === 7) return D.b0;
+          if (s === 8) return gdPos(p).b;
+          if (s === 9) return D.gd[K];
+          return D.bs;
+        }
+
+        function rebuild() {
+          const rng = mulberry32(seed);
+          const xs = [], ys = [];
+          // 8 delivery orders: x = 1..8 km, true time ≈ 4x + 10 min
+          for (let i = 1; i <= N; i++) {
+            xs.push(i);
+            ys.push(Math.round((4 * i + 10 + randNorm(rng) * 1.7) * 10) / 10);
+          }
+          const xm = xs.reduce((a, v) => a + v, 0) / N;
+          const ym = ys.reduce((a, v) => a + v, 0) / N;
+          const dx = xs.map((x) => x - xm);
+          const dy = ys.map((y) => y - ym);
+          const pxy = dx.map((v, i) => v * dy[i]);
+          const pxx = dx.map((v) => v * v);
+          const Sxy = pxy.reduce((a, v) => a + v, 0);
+          const Sxx = pxx.reduce((a, v) => a + v, 0);
+          const a = Sxy / Sxx;
+          const bs = ym - a * xm;
+          const mseMin = xs.reduce((acc, x, i) => acc + Math.pow(ys[i] - a * x - bs, 2), 0) / N;
+
+          const b0 = Math.round(bs - 4);
+          const gd = [b0];
+          for (let k = 0; k < K; k++) gd.push(gd[k] - eta * (2 * (gd[k] - bs)));
+
+          D = {
+            xs, ys, xm, ym, dx, dy, pxy, pxx, Sxy, Sxx, a, bs, mseMin,
+            b0, bLo: bs - 4.5, bHi: bs + 4.5,
+            yMax: Math.ceil((Math.max(...ys) + 6) / 5) * 5,
+            gd
+          };
+
+          // Populate static reading comparison tables
+          $('s1ValSse').textContent = fmt(mseMin * N, 2);
+          $('s1ValMse').textContent = fmt(mseMin, 2);
+          $('s1ValRmse').textContent = `± ${fmt(Math.sqrt(mseMin), 2)} 分鐘`;
+
+          const gM = grad(b0);
+          const gS = gM * N;
+          const nM = b0 - 0.3 * gM;
+          const nS = b0 - 0.3 * gS;
+          $('s1CmpB0').textContent = `b = ${b0}`;
+          $('s1GdCmpBody').innerHTML = `
+            <tr>
+              <td><strong style="color:var(--gd)">MSE（平均）</strong></td>
+              <td class="num">${fmt(gM, 2)}</td>
+              <td class="num">${fmt(-0.3 * gM, 2)}</td>
+              <td class="num"><strong>${fmt(nM, 2)}</strong></td>
+              <td>往碗底 ${fmt(bs, 2)} 穩穩前進！距離從 ${fmt(Math.abs(b0 - bs), 2)} 縮短到 <strong>${fmt(Math.abs(nM - bs), 2)}</strong></td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--danger)">SSE（總和）</strong></td>
+              <td class="num">${fmt(gS, 2)}</td>
+              <td class="num">${fmt(-0.3 * gS, 2)}</td>
+              <td class="num"><strong style="color:var(--danger)">${fmt(nS, 2)}</strong></td>
+              <td>直接飛過碗底！距離反而變成 <strong>${fmt(Math.abs(nS - bs), 2)}</strong>（比原本更遠，接著爆炸發散）</td>
+            </tr>
+          `;
+
+          updatePredict();
+          lastKey = '';
+          render();
+        }
+
+        function updatePredict() {
+          const v = parseFloat($('s1PredX').value);
+          if (!Number.isFinite(v) || D.a === undefined) {
+            $('s1PredY').textContent = '—';
+            $('s1PredNote').textContent = '請輸入數字';
+            return;
+          }
+          const y = D.a * v + D.bs;
+          $('s1PredY').textContent = fmt(y, 1);
+          $('s1PredNote').textContent = (v < 1 || v > N)
+            ? `⚠️ ${v} 公里超出歷史資料 1～${N} 公里範圍（外推），僅供粗估參考`
+            : `（算式：${fmt(D.a, 2)} × ${v} ${fmtSigned(D.bs, 2)}）`;
+        }
+
+        function getCaption(s, p) {
+          const a = fmt(D.a, 2), bs = fmt(D.bs, 2);
+          switch (s) {
+            case 0:
+              return ['第 1 章　先看 8 筆外送訂單紀錄',
+                `<p>假設我們收集了 8 筆過去的外送資料（距離 1～8 公里、實際送達分鐘數）。我們的目標是找出一條規則直線 <strong>y = a·x + b</strong>，拆成兩步：<strong>先算斜率 a，再找高度 b</strong>。</p>`];
+            case 1:
+              return ['第 2 章　先算斜率 a：第一步找出全體平均點',
+                `<p>把 8 筆距離和時間各自取平均，兩條灰色虛線的交點就是「大家的正中央」。最貼近大家的直線一定會穿過這個中心點！</p>
+                <div class="formula-inline">平均距離 x̄ = <span class="hb">${fmt(D.xm, 1)} 公里</span>　｜　平均時間 ȳ = <span class="hb">${fmt(D.ym, 1)} 分鐘</span></div>`];
+            case 2: {
+              const i = Math.min(N - 1, Math.floor(p * N));
+              return ['第 2 章　逐點比較：離中心偏右、偏上多少？',
+                `<p>對每一筆訂單算兩件事：比平均遠多少（x − x̄）、比平均久多少（y − ȳ），相乘就是圖上的<strong>長方形面積</strong>。點落在右上或左下時面積為正，代表「越遠確實越久」。</p>
+                <div class="formula-inline">第 ${i + 1} 筆：(${fmt(D.dx[i], 1)}) × (${fmt(D.dy[i], 1)}) = <span class="hl">${fmt(D.pxy[i], 2)}</span>　｜　(${fmt(D.dx[i], 1)})² = ${fmt(D.pxx[i], 2)}</div>`];
+            }
+            case 3:
+              return ['第 2 章　斜率 a 算出來了！先把它固定住',
+                `<p>把右表最後兩欄合計相除，就得到最佳斜率 <strong>a = ${a}</strong>（每多騎 1 公里平均多花 ${a} 分鐘）。從現在起<strong>斜率不再變動</strong>，接下來只剩一個簡單問題：線要放多高？</p>
+                <div class="formula-inline">a = ${frac('Σ(x − x̄)(y − ȳ)', 'Σ(x − x̄)²')} = ${frac(fmt(D.Sxy, 1), fmt(D.Sxx, 1))} = <span class="hl">${a}</span></div>`];
+            case 4:
+              return ['第 3 章　只調截距 b（直線高度），看誤差怎麼算',
+                `<p>斜率固定為 ${a}，現在先隨便把線放在偏低的高度 <strong>b = ${fmt(D.bLo, 1)}</strong>。紅色垂直短線是每筆猜錯的距離（殘差），把每個紅線平方加總叫 <strong>SSE</strong>，除以 8 取平均叫 <strong>MSE</strong>。</p>`];
+            case 5: {
+              const bCur = bAt(s, p);
+              return ['第 3 章　把線從低掃到高：親眼看「1D 大碗」畫出來！',
+                `<p>慢慢把高度 b 往上抬，同時看右圖：一開始線太低誤差很大，靠近資料點時誤差降到最低，太高又變大——MSE 隨 b 變化剛好畫出一個平滑的 <strong>U 字形大碗</strong>！</p>
+                <div class="formula-inline">目前高度 b = <span class="hl">${fmt(bCur, 2)}</span>　→　MSE = <span class="hl">${fmt(mse(bCur), 2)}</span></div>`];
+            }
+            case 6:
+              return ['第 3 章　碗底就是最準的高度 b*',
+                `<p>碗底對應的高度 <strong>b* = ${bs} 分鐘</strong>，就是誤差最小的位置！但真實 AI 有上百萬個參數，沒辦法這樣從頭掃到尾——下一章看電腦怎麼靠「梯度下降」自己找到碗底。</p>`];
+            case 7:
+              return ['第 4 章　梯度下降：蒙眼感受碗壁坡度（切線）',
+                `<p>讓電腦從隨便一個高度 <strong>b₀ = ${D.b0}</strong> 出發。綠色的切線就是腳底的<strong>坡度（梯度 = ${fmt(grad(D.b0), 2)}）</strong>：左邊碗壁往右下斜（梯度是負的），所以公式減去負數，就會往右（往碗底）跨出一步！</p>
+                <div class="formula-inline">新 b = 舊 b − <span class="hg">學習率 η (${eta})</span> × <span class="hg">梯度</span></div>`];
+            case 8: {
+              const gp = gdPos(p);
+              const bk = D.gd[gp.k];
+              const gVal = grad(bk);
+              return [`第 4 章　一步步往碗底前進（學習率 η = ${eta}）`,
+                `<p>盯著右圖的綠球！越靠近碗底坡度越平（梯度變小），所以步伐會自動縮小煞車。你也可以在下方切換不同學習率（試試 <strong>0.9 來回跳</strong> 或 <strong>1.05 發散</strong>）！</p>
+                <div class="formula-inline">第 ${gp.k + 1} 步：${fmt(bk, 2)} − ${eta} × (${fmt(gVal, 2)}) = <span class="hg">${fmt(D.gd[gp.k + 1], 2)}</span></div>`];
+            }
+            case 9: {
+              const endB = D.gd[K];
+              const diverged = Math.abs(endB - D.bs) > Math.abs(D.b0 - D.bs);
+              return ['第 4 章　走完 10 步的結果',
+                diverged
+                  ? `<p style="color:var(--danger)"><strong>💥 發散爆走了！</strong>因為學習率 η = ${eta} 超過了 1.0，每一步都跨過碗底跳到對面更高的山坡上！請把下方學習率調回 0.3 再看一次。</p>`
+                  : `<p>經過 10 步後停在 <strong>b = ${fmt(endB, 2)}</strong>（標準碗底是 ${bs}）。${eta <= 0.15 ? '學習率 0.1 很穩但走得比較慢，還沒完全到底。' : (eta >= 0.85 ? '學習率 0.9 雖然最後會收斂，但一路左右來回震盪！' : '學習率 0.3 既快又穩，已經精準停在碗底！')}</p>`];
+            }
+            default:
+              return ['第 5 章　完成！拿到完整規則直線',
+                `<p>我們一步步找到了這 8 筆外送紀錄的最佳直線：<strong>送達時間 = ${a} × 距離 + ${bs} 分鐘</strong>！往下滑可以輸入任意距離試算預測，或點按鈕進入「第二階段：2D 雙參數同時訓練」。</p>`];
+          }
+        }
+
+        function drawPlot(s, p, b) {
+          const { ctx, w, h } = setupHiDPI($('s1Plot'));
+          const pad = { l: 48, r: 18, t: 16, b: 38 };
+          const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+          const xMin = 0, xMax = N + 1, yMin = 0, yMax = D.yMax;
+          const px = (x) => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+          const py = (y) => pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+          ctx.clearRect(0, 0, w, h);
+
+          // Grid
+          ctx.strokeStyle = '#f1f5f9';
+          ctx.lineWidth = 1;
+          ctx.font = '11px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#64748b';
+          for (let x = 0; x <= xMax; x++) {
+            ctx.beginPath(); ctx.moveTo(px(x), pad.t); ctx.lineTo(px(x), pad.t + ph); ctx.stroke();
+            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+            ctx.fillText(String(x), px(x), pad.t + ph + 6);
+          }
+          for (let y = 0; y <= yMax; y += 10) {
+            ctx.beginPath(); ctx.moveTo(pad.l, py(y)); ctx.lineTo(pad.l + pw, py(y)); ctx.stroke();
+            ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+            ctx.fillText(String(y), pad.l - 7, py(y));
+          }
+
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+          ctx.font = '600 11px "Noto Sans TC", sans-serif';
+          ctx.fillStyle = '#475569';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+          ctx.fillText('外送距離 x (公里)', pad.l + pw / 2, h - 2);
+
+          ctx.save();
+          ctx.translate(13, pad.t + ph / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          ctx.fillText('送達時間 y (分鐘)', 0, 0);
+          ctx.restore();
+
+          ctx.save();
+          ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+          // Ch 2 rectangles: (x - x̄)(y - ȳ)
+          if (s === 2 || s === 3) {
+            const cur = s === 2 ? Math.min(N - 1, Math.floor(p * N)) : N - 1;
+            const fade = s === 3 ? 1 - clamp(p * 2.5) : 1;
+            for (let i = 0; i <= cur; i++) {
+              const col = D.pxy[i] >= 0 ? '#2563eb' : '#ea580c';
+              const x0 = px(D.xm), y0 = py(D.ym), x1 = px(D.xs[i]), y1 = py(D.ys[i]);
+              ctx.fillStyle = col;
+              ctx.globalAlpha = (s === 2 && i === cur ? 0.28 : 0.08) * fade;
+              ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
+              ctx.globalAlpha = (s === 2 && i === cur ? 0.85 : 0.28) * fade;
+              ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+              ctx.strokeRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
+            }
+            ctx.globalAlpha = 1;
+          }
+
+          // Mean crosshairs in Ch 2
+          if (s >= 1 && s <= 3) {
+            ctx.globalAlpha = s === 1 ? clamp(p * 2.5) : 1;
+            ctx.strokeStyle = '#94a3b8';
+            ctx.setLineDash([5, 5]); ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(px(D.xm), pad.t); ctx.lineTo(px(D.xm), pad.t + ph);
+            ctx.moveTo(pad.l, py(D.ym)); ctx.lineTo(pad.l + pw, py(D.ym));
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 1;
+          }
+
+          // Residual bars when b is active
+          if (s >= 4 && b !== null && Number.isFinite(b)) {
+            ctx.globalAlpha = s === 4 ? clamp(p * 2) : 1;
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < N; i++) {
+              ctx.beginPath();
+              ctx.moveTo(px(D.xs[i]), py(D.ys[i]));
+              ctx.lineTo(px(D.xs[i]), py(D.a * D.xs[i] + b));
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+          }
+
+          // Regression line
+          if (s >= 3) {
+            let sl = D.a, ic = b;
+            if (s === 3) {
+              sl = D.a * ease(clamp(p * 1.4));
+              ic = D.ym - sl * D.xm;
+            }
+            if (Number.isFinite(ic)) {
+              ctx.strokeStyle = '#ea580c';
+              ctx.lineWidth = 2.8;
+              ctx.beginPath();
+              ctx.moveTo(px(xMin), py(sl * xMin + ic));
+              ctx.lineTo(px(xMax), py(sl * xMax + ic));
+              ctx.stroke();
+            }
+          }
+
+          // 8 data points
+          const cnt = s === 0 ? Math.ceil(p * 1.15 * N - 1e-9) : N;
+          const cur = s === 2 ? Math.min(N - 1, Math.floor(p * N)) : -1;
+          for (let i = 0; i < Math.min(N, cnt); i++) {
+            const pop = s === 0 ? clamp(p * 1.15 * N - i) : 1;
+            const r = 5.6 * (0.4 + 0.6 * pop);
+            ctx.beginPath();
+            ctx.arc(px(D.xs[i]), py(D.ys[i]), r, 0, Math.PI * 2);
+            ctx.fillStyle = '#2563eb'; ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+            if (i === cur) {
+              ctx.beginPath();
+              ctx.arc(px(D.xs[i]), py(D.ys[i]), 10, 0, Math.PI * 2);
+              ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+            }
+          }
+
+          // Mean center diamond in Ch 2
+          if (s >= 1 && s <= 3) {
+            ctx.globalAlpha = s === 1 ? clamp(p * 2.5) : 1;
+            ctx.save();
+            ctx.translate(px(D.xm), py(D.ym));
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(-5, -5, 10, 10);
+            ctx.restore();
+            ctx.globalAlpha = 1;
+          }
+
+          ctx.restore();
+        }
+
+        function drawAuxBowl(s, p, b) {
+          const fig = $('s1AuxFig');
+          if (s < 4) { fig.hidden = true; return; }
+          fig.hidden = false;
+
+          const { ctx, w, h } = setupHiDPI($('s1Aux'));
+          const pad = { l: 46, r: 16, t: 18, b: 34 };
+          const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+          const bLo = D.bLo, bHi = D.bHi;
+          const yTop = Math.ceil((D.mseMin + 21) / 5) * 5;
+          const px = (v) => pad.l + ((v - bLo) / (bHi - bLo)) * pw;
+          const py = (v) => pad.t + ph - (v / yTop) * ph;
+
+          ctx.clearRect(0, 0, w, h);
+
+          ctx.strokeStyle = '#f1f5f9';
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#64748b';
+          for (let i = 0; i <= 4; i++) {
+            const v = (i / 4) * yTop;
+            ctx.beginPath(); ctx.moveTo(pad.l, py(v)); ctx.lineTo(pad.l + pw, py(v)); ctx.stroke();
+            ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+            ctx.fillText(v.toFixed(0), pad.l - 6, py(v));
+          }
+          for (let i = 0; i <= 4; i++) {
+            const bv = lerp(bLo, bHi, i / 4);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+            ctx.fillText(bv.toFixed(1), px(bv), pad.t + ph + 5);
+          }
+
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+          ctx.font = '600 11px "Noto Sans TC", sans-serif';
+          ctx.fillStyle = '#475569';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+          ctx.fillText('截距 b（直線高度）', pad.l + pw / 2, h - 1);
+
+          ctx.save();
+          ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+          // Draw 1D MSE Parabola (swept in step 5)
+          const upto = s === 4 ? bLo : (s === 5 ? b : bHi);
+          if (upto > bLo) {
+            ctx.strokeStyle = '#ea580c';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+              const v = lerp(bLo, upto, i / 120);
+              if (i === 0) ctx.moveTo(px(v), py(mse(v))); else ctx.lineTo(px(v), py(mse(v)));
+            }
+            ctx.stroke();
+          }
+
+          // Bowl bottom reference line
+          if (s >= 6) {
+            ctx.globalAlpha = s === 6 ? clamp(p * 1.6 - 0.5) : 1;
+            ctx.strokeStyle = '#94a3b8';
+            ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(px(D.bs), pad.t); ctx.lineTo(px(D.bs), pad.t + ph); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#059669';
+            ctx.font = '700 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+            ctx.fillText(`碗底 b* = ${fmt(D.bs, 2)}`, px(D.bs) + 6, pad.t + 4);
+            ctx.globalAlpha = 1;
+          }
+
+          // GD trail & tangent line
+          if (s >= 7 && s <= 9) {
+            const upK = s === 7 ? 0 : (s === 8 ? gdPos(p).shown : K);
+            ctx.strokeStyle = 'rgba(5, 150, 105, 0.65)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            for (let k = 0; k <= upK; k++) {
+              const gx = px(D.gd[k]), gy = py(mse(D.gd[k]));
+              if (k === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+            }
+            if (s === 8 && Number.isFinite(b)) ctx.lineTo(px(b), py(mse(b)));
+            ctx.stroke();
+
+            for (let k = 0; k <= upK; k++) {
+              ctx.beginPath();
+              ctx.arc(px(D.gd[k]), py(mse(D.gd[k])), 3.5, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(5, 150, 105, 0.6)'; ctx.fill();
+            }
+
+            // Tangent line at current b
+            if (s !== 9 && Number.isFinite(b)) {
+              const m = grad(b), y0 = mse(b);
+              const hw = 1.1 / Math.sqrt(1 + (m * m) / 9) + 0.3;
+              ctx.strokeStyle = '#059669';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(px(b - hw), py(y0 - m * hw));
+              ctx.lineTo(px(b + hw), py(y0 + m * hw));
+              ctx.stroke();
+            }
+          }
+
+          // Current ball on the bowl
+          if (b !== null && Number.isFinite(b)) {
+            ctx.beginPath();
+            ctx.arc(px(b), py(mse(b)), 6.8, 0, Math.PI * 2);
+            ctx.fillStyle = s >= 7 && s <= 9 ? '#059669' : '#ea580c';
+            ctx.fill();
+            ctx.lineWidth = 2.2; ctx.strokeStyle = '#fff'; ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+
+        function updateSideTable(s, p) {
+          const box = $('s1SideBox');
+          const vis = (on) => (on ? '' : ' style="visibility:hidden"');
+          if (s <= 3) {
+            const cnt = s === 0 ? Math.min(N, Math.ceil(p * 1.15 * N - 1e-9)) : N;
+            const cur = s === 2 ? Math.min(N - 1, Math.floor(p * N)) : -1;
+            let h = '<h3>逐筆斜率計算表</h3><table class="mini-tbl"><thead><tr><th>距離 x</th><th>時間 y</th><th>x − x̄</th><th>y − ȳ</th><th>兩者相乘</th><th>(x − x̄)²</th></tr></thead><tbody>';
+            for (let i = 0; i < N; i++) {
+              const a = vis(i < cnt);
+              const d = vis(s >= 3 || (s === 2 && i <= cur));
+              h += `<tr${i === cur ? ' class="cur"' : ''}><td${a}>${D.xs[i]}</td><td${a}>${fmt(D.ys[i], 1)}</td><td${d}>${fmt(D.dx[i], 1)}</td><td${d}>${fmt(D.dy[i], 1)}</td><td${d}>${fmt(D.pxy[i], 1)}</td><td${d}>${fmt(D.pxx[i], 1)}</td></tr>`;
+            }
+            h += `</tbody><tfoot><tr${vis(s >= 1)}><td>x̄=${fmt(D.xm, 1)}</td><td>ȳ=${fmt(D.ym, 1)}</td><td class="lab" colspan="4">← 平均中心點</td></tr><tr class="sum"${vis(s === 3 && p > 0.15)}><td class="lab" colspan="4">總計（相除即斜率 a）</td><td>${fmt(D.Sxy, 1)}</td><td>${fmt(D.Sxx, 1)}</td></tr></tfoot></table>`;
+            box.innerHTML = h;
+            box.hidden = false;
+          } else if (s >= 7 && s <= 9) {
+            const up = s === 7 ? 0 : (s === 8 ? gdPos(p).shown : K);
+            let h = `<h3>梯度下降每一步紀錄（η = ${eta}）</h3><table class="mini-tbl"><thead><tr><th>步數</th><th>高度 b</th><th>坡度 (梯度)</th><th>MSE</th></tr></thead><tbody>`;
+            for (let k = 0; k <= K; k++) {
+              h += `<tr${s === 8 && k === up ? ' class="cur"' : ''}${vis(k <= up)}><td>${k}</td><td>${fmt(D.gd[k], 2)}</td><td>${fmt(grad(D.gd[k]), 2)}</td><td>${fmt(mse(D.gd[k]), 2)}</td></tr>`;
+            }
+            box.innerHTML = h + '</tbody></table>';
+            box.hidden = false;
+          } else {
+            box.hidden = true;
+          }
+        }
+
+        function render() {
+          if (activeStage !== 1 || !D.xs) return;
+          const { s, p } = locate(T);
+          const b = bAt(s, p);
+
+          // Update chapters highlight
+          const ch = STEP_DEFS[s].ch;
+          $('s1Chapters').querySelectorAll('button').forEach((btn) => {
+            if (parseInt(btn.dataset.ch, 10) === ch) btn.setAttribute('aria-current', 'step');
+            else btn.removeAttribute('aria-current');
+          });
+
+          // Caption
+          const [title, body] = getCaption(s, p);
+          $('s1CapTitle').textContent = title;
+          $('s1CapBody').innerHTML = body;
+
+          // Tiles
+          $('s1T0').textContent = (s > 3 || (s === 3 && p > 0.5)) ? fmt(D.a, 2) : '—';
+          $('s1T1').textContent = b === null ? '—' : fmt(b, 2);
+          $('s1T2').textContent = b === null ? '—' : fmt(mse(b) * N, 2);
+          $('s1T3').textContent = b === null ? '—' : fmt(mse(b), 2);
+
+          // Scrub bar
+          $('s1Scrub').value = String(Math.round((T / TOTAL) * 1000));
+
+          // Charts
+          drawPlot(s, p, b);
+          drawAuxBowl(s, p, b);
+
+          // Only rebuild side table DOM when discrete key changes
+          const cnt = s === 0 ? Math.min(N, Math.ceil(p * 1.15 * N - 1e-9)) : N;
+          const cur = s === 2 ? Math.min(N - 1, Math.floor(p * N)) : -1;
+          const gk = s === 8 ? gdPos(p).shown : -1;
+          const key = `${s}|${cnt}|${cur}|${s === 3 && p > 0.15}|${gk}|${eta}|${seed}`;
+          if (key !== lastKey) {
+            lastKey = key;
+            updateSideTable(s, p);
+          }
+        }
+
+        function setPlay(val) {
+          playing = val;
+          $('s1Play').textContent = playing ? '⏸ 暫停' : '▶ 播放';
+        }
+
+        function seek(t, playState) {
+          T = clamp(t, 0, TOTAL);
+          if (playState !== undefined) setPlay(playState);
+          render();
+        }
+
+        // Bindings
+        $('s1Play').addEventListener('click', () => {
+          if (T >= TOTAL) seek(0, true); else setPlay(!playing);
+        });
+        $('s1Prev').addEventListener('click', () => {
+          const { s, p } = locate(T);
+          seek(START[p > 0.15 || s === 0 ? s : s - 1]);
+        });
+        $('s1Next').addEventListener('click', () => {
+          const { s } = locate(T);
+          seek(s < STEP_DEFS.length - 1 ? START[s + 1] : TOTAL);
+        });
+        $('s1Restart').addEventListener('click', () => seek(0, true));
+        $('s1Scrub').addEventListener('input', (e) => seek((e.target.value / 1000) * TOTAL, false));
+        $('s1Speed').addEventListener('change', (e) => { speed = parseFloat(e.target.value); });
+        $('s1Eta').addEventListener('change', (e) => {
+          eta = parseFloat(e.target.value);
+          rebuild();
+          seek(START[7], true); // Jump right to Chapter 4 GD!
+        });
+        $('s1Regen').addEventListener('click', () => {
+          seed = (seed * 31 + 17) % 99991;
+          rebuild();
+          seek(0, true);
+        });
+        $('s1Chapters').addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn) return;
+          const ch = parseInt(btn.dataset.ch, 10);
+          const idx = STEP_DEFS.findIndex((x) => x.ch === ch);
+          if (idx >= 0) seek(START[idx], true);
+        });
+        $('s1PredX').addEventListener('input', updatePredict);
+
+        // Animation loop
+        let prevTs = 0;
+        function tick(ts) {
+          if (!prevTs) prevTs = ts;
+          const dt = Math.min(80, ts - prevTs);
+          prevTs = ts;
+          if (activeStage === 1 && playing) {
+            T += dt * speed;
+            if (T >= TOTAL) { T = TOTAL; setPlay(false); }
+            render();
+          }
+          requestAnimationFrame(tick);
+        }
+
+        rebuild();
+        requestAnimationFrame(tick);
+
+        return {
+          render,
+          pause: () => setPlay(false)
+        };
+      })();
+
+      // ============================================================
+      // STAGE 2 MODULE: Advanced 2D Interactive Lab (w & b Together)
+      // ============================================================
+      const S2 = (() => {
+        const SCENARIOS = {
+          delivery: {
+            story: '🛵 外送平台：同時學「每公里耗時 w」與「基本備餐時間 b」',
+            xLabel: '外送距離 (公里)', yLabel: '送達時間 (分鐘)',
+            xUnit: '公里', yUnit: '分鐘',
+            predLbl: '如果新訂單距離店家：', predTitle: '模型預估需要時間：',
+            xMin: 0, xMax: 6.0, yMin: 0, yMax: 48,
+            genXMin: 0.5, genXMax: 5.4, trueW: 4.5, trueB: 12.0,
+            defaultNoise: 2.5, noiseMax: 9, initW: 0, initB: 0, defaultPredX: 3.0,
+            insight: (w, b) => `白話解讀：基本備餐約 <strong>${fmt(b, 1)} 分鐘</strong>，每多 1 公里多花 <strong>${fmt(w, 1)} 分鐘</strong>。`
+          },
+          study: {
+            story: '📚 讀書計畫：同時學「每小時加分 w」與「保底分數 b」',
+            xLabel: '每日讀書時數 (小時)', yLabel: '考試分數 (分)',
+            xUnit: '小時', yUnit: '分',
+            predLbl: '如果每天讀書：', predTitle: '模型預估考試分數：',
+            xMin: 0, xMax: 5.5, yMin: 0, yMax: 105,
+            genXMin: 0.5, genXMax: 4.8, trueW: 12.5, trueB: 26.0,
+            defaultNoise: 5.5, noiseMax: 15, initW: 0, initB: 0, defaultPredX: 3.2,
+            insight: (w, b) => `白話解讀：基本保底約 <strong>${fmt(b, 1)} 分</strong>，每天每多讀 1 小時平均多拿 <strong>${fmt(w, 1)} 分</strong>。`
+          },
+          ad: {
+            story: '📣 電商行銷：同時學「廣告帶單倍數 w」與「自然營收 b」',
+            xLabel: '每月廣告費 (萬元)', yLabel: '單月營收 (萬元)',
+            xUnit: '萬元', yUnit: '萬元',
+            predLbl: '如果下月投入廣告費：', predTitle: '模型預估當月營收：',
+            xMin: 0, xMax: 5.5, yMin: 0, yMax: 76,
+            genXMin: 0.4, genXMax: 4.9, trueW: 9.0, trueB: 14.0,
+            defaultNoise: 4.0, noiseMax: 13, initW: 0, initB: 0, defaultPredX: 2.5,
+            insight: (w, b) => `白話解讀：不投廣告自然營收約 <strong>${fmt(b, 1)} 萬元</strong>；每多投 1 萬元廣告約多帶回 <strong>${fmt(w, 1)} 萬元</strong>。`
+          },
+          salary: {
+            story: '💼 職場薪資：同時學「每年加薪幅度 w」與「起薪底線 b」',
+            xLabel: '工作年資 (年)', yLabel: '月薪 (萬元)',
+            xUnit: '年', yUnit: '萬元',
+            predLbl: '如果累積工作年資：', predTitle: '模型估算月薪：',
+            xMin: 0, xMax: 6.5, yMin: 0, yMax: 10.5,
+            genXMin: 0.4, genXMax: 5.8, trueW: 0.78, trueB: 3.4,
+            defaultNoise: 0.45, noiseMax: 1.8, initW: 0, initB: 0, defaultPredX: 3.5,
+            insight: (w, b) => `白話解讀：起薪行情約 <strong>${fmt(b, 2)} 萬元</strong>，每多 1 年年資平均加薪 <strong>${fmt(w, 2)} 萬元</strong>。`
+          },
+          power: {
+            story: '⚡ 電力調度（特徵已置中）：注意右方等高線變成「正圓大碗」，收斂速度爆快！',
+            xLabel: '氣溫偏離均溫 (°C)', yLabel: '用電量變化 (百萬度)',
+            xUnit: '°C', yUnit: '百萬度',
+            predLbl: '如果明天氣溫偏離均溫：', predTitle: '模型預估用電變化：',
+            xMin: -3.2, xMax: 3.2, yMin: -8, yMax: 12,
+            genXMin: -2.4, genXMax: 2.4, trueW: 2.4, trueB: 2.0,
+            defaultNoise: 1.1, noiseMax: 3.5, initW: -2.2, initB: -3.0, defaultPredX: 1.5,
+            insight: (w, b) => `白話解讀：氣溫每比均溫高出 1°C，區域用電平均增加 <strong>${fmt(w, 2)} 百萬度</strong>（數值置中後等高線呈圓形！）。`
+          }
+        };
+
+        const st = {
+          scKey: 'delivery', points: [], w: 0, b: 0, initW: 0, initB: 0,
+          epoch: 0, lr: 0.04, speed: 5, count: 16, noise: 2.5, predX: 3.0,
+          running: false, converged: false, diverged: false,
+          ols: { w: 0, b: 0, mse: 0, r2: 0, ssTot: 1 }, etaMax: 0.09,
+          history: [], bounds: { wMin: -5, wMax: 15, bMin: -10, bMax: 35 },
+          contourCache: null, hoverIdx: -1, draggingContour: false,
+          showResid: true, showSq: true, showOls: true, showPin: true
+        };
+
+        const round2 = (n) => Math.round(n * 100) / 100;
+
+        function metrics(w, b) {
+          const n = st.points.length || 1;
+          let sse = 0, gw = 0, gb = 0;
+          for (const p of st.points) {
+            const e = p.y - (w * p.x + b);
+            sse += e * e; gw += -2 * p.x * e; gb += -2 * e;
+          }
+          return {
+            mse: sse / n, gradW: gw / n, gradB: gb / n,
+            r2: st.ols.ssTot > 1e-12 ? 1 - sse / st.ols.ssTot : 1
+          };
+        }
+
+        function generateData(withOutlier = false) {
+          const sc = SCENARIOS[st.scKey];
+          const pts = [];
+          const span = sc.genXMax - sc.genXMin;
+          for (let i = 0; i < st.count; i++) {
+            const t = clamp((i + 0.5) / st.count + (Math.random() - 0.5) * (0.6 / st.count), 0.02, 0.98);
+            const x = round2(sc.genXMin + t * span);
+            const y = round2(clamp(sc.trueW * x + sc.trueB + randNorm(Math.random) * st.noise, sc.yMin + (sc.yMax - sc.yMin) * 0.03, sc.yMax * 0.96));
+            pts.push({ x, y });
+          }
+          if (withOutlier) {
+            pts.push({ x: round2(sc.genXMax - span * 0.04), y: round2(sc.yMin + (sc.yMax - sc.yMin) * 0.12) });
+          }
+          pts.sort((a, b) => a.x - b.x);
+          st.points = pts;
+          st.initW = sc.initW; st.initB = sc.initB;
+          recomputeStats();
+        }
+
+        function recomputeStats() {
+          const pts = st.points, n = pts.length;
+          if (n < 2) return;
+          let sx = 0, sy = 0, sx2 = 0;
+          for (const p of pts) { sx += p.x; sy += p.y; sx2 += p.x * p.x; }
+          const xm = sx / n, ym = sy / n;
+          let sxx = 0, sxy = 0, ssTot = 0;
+          for (const p of pts) {
+            sxx += (p.x - xm) ** 2; sxy += (p.x - xm) * (p.y - ym); ssTot += (p.y - ym) ** 2;
+          }
+          const wOpt = sxx > 1e-12 ? sxy / sxx : 0;
+          const bOpt = ym - wOpt * xm;
+          let sseOpt = 0;
+          for (const p of pts) sseOpt += (p.y - (wOpt * p.x + bOpt)) ** 2;
+          st.ols = { w: wOpt, b: bOpt, mse: sseOpt / n, r2: ssTot > 1e-12 ? 1 - sseOpt / ssTot : 1, ssTot };
+
+          const a = (2 / n) * sx2, c = (2 / n) * sx, d = 2;
+          const tr = a + d, det = a * d - c * c;
+          const lmax = 0.5 * (tr + Math.sqrt(Math.max(0, tr * tr - 4 * det)));
+          st.etaMax = lmax > 1e-9 ? 2 / lmax : 0.5;
+
+          const sMax = Math.max(0.15, round2(st.etaMax * 1.45));
+          $('s2Lr').max = sMax.toFixed(3);
+          if (st.lr > sMax) { st.lr = round2(st.etaMax * 0.45); $('s2Lr').value = st.lr; }
+
+          const wPad = Math.max(Math.abs(wOpt - st.initW) * 1.45, Math.abs(wOpt) * 0.85, 2.2);
+          const bPad = Math.max(Math.abs(bOpt - st.initB) * 1.45, Math.abs(bOpt) * 0.85, 3.0);
+          st.bounds = { wMin: wOpt - wPad, wMax: wOpt + wPad, bMin: bOpt - bPad, bMax: bOpt + bPad };
+          buildContour();
+        }
+
+        function colormap(t) {
+          const stops = [[0, 236, 253, 245], [0.22, 186, 230, 253], [0.55, 129, 140, 248], [0.85, 79, 70, 229], [1, 30, 27, 75]];
+          const c = clamp(t);
+          for (let i = 0; i < stops.length - 1; i++) {
+            const [t0, r0, g0, b0] = stops[i], [t1, r1, g1, b1] = stops[i + 1];
+            if (c >= t0 && c <= t1) {
+              const f = (c - t0) / (t1 - t0);
+              return [Math.round(lerp(r0, r1, f)), Math.round(lerp(g0, g1, f)), Math.round(lerp(b0, b1, f))];
+            }
+          }
+          return [30, 27, 75];
+        }
+
+        function buildContour() {
+          const rw = 150, rh = 100;
+          const off = document.createElement('canvas'); off.width = rw; off.height = rh;
+          const ctx = off.getContext('2d'), img = ctx.createImageData(rw, rh);
+          const { wMin, wMax, bMin, bMax } = st.bounds;
+          const n = st.points.length || 1;
+          let sx = 0, sy = 0, sx2 = 0, sy2 = 0, sxy = 0;
+          for (const p of st.points) { sx += p.x; sy += p.y; sx2 += p.x * p.x; sy2 += p.y * p.y; sxy += p.x * p.y; }
+          const mx = sx / n, my = sy / n, mx2 = sx2 / n, my2 = sy2 / n, mxy = sxy / n;
+          const base = Math.max(st.ols.mse * 0.4, 0.6);
+          const grid = new Float64Array(rw * rh);
+          let maxL = 1e-6;
+          for (let py = 0; py < rh; py++) {
+            const b = lerp(bMax, bMin, py / (rh - 1));
+            for (let px = 0; px < rw; px++) {
+              const w = lerp(wMin, wMax, px / (rw - 1));
+              const mse = w * w * mx2 + 2 * w * b * mx + b * b - 2 * w * mxy - 2 * b * my + my2;
+              const lv = Math.log(1 + Math.max(0, mse - st.ols.mse) / base);
+              grid[py * rw + px] = lv;
+              if (lv > maxL) maxL = lv;
+            }
+          }
+          const levels = 11;
+          for (let py = 0; py < rh; py++) {
+            for (let px = 0; px < rw; px++) {
+              const idx = py * rw + px, norm = grid[idx] / maxL;
+              let [r, g, b] = colormap(norm);
+              const band = Math.floor(norm * levels);
+              const edge = (px + 1 < rw && Math.floor((grid[idx + 1] / maxL) * levels) !== band) ||
+                           (py + 1 < rh && Math.floor((grid[idx + rw] / maxL) * levels) !== band);
+              if (edge) { r = Math.round(r * 0.78 + 56); g = Math.round(g * 0.78 + 56); b = Math.round(b * 0.78 + 56); }
+              const pi = idx * 4;
+              img.data[pi] = r; img.data[pi + 1] = g; img.data[pi + 2] = b; img.data[pi + 3] = 255;
+            }
+          }
+          ctx.putImageData(img, 0, 0);
+          st.contourCache = off;
+        }
+
+        function reset(keepStart = false) {
+          st.running = false; st.converged = false; st.diverged = false; st.epoch = 0;
+          if (!keepStart) {
+            const sc = SCENARIOS[st.scKey];
+            st.w = sc.initW; st.b = sc.initB; st.initW = sc.initW; st.initB = sc.initB;
+          }
+          const m = metrics(st.w, st.b);
+          st.history = [{ ep: 0, w: st.w, b: st.b, mse: m.mse }];
+          $('s2Alert').className = 'alert-banner';
+          updatePlayBtn();
+          syncUI(true);
+        }
+
+        function stepOnce() {
+          if (st.diverged) return;
+          const m = metrics(st.w, st.b);
+          st.w -= st.lr * m.gradW;
+          st.b -= st.lr * m.gradB;
+          st.epoch += 1;
+          const nm = metrics(st.w, st.b);
+          st.history.push({ ep: st.epoch, w: st.w, b: st.b, mse: nm.mse });
+          if (st.history.length > 1800) st.history = st.history.filter((_, i) => i % 2 === 0 || i === st.history.length - 1);
+
+          if (!Number.isFinite(nm.mse) || nm.mse > Math.max(1e7, (st.history[0].mse + 1) * 400)) {
+            st.diverged = true; st.running = false; updatePlayBtn();
+            $('s2Alert').className = 'alert-banner show danger';
+            $('s2AlertText').textContent = `💥 學習率 η = ${st.lr.toFixed(3)} 超過安全上限（約 ${st.etaMax.toFixed(3)}），造成震盪發散！`;
+            $('s2AlertFix').style.display = 'inline-flex';
+            return;
+          }
+          if (Math.hypot(nm.gradW, nm.gradB) < 1e-3 || (Math.abs(nm.mse - st.ols.mse) < 1e-3 && Math.abs(st.w - st.ols.w) < 0.02 && Math.abs(st.b - st.ols.b) < 0.05)) {
+            st.converged = true; st.running = false; updatePlayBtn();
+            $('s2Alert').className = 'alert-banner show success';
+            $('s2AlertText').textContent = `✅ 2D 訓練收斂！（共 ${st.epoch} 回合）w 與 b 已穩穩停在等高線谷底 (w*, b*)！`;
+            $('s2AlertFix').style.display = 'none';
+          }
+        }
+
+        function getScatterTf(w, h) {
+          const sc = SCENARIOS[st.scKey];
+          const pad = { l: 52, r: 18, t: 16, b: 40 };
+          const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+          return {
+            pad, pw, ph, sc,
+            toX: (x) => pad.l + ((x - sc.xMin) / (sc.xMax - sc.xMin)) * pw,
+            toY: (y) => pad.t + ph - ((y - sc.yMin) / (sc.yMax - sc.yMin)) * ph,
+            fromX: (px) => sc.xMin + ((px - pad.l) / pw) * (sc.xMax - sc.xMin),
+            fromY: (py) => sc.yMin + ((pad.t + ph - py) / ph) * (sc.yMax - sc.yMin)
+          };
+        }
+
+        function drawScatter() {
+          if (activeStage !== 2) return;
+          const { ctx, w, h } = setupHiDPI($('s2Scatter'));
+          const { pad, pw, ph, sc, toX, toY } = getScatterTf(w, h);
+          ctx.clearRect(0, 0, w, h);
+
+          ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 1;
+          ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = '#64748b';
+          for (let i = 0; i <= 5; i++) {
+            const xv = lerp(sc.xMin, sc.xMax, i / 5);
+            ctx.beginPath(); ctx.moveTo(toX(xv), pad.t); ctx.lineTo(toX(xv), pad.t + ph); ctx.stroke();
+            ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(xv.toFixed(1), toX(xv), pad.t + ph + 5);
+            const yv = lerp(sc.yMin, sc.yMax, i / 5);
+            ctx.beginPath(); ctx.moveTo(pad.l, toY(yv)); ctx.lineTo(pad.l + pw, toY(yv)); ctx.stroke();
+            ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(sc.yMax <= 15 ? yv.toFixed(1) : yv.toFixed(0), pad.l - 7, toY(yv));
+          }
+          ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+          ctx.font = '600 11px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#475569';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(sc.xLabel, pad.l + pw / 2, h - 3);
+          ctx.save(); ctx.translate(13, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(sc.yLabel, 0, 0); ctx.restore();
+
+          ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+          if (st.showSq && Number.isFinite(st.w) && Number.isFinite(st.b)) {
+            for (const p of st.points) {
+              const px = toX(p.x), py = toY(p.y), pyh = toY(st.w * p.x + st.b);
+              const side = Math.abs(py - pyh);
+              if (side > 1 && side < pw) {
+                const lx = px + side <= pad.l + pw ? px : px - side;
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.11)'; ctx.strokeStyle = 'rgba(244, 63, 94, 0.30)';
+                ctx.fillRect(lx, Math.min(py, pyh), side, side); ctx.strokeRect(lx, Math.min(py, pyh), side, side);
+              }
+            }
+          }
+
+          if (st.showOls) {
+            ctx.strokeStyle = '#059669'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+            ctx.beginPath(); ctx.moveTo(toX(sc.xMin), toY(st.ols.w * sc.xMin + st.ols.b));
+            ctx.lineTo(toX(sc.xMax), toY(st.ols.w * sc.xMax + st.ols.b)); ctx.stroke(); ctx.setLineDash([]);
+          }
+
+          if (st.showResid && Number.isFinite(st.w) && Number.isFinite(st.b)) {
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.72)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+            for (const p of st.points) {
+              ctx.beginPath(); ctx.moveTo(toX(p.x), toY(p.y)); ctx.lineTo(toX(p.x), toY(st.w * p.x + st.b)); ctx.stroke();
+            }
+            ctx.setLineDash([]);
+          }
+
+          if (Number.isFinite(st.w) && Number.isFinite(st.b)) {
+            ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(toX(sc.xMin), toY(st.w * sc.xMin + st.b));
+            ctx.lineTo(toX(sc.xMax), toY(st.w * sc.xMax + st.b)); ctx.stroke();
+          }
+
+          for (let i = 0; i < st.points.length; i++) {
+            const p = st.points[i];
+            ctx.beginPath(); ctx.arc(toX(p.x), toY(p.y), i === st.hoverIdx ? 7 : 5.2, 0, Math.PI * 2);
+            ctx.fillStyle = '#2563eb'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+          }
+
+          if (st.showPin && Number.isFinite(st.w) && Number.isFinite(st.b)) {
+            const predY = st.w * st.predX + st.b;
+            const ppx = toX(st.predX), ppy = toY(predY);
+            if (ppy >= pad.t - 10 && ppy <= pad.t + ph + 10) {
+              ctx.strokeStyle = 'rgba(124, 58, 237, 0.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+              ctx.beginPath(); ctx.moveTo(ppx, pad.t + ph); ctx.lineTo(ppx, ppy); ctx.lineTo(pad.l, ppy); ctx.stroke(); ctx.setLineDash([]);
+              ctx.save(); ctx.translate(ppx, ppy); ctx.rotate(Math.PI / 4);
+              ctx.fillStyle = '#7c3aed'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+              ctx.fillRect(-6, -6, 12, 12); ctx.strokeRect(-6, -6, 12, 12); ctx.restore();
+            }
+          }
+
+          ctx.restore();
+        }
+
+        function getContourTf(w, h) {
+          const pad = { l: 42, r: 12, t: 12, b: 30 };
+          const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+          const { wMin, wMax, bMin, bMax } = st.bounds;
+          return {
+            pad, pw, ph, wMin, wMax, bMin, bMax,
+            toX: (v) => pad.l + ((v - wMin) / (wMax - wMin)) * pw,
+            toY: (v) => pad.t + ph - ((v - bMin) / (bMax - bMin)) * ph,
+            fromX: (px) => wMin + ((px - pad.l) / pw) * (wMax - wMin),
+            fromY: (py) => bMin + ((pad.t + ph - py) / ph) * (bMax - bMin)
+          };
+        }
+
+        function drawContour() {
+          if (activeStage !== 2) return;
+          const { ctx, w, h } = setupHiDPI($('s2Contour'));
+          const { pad, pw, ph, wMin, wMax, bMin, bMax, toX, toY } = getContourTf(w, h);
+          ctx.clearRect(0, 0, w, h);
+          if (st.contourCache) ctx.drawImage(st.contourCache, pad.l, pad.t, pw, ph);
+          ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+          ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = '#475569';
+          for (let i = 0; i <= 4; i++) {
+            const wv = lerp(wMin, wMax, i / 4);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(wv.toFixed(1), toX(wv), pad.t + ph + 4);
+            const bv = lerp(bMin, bMax, i / 4);
+            ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(bv.toFixed(0), pad.l - 5, toY(bv));
+          }
+          ctx.font = '700 10px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('斜率 w', pad.l + pw / 2, h - 1);
+
+          ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+          const ox = toX(st.ols.w), oy = toY(st.ols.b);
+          ctx.beginPath(); ctx.arc(ox, oy, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#059669'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = '#fff'; ctx.stroke();
+
+          if (st.history.length > 1) {
+            ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2; ctx.beginPath();
+            st.history.forEach((it, idx) => {
+              if (!Number.isFinite(it.w) || !Number.isFinite(it.b)) return;
+              if (idx === 0) ctx.moveTo(toX(it.w), toY(it.b)); else ctx.lineTo(toX(it.w), toY(it.b));
+            });
+            ctx.stroke();
+          }
+
+          if (Number.isFinite(st.w) && Number.isFinite(st.b)) {
+            ctx.beginPath(); ctx.arc(toX(st.w), toY(st.b), 5.8, 0, Math.PI * 2);
+            ctx.fillStyle = '#ea580c'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        function drawLoss() {
+          if (activeStage !== 2) return;
+          const { ctx, w, h } = setupHiDPI($('s2Loss'));
+          const pad = { l: 48, r: 12, t: 12, b: 24 };
+          const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+          ctx.clearRect(0, 0, w, h);
+
+          const hist = st.history;
+          const maxEp = Math.max(20, hist[hist.length - 1].ep);
+          let maxL = st.ols.mse * 1.5 + 1;
+          for (const it of hist) if (Number.isFinite(it.mse)) maxL = Math.max(maxL, it.mse);
+          const toX = (ep) => pad.l + (ep / maxEp) * pw;
+          const toY = (v) => pad.t + ph - (Math.min(v, maxL) / maxL) * ph;
+
+          ctx.strokeStyle = '#f1f5f9'; ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = '#64748b';
+          for (let i = 0; i <= 3; i++) {
+            const lv = (i / 3) * maxL;
+            ctx.beginPath(); ctx.moveTo(pad.l, toY(lv)); ctx.lineTo(pad.l + pw, toY(lv)); ctx.stroke();
+            ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(lv >= 1000 ? lv.toExponential(1) : lv.toFixed(1), pad.l - 5, toY(lv));
+          }
+          ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+          ctx.strokeStyle = '#059669'; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(pad.l, toY(st.ols.mse)); ctx.lineTo(pad.l + pw, toY(st.ols.mse)); ctx.stroke(); ctx.setLineDash([]);
+
+          ctx.strokeStyle = st.diverged ? '#dc2626' : '#2563eb'; ctx.lineWidth = 2.2; ctx.beginPath();
+          hist.forEach((it, idx) => {
+            const px = toX(it.ep), py = toY(Number.isFinite(it.mse) ? it.mse : maxL);
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+
+        function syncPredictor() {
+          const sc = SCENARIOS[st.scKey];
+          const d = sc.yMax <= 15 ? 2 : 1;
+          $('s2PredInVal').textContent = `${st.predX.toFixed(1)} ${sc.xUnit}`;
+          const py = st.w * st.predX + st.b;
+          const oy = st.ols.w * st.predX + st.ols.b;
+          $('s2PredOut').textContent = `${fmt(py, d)} ${sc.yUnit}`;
+          $('s2PredCalc').textContent = `算式：${fmt(st.w, 2)} × ${st.predX.toFixed(1)} ${fmtSigned(st.b, 2)}（最佳標準答案：${fmt(oy, d)} ${sc.yUnit}）`;
+          $('s2PredInsight').innerHTML = sc.insight(st.w, st.b);
+        }
+
+        function syncTable() {
+          const sc = SCENARIOS[st.scKey];
+          $('s2ThX').textContent = sc.xLabel;
+          $('s2ThY').textContent = sc.yLabel;
+          const m = metrics(st.w, st.b);
+          $('s2GradSummary').textContent = `目前梯度：∂L/∂w = ${fmt(m.gradW, 3)} ｜ ∂L/∂b = ${fmt(m.gradB, 3)} ｜ MSE = ${fmt(m.mse, 3)}`;
+          $('s2TableBody').innerHTML = st.points.map((p, i) => {
+            const yh = st.w * p.x + st.b, e = p.y - yh;
+            return `<tr><td>${i + 1}</td><td>${p.x.toFixed(2)}</td><td>${p.y.toFixed(2)}</td><td>${fmt(yh, 2)}</td><td>${e >= 0 ? '+' : ''}${fmt(e, 2)}</td><td>${fmt(e * e, 2)}</td></tr>`;
+          }).join('');
+        }
+
+        function syncUI(includeTable = false) {
+          const m = metrics(st.w, st.b);
+          $('s2KpiEp').textContent = st.epoch;
+          $('s2StatusLbl').textContent = st.diverged ? '已發散 ⚠️' : (st.converged ? '已收斂 ✓ (Epoch)' : (st.running ? '訓練中… (Epoch)' : '已訓練回合 (Epoch)'));
+          $('s2KpiEq').textContent = `ŷ = ${fmt(st.w, 2)}x ${fmtSigned(st.b, 2)}`;
+          $('s2KpiMse').textContent = fmt(m.mse, 2);
+          $('s2KpiMseOpt').textContent = fmt(st.ols.mse, 2);
+          $('s2KpiR2').textContent = Number.isFinite(m.r2) ? `${(m.r2 * 100).toFixed(1)}%` : '--';
+
+          $('s2LrVal').textContent = st.lr.toFixed(3);
+          $('s2LrHint').textContent = st.lr >= st.etaMax ? `⚠️ 已超安全上限 (${st.etaMax.toFixed(3)})，會發散！` : `安全範圍：< ${st.etaMax.toFixed(3)}`;
+          $('s2LrHint').style.color = st.lr >= st.etaMax ? '#dc2626' : '#64748b';
+
+          syncPredictor();
+          drawScatter();
+          drawContour();
+          drawLoss();
+          if (includeTable) syncTable();
+        }
+
+        function updatePlayBtn() {
+          $('s2Play').textContent = st.running ? '⏸ 暫停訓練' : '▶ 開始 2D 訓練';
+          $('s2Play').className = st.running ? 'btn btn-accent' : 'btn btn-primary';
+        }
+
+        function switchScenario(scKey, autoPlay = false) {
+          st.scKey = scKey;
+          const sc = SCENARIOS[scKey];
+          document.querySelectorAll('#s2CasesGrid .case-card').forEach((c) => c.classList.toggle('active', c.dataset.sc === scKey));
+          $('s2StoryText').textContent = sc.story;
+          $('s2Noise').max = sc.noiseMax;
+          $('s2Noise').step = sc.noiseMax <= 4 ? 0.1 : 0.2;
+          st.noise = sc.defaultNoise; $('s2Noise').value = st.noise; $('s2NoiseVal').textContent = st.noise.toFixed(1);
+
+          $('s2PredLbl').textContent = sc.predLbl;
+          $('s2PredTitle').textContent = sc.predTitle;
+          $('s2PredSlider').min = sc.genXMin.toFixed(1);
+          $('s2PredSlider').max = sc.genXMax.toFixed(1);
+          st.predX = sc.defaultPredX; $('s2PredSlider').value = st.predX;
+
+          generateData(false);
+          st.lr = round2(st.etaMax * (scKey === 'power' ? 0.35 : 0.45));
+          $('s2Lr').value = st.lr;
+          reset(false);
+          if (autoPlay) { st.running = true; updatePlayBtn(); syncUI(true); }
+        }
+
+        function applyPreset(key) {
+          document.querySelectorAll('.preset-pill').forEach((b) => b.classList.toggle('active', b.dataset.preset === key));
+          if (key === 'centered') { switchScenario('power', true); return; }
+          if (st.scKey === 'power') switchScenario('delivery', false);
+
+          generateData(key === 'outlier');
+          st.lr = key === 'slow' ? 0.004 : (key === 'diverge' ? round2(st.etaMax * 1.12) : round2(st.etaMax * 0.45));
+          st.speed = key === 'diverge' ? 3 : 6;
+          $('s2Lr').value = st.lr; $('s2Spd').value = st.speed;
+          $('s2SpdVal').textContent = st.speed <= 3 ? '慢速' : (st.speed <= 6 ? '中速' : '高速');
+          reset(false);
+          st.running = true; updatePlayBtn(); syncUI(true);
+        }
+
+        // Event bindings
+        document.querySelectorAll('#s2CasesGrid .case-card').forEach((c) => c.addEventListener('click', () => switchScenario(c.dataset.sc, true)));
+        document.querySelectorAll('.preset-pill').forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+
+        $('s2Play').addEventListener('click', () => {
+          if (st.diverged || st.converged) reset(false);
+          st.running = !st.running; updatePlayBtn(); syncUI(true);
+        });
+        $('s2Step').addEventListener('click', () => { st.running = false; updatePlayBtn(); stepOnce(); syncUI(true); });
+        $('s2Reset').addEventListener('click', () => reset(false));
+        $('s2Regen').addEventListener('click', () => { generateData(false); reset(false); });
+        $('s2AlertFix').addEventListener('click', () => { st.lr = round2(st.etaMax * 0.45); $('s2Lr').value = st.lr; reset(false); });
+
+        $('s2Lr').addEventListener('input', () => { st.lr = parseFloat($('s2Lr').value); syncUI(false); });
+        $('s2Spd').addEventListener('input', () => {
+          st.speed = parseInt($('s2Spd').value, 10);
+          $('s2SpdVal').textContent = st.speed <= 3 ? '慢速' : (st.speed <= 6 ? '中速' : '高速');
+        });
+        $('s2Cnt').addEventListener('input', () => { st.count = parseInt($('s2Cnt').value, 10); $('s2CntVal').textContent = `${st.count} 筆`; generateData(false); reset(false); });
+        $('s2Noise').addEventListener('input', () => { st.noise = parseFloat($('s2Noise').value); $('s2NoiseVal').textContent = st.noise.toFixed(1); generateData(false); reset(false); });
+        $('s2PredSlider').addEventListener('input', () => { st.predX = parseFloat($('s2PredSlider').value); syncPredictor(); drawScatter(); });
+
+        $('s2TogResid').addEventListener('change', () => { st.showResid = $('s2TogResid').checked; drawScatter(); });
+        $('s2TogSq').addEventListener('change', () => { st.showSq = $('s2TogSq').checked; drawScatter(); });
+        $('s2TogOls').addEventListener('change', () => { st.showOls = $('s2TogOls').checked; drawScatter(); });
+        $('s2TogPin').addEventListener('change', () => { st.showPin = $('s2TogPin').checked; drawScatter(); });
+
+        // Scatter add/delete point
+        function nearestPt(mx, my) {
+          const rect = $('s2Scatter').getBoundingClientRect();
+          const { toX, toY } = getScatterTf(rect.width, rect.height);
+          let best = -1, bestD = 14;
+          st.points.forEach((p, i) => { const d = Math.hypot(toX(p.x) - mx, toY(p.y) - my); if (d < bestD) { bestD = d; best = i; } });
+          return best;
+        }
+        $('s2Scatter').addEventListener('mousemove', (e) => {
+          const r = $('s2Scatter').getBoundingClientRect();
+          const mx = e.clientX - r.left, my = e.clientY - r.top;
+          const idx = nearestPt(mx, my);
+          if (idx !== st.hoverIdx) { st.hoverIdx = idx; drawScatter(); }
+          if (idx >= 0) {
+            const p = st.points[idx], yh = st.w * p.x + st.b;
+            $('s2Tooltip').innerHTML = `#${idx + 1} (${p.x}, ${p.y})<br/>預測 ŷ=${fmt(yh, 2)} ｜ 差 ${fmt(p.y - yh, 2)}`;
+            $('s2Tooltip').style.display = 'block';
+            $('s2Tooltip').style.left = Math.min(r.width - 170, Math.max(8, mx + 12)) + 'px';
+            $('s2Tooltip').style.top = Math.max(8, my - 46) + 'px';
+          } else $('s2Tooltip').style.display = 'none';
+        });
+        $('s2Scatter').addEventListener('mouseleave', () => { st.hoverIdx = -1; $('s2Tooltip').style.display = 'none'; drawScatter(); });
+        $('s2Scatter').addEventListener('click', (e) => {
+          const r = $('s2Scatter').getBoundingClientRect();
+          const mx = e.clientX - r.left, my = e.clientY - r.top;
+          const tf = getScatterTf(r.width, r.height);
+          if (mx < tf.pad.l || mx > tf.pad.l + tf.pw || my < tf.pad.t || my > tf.pad.t + tf.ph) return;
+          st.points.push({ x: round2(tf.fromX(mx)), y: round2(tf.fromY(my)) });
+          st.points.sort((a, b) => a.x - b.x);
+          recomputeStats();
+          st.converged = false; syncUI(true);
+        });
+        $('s2Scatter').addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          if (st.points.length <= 4) return;
+          const r = $('s2Scatter').getBoundingClientRect();
+          const idx = nearestPt(e.clientX - r.left, e.clientY - r.top);
+          if (idx >= 0) { st.points.splice(idx, 1); st.hoverIdx = -1; recomputeStats(); st.converged = false; syncUI(true); }
+        });
+
+        // Contour click/drag starting point
+        function pickContour(e) {
+          const r = $('s2Contour').getBoundingClientRect();
+          const tf = getContourTf(r.width, r.height);
+          const cx = clamp(e.clientX - r.left, tf.pad.l, tf.pad.l + tf.pw);
+          const cy = clamp(e.clientY - r.top, tf.pad.t, tf.pad.t + tf.ph);
+          st.w = tf.fromX(cx); st.b = tf.fromY(cy); st.initW = st.w; st.initB = st.b;
+          reset(true);
+        }
+        $('s2Contour').addEventListener('mousedown', (e) => { st.draggingContour = true; pickContour(e); });
+        window.addEventListener('mousemove', (e) => { if (st.draggingContour) pickContour(e); });
+        window.addEventListener('mouseup', () => { st.draggingContour = false; });
+
+        $('s2CopyCsv').addEventListener('click', () => {
+          const sc = SCENARIOS[st.scKey];
+          const csv = [`編號,${sc.xLabel},${sc.yLabel},預測,殘差`, ...st.points.map((p, i) => `${i + 1},${p.x},${p.y},${(st.w * p.x + st.b).toFixed(3)},${(p.y - st.w * p.x - st.b).toFixed(3)}`)].join('\n');
+          if (navigator.clipboard) navigator.clipboard.writeText(csv).then(() => {
+            $('s2CopyCsv').textContent = '✅ 已複製！';
+            setTimeout(() => { $('s2CopyCsv').textContent = '📋 複製 CSV'; }, 1500);
+          });
+        });
+
+        // Loop
+        const SPD = [1, 3, 6, 12, 20, 35, 60, 100, 180, 300];
+        let lastT = 0, acc = 0, fc = 0;
+        function tick(ts) {
+          if (!lastT) lastT = ts;
+          const dt = Math.min(0.1, (ts - lastT) / 1000);
+          lastT = ts;
+          if (activeStage === 2 && st.running) {
+            acc += dt * (SPD[st.speed - 1] || 20);
+            const steps = Math.min(18, Math.floor(acc));
+            if (steps > 0) {
+              acc -= steps;
+              for (let i = 0; i < steps; i++) { stepOnce(); if (!st.running) break; }
+              fc++;
+              syncUI(!st.running || fc % 6 === 0);
+            }
+          }
+          requestAnimationFrame(tick);
+        }
+
+        switchScenario('delivery', false);
+        requestAnimationFrame(tick);
+
+        return {
+          syncUI,
+          pause: () => { st.running = false; updatePlayBtn(); }
+        };
+      })();
+
+      window.addEventListener('resize', () => {
+        if (activeStage === 1) S1.render(); else S2.syncUI(false);
+      });
+    })();
+  </script>
+</body>
+</html>

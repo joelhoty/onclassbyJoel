@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K-means 分群完全指南：從初級分章動畫到 120 筆商業實戰模擬</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+
+      --point: #2563eb;
+      --point-soft: #eff6ff;
+      --point-border: #bfdbfe;
+
+      --line: #ea580c;
+      --line-soft: #fff7ed;
+      --line-border: #fed7aa;
+
+      --gd: #059669;
+      --gd-soft: #ecfdf5;
+      --gd-border: #a7f3d0;
+
+      --resid: #94a3b8;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --violet-border: #ddd6fe;
+
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .stage-switcher {
+      display: inline-flex;
+      background: #eef2f6;
+      padding: 4px;
+      border-radius: 11px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .stage-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .stage-tab:hover { color: var(--ink); }
+    .stage-tab.active {
+      background: var(--ink);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+
+    .stage-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 22px 64px;
+    }
+
+    .view[hidden] { display: none !important; }
+
+    .page-head { margin-bottom: 16px; }
+    .page-head h1 {
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .page-head .lede { color: var(--muted); font-size: 0.95rem; max-width: 76ch; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: #94a3b8; }
+    .btn:active { transform: translateY(1px); }
+    .btn-dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-primary { background: var(--point); border-color: var(--point); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-accent { background: var(--line); border-color: var(--line); color: #fff; }
+    .btn-accent:hover { background: #c2410c; }
+
+    select {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* ============================================================
+       STAGE 1: Beginner Guided Storytelling (36 pts, 5 Chapters)
+       ============================================================ */
+    .chapters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chapters button {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .chapters button:hover { border-color: var(--ink); color: var(--ink); }
+    .chapters button[aria-current="step"] {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .caption-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gd);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      min-height: 7.4rem;
+      box-shadow: var(--shadow);
+    }
+    .caption-box h2 { font-size: 1.08rem; font-weight: 700; margin-bottom: 4px; color: var(--ink); }
+    .caption-box p { color: var(--muted); font-size: 0.94rem; max-width: 78ch; margin-bottom: 4px; }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    .tile span { display: block; font-size: 0.78rem; color: var(--subtle); font-weight: 600; }
+    .tile b {
+      font-family: var(--font-mono);
+      font-size: 1.22rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .s1-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 860px) { .s1-stage { grid-template-columns: 1fr; } }
+
+    .s1-right { display: flex; flex-direction: column; gap: 12px; }
+
+    figure.chart-fig {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    figure.chart-fig[hidden] { display: none; }
+
+    #s1Plot { width: 100%; height: 395px; display: block; }
+    #s1Aux { width: 100%; height: 235px; display: block; }
+
+    figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 0.78rem;
+      color: var(--subtle);
+      margin-top: 8px;
+    }
+
+    .sw { display: inline-block; vertical-align: middle; margin-right: 5px; width: 10px; height: 10px; }
+    .sw.dot { border-radius: 50%; }
+    .sw.ln { width: 16px; height: 3px; border-radius: 2px; }
+    .sw.dm { width: 9px; height: 9px; transform: rotate(45deg); }
+
+    .side-table-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    .side-table-box[hidden] { display: none; }
+    .side-table-box h3 { font-size: 0.85rem; color: var(--subtle); margin-bottom: 6px; font-weight: 700; }
+
+    table.mini-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.mini-tbl th, table.mini-tbl td {
+      text-align: right;
+      padding: 5px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+    }
+    table.mini-tbl th {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      color: var(--subtle);
+      font-weight: 600;
+      border-bottom-color: var(--border);
+    }
+    table.mini-tbl td.left, table.mini-tbl th.left { text-align: left; font-family: var(--font-sans); }
+
+    .s1-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .ctrl-grp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ctrl-grp label { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+    #s1Scrub { flex: 1 1 200px; accent-color: var(--gd); min-width: 140px; cursor: pointer; }
+
+    /* Reading Article Below Stage 1 */
+    .read-article {
+      margin-top: 26px;
+      padding-top: 26px;
+      border-top: 2px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .read-article h2 { font-size: 1.32rem; font-weight: 700; margin-top: 8px; }
+    .read-article h3 { font-size: 1.02rem; font-weight: 700; margin-top: 4px; }
+    .read-article p, .read-article li { max-width: 74ch; color: var(--muted); font-size: 0.95rem; }
+    .read-article ol, .read-article ul { padding-left: 1.35em; display: flex; flex-direction: column; gap: 5px; }
+
+    .plain-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gd);
+      border-radius: 0 10px 10px 0;
+      padding: 13px 17px;
+      max-width: 74ch;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .plain-box b.t { color: var(--gd); }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 14px;
+    }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .info-card h4 { font-size: 0.96rem; color: var(--ink); }
+    .info-card small { font-size: 0.78rem; color: var(--subtle); }
+    .info-card .eqs { font-family: var(--font-mono); color: var(--line); font-weight: 700; font-size: 0.88rem; }
+    .info-card p { font-size: 0.86rem; color: var(--muted); }
+
+    .cmp-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      max-width: 860px;
+    }
+    table.cmp-tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    table.cmp-tbl th, table.cmp-tbl td {
+      text-align: left; padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; color: var(--muted);
+    }
+    table.cmp-tbl th { color: var(--subtle); font-size: 0.8rem; border-bottom-color: var(--border); }
+    table.cmp-tbl td:first-child { font-weight: 700; color: var(--ink); white-space: nowrap; }
+    table.cmp-tbl tr:last-child td { border-bottom: none; }
+
+    .bridge-cta {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
+      border: 1px solid var(--point-border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .bridge-cta h3 { font-size: 1.08rem; color: var(--ink); margin-bottom: 4px; }
+    .bridge-cta p { font-size: 0.9rem; color: var(--muted); max-width: 66ch; }
+
+    /* ============================================================
+       STAGE 2: Advanced 120-Point Real-World Business Lab
+       ============================================================ */
+    .bridge-intro {
+      background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
+      border: 1px solid var(--point-border);
+      border-radius: var(--radius);
+      padding: 13px 18px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .scenario-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 760px) { .scenario-tabs { grid-template-columns: 1fr; } }
+
+    .sc-tab {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 15px;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-sans);
+      transition: all 0.14s;
+    }
+    .sc-tab:hover { border-color: var(--point-border); background: #fafcff; }
+    .sc-tab.active { border-color: var(--point); background: var(--point-soft); }
+    .sc-tab .st-t { font-weight: 700; font-size: 0.92rem; color: var(--ink); display: block; }
+    .sc-tab .st-d { font-size: 0.78rem; color: var(--muted); display: block; margin-top: 2px; }
+
+    .s2-controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .s2-ctrl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .k-btn {
+      width: 32px; height: 32px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: #fff;
+      font-family: var(--font-mono); font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; color: var(--ink);
+    }
+    .k-btn:hover { background: var(--point-soft); border-color: var(--point-border); color: var(--point); }
+    .k-btn.active { background: var(--point); border-color: var(--point); color: #fff; }
+
+    .toggles-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .toggle-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; color: var(--muted); cursor: pointer; }
+
+    .step-banner {
+      background: var(--point-soft);
+      border: 1px solid var(--point-border);
+      border-radius: 10px;
+      padding: 10px 15px;
+      margin-bottom: 14px;
+      font-size: 0.89rem;
+      color: #1e3a8a;
+    }
+
+    .s2-viz {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 980px) { .s2-viz { grid-template-columns: 1fr; } }
+
+    .s2-right { display: flex; flex-direction: column; gap: 14px; }
+    .canvas-wrap { position: relative; width: 100%; }
+    #s2Scatter { width: 100%; height: 480px; display: block; border-radius: 8px; cursor: pointer; }
+    #s2Wcss { width: 100%; height: 145px; display: block; border-radius: 8px; }
+
+    .viz-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .viz-title { font-size: 0.94rem; font-weight: 700; color: var(--ink); }
+    .viz-sub { font-size: 0.76rem; color: var(--subtle); }
+
+    .dist-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      font-size: 0.82rem;
+    }
+    .dist-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 9px; border-radius: 7px; margin-top: 5px;
+      background: #fff; border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 0.79rem;
+    }
+    .dist-row.winner { background: var(--gd-soft); border-color: var(--gd-border); font-weight: 700; color: #065f46; }
+
+    /* K-Decision Charts (Elbow & Silhouette) */
+    .sub-heading { font-size: 1.12rem; font-weight: 700; margin: 20px 0 10px; display: flex; align-items: center; gap: 8px; }
+    .eval-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 900px) { .eval-grid { grid-template-columns: 1fr; } }
+
+    #s2Elbow, #s2Sil { width: 100%; height: 225px; display: block; cursor: pointer; }
+
+    .verdict-box {
+      background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+      border: 1px solid var(--gd-border);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .verdict-box h4 { font-size: 0.98rem; color: #065f46; margin-bottom: 3px; }
+    .verdict-box p { font-size: 0.88rem; color: var(--muted); max-width: 78ch; }
+
+    /* Cluster Business Interpretation Cards */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--point);
+      border-radius: var(--radius);
+      padding: 15px 17px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .res-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .res-title { font-size: 0.98rem; font-weight: 700; }
+    .res-cnt { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; white-space: nowrap; }
+    .res-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.8rem;
+    }
+    .res-stats span.lbl { color: var(--subtle); display: block; font-size: 0.73rem; }
+    .res-stats span.val { font-family: var(--font-mono); font-weight: 700; }
+    .res-act { font-size: 0.84rem; color: var(--muted); background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 8px 10px; }
+
+    /* Expandable 120 Table */
+    details.data-details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+    details.data-details summary { font-weight: 700; font-size: 0.94rem; cursor: pointer; }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-pill {
+      font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted); cursor: pointer;
+    }
+    .filter-pill.active { background: var(--point); border-color: var(--point); color: #fff; }
+    .table-wrap { max-height: 360px; overflow: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; }
+    .cluster-chip { display: inline-block; font-family: var(--font-sans); font-size: 0.74rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: #fff; }
+    tr.selected-row td { background: #fef3c7 !important; }
+
+    .tooltip {
+      position: absolute; pointer-events: none;
+      background: rgba(15, 23, 42, 0.92); color: #fff;
+      font-family: var(--font-mono); font-size: 0.75rem;
+      padding: 6px 9px; border-radius: 7px; line-height: 1.45;
+      display: none; z-index: 15; white-space: nowrap;
+    }
+
+    footer {
+      text-align: center; color: var(--subtle); font-size: 0.82rem;
+      margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-icon">K</span>
+        <span>K-means 分群完全指南</span>
+      </a>
+      <div class="stage-switcher" role="tablist" aria-label="學習階段切換">
+        <button class="stage-tab active" id="tabStage1" role="tab" aria-selected="true">
+          <span class="stage-dot" style="background:#10b981"></span>
+          第一階段：初級入門（36 點分章動畫）
+        </button>
+        <button class="stage-tab" id="tabStage2" role="tab" aria-selected="false">
+          <span class="stage-dot" style="background:#3b82f6"></span>
+          第二階段：進階實戰（120 筆商業分群實驗室）
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- ============================================================
+         STAGE 1: BEGINNER GUIDED LESSON (36 Points, 5 Chapters)
+         ============================================================ -->
+    <section class="view" id="viewStage1">
+      <div class="page-head">
+        <h1>第一階段（初級入門）：把相似的點自動分成 K 群</h1>
+        <p class="lede">
+          沒有標準答案，只看點和點靠得近不近。先用乾淨的 <strong>36 個點</strong>看懂 K-means 的兩個核心動作：<strong>① 每個點加入最近的中心 → ② 中心搬到成員的正中間</strong>，反覆幾次就完成分群！
+        </p>
+      </div>
+
+      <!-- 5 Chapter Pills -->
+      <nav class="chapters" id="s1Chapters" aria-label="初級章節">
+        <button type="button" data-ch="0" aria-current="step">1 模擬資料</button>
+        <button type="button" data-ch="1">2 隨機放中心</button>
+        <button type="button" data-ch="2">3 分配與更新</button>
+        <button type="button" data-ch="3">4 K 該選多少</button>
+        <button type="button" data-ch="4">5 結果與整理</button>
+      </nav>
+
+      <!-- Synchronized Caption Box -->
+      <section class="caption-box" aria-live="polite">
+        <h2 id="s1CapTitle">第 1 章　先看 36 個還沒分群的點</h2>
+        <div id="s1CapBody"></div>
+      </section>
+
+      <!-- 4 Clean Metric Tiles -->
+      <section class="tiles">
+        <div class="tile"><span>群數 K</span><b id="s1T0">3</b></div>
+        <div class="tile"><span>第幾回合</span><b id="s1T1">—</b></div>
+        <div class="tile"><span>群內 SSE（越小越緊密）</span><b id="s1T2">—</b></div>
+        <div class="tile"><span>這回合換群的點數</span><b id="s1T3">—</b></div>
+      </section>
+
+      <!-- Stage 1 Charts + Live Center Table -->
+      <section class="s1-stage">
+        <figure class="chart-fig">
+          <canvas id="s1Plot"></canvas>
+          <figcaption>
+            <span><i class="sw dot" style="background:var(--resid)"></i>還沒分群的點</span>
+            <span><i class="sw dot" style="background:var(--point)"></i>已分群的點（顏色代表群）</span>
+            <span><i class="sw dm" style="background:var(--ink)"></i>各群的中心（質心）</span>
+          </figcaption>
+        </figure>
+
+        <div class="s1-right">
+          <figure class="chart-fig" id="s1AuxFig" hidden>
+            <canvas id="s1Aux"></canvas>
+            <figcaption id="s1AuxLegend">
+              <span><i class="sw ln" style="background:var(--line)"></i>群內 SSE（越小表示每一群越緊密）</span>
+            </figcaption>
+          </figure>
+          <div class="side-table-box" id="s1SideBox" hidden></div>
+        </div>
+      </section>
+
+      <!-- Playback Controls -->
+      <section class="s1-controls">
+        <div class="ctrl-grp">
+          <button type="button" id="s1Play" class="btn btn-dark">⏸ 暫停</button>
+          <button type="button" id="s1Prev" class="btn">⏮ 上一步</button>
+          <button type="button" id="s1Next" class="btn">⏭ 下一步</button>
+          <button type="button" id="s1Restart" class="btn">↺ 從頭播放</button>
+        </div>
+        <input type="range" id="s1Scrub" min="0" max="1000" value="0" aria-label="動畫進度條" />
+        <div class="ctrl-grp">
+          <label for="s1Speed">速度</label>
+          <select id="s1Speed">
+            <option value="0.6">0.6 倍</option>
+            <option value="1" selected>1 倍</option>
+            <option value="2">2 倍</option>
+          </select>
+        </div>
+        <div class="ctrl-grp">
+          <label for="s1K">群數 K</label>
+          <select id="s1K">
+            <option value="2">K = 2</option>
+            <option value="3" selected>K = 3</option>
+            <option value="4">K = 4</option>
+          </select>
+        </div>
+        <button type="button" id="s1Regen" class="btn">🎲 重新產生資料</button>
+      </section>
+
+      <!-- Below-the-Stage Concise Reading Guide -->
+      <article class="read-article">
+        <h2>K-means 是什麼？</h2>
+        <div class="plain-box">
+          <p><b class="t">白話說</b>　把一堆資料依照「像不像」分成 K 堆，而且事先沒有人告訴你哪一筆該放哪一堆。</p>
+          <p>就像整理一箱混在一起的鈕扣：沒有標籤，但你會自然把大小、顏色相近的放一起。K-means 就是讓電腦做這件事，只是它用「距離近」來代表「像」。</p>
+        </div>
+        <p>因為資料裡沒有事先附標準答案，K-means 屬於<strong>非監督式學習</strong>。跑完後會得到兩樣東西：每個點屬於哪一群，以及每一群的中心位置。</p>
+
+        <h3>演算法其實只有兩個動作在循環</h3>
+        <ol>
+          <li><strong>先決定要分幾群（K）</strong>，並先放上 K 個初始中心點。</li>
+          <li><strong>分配（Assign）</strong>：每個點算出到各中心的距離，加入離自己最近的那一群。</li>
+          <li><strong>更新（Update）</strong>：每個中心搬到自己這群所有成員的平均位置。</li>
+          <li>重複「分配」和「更新」，直到沒有任何一個點想換群為止！</li>
+        </ol>
+
+        <div class="plain-box">
+          <p><b class="t">用開分店來想</b>　假設要在城市裡開 3 家咖啡廳。先隨便選 3 個地點，每位顧客都去離家最近的那一家。接著每家店搬到自己顧客住處的正中間；搬完後有些顧客發現另一家變近了就換店。反覆搬幾次，3 家店就會穩穩停在最方便的黃金位置。</p>
+        </div>
+
+        <h2>四個關鍵概念一次記住</h2>
+        <div class="cards-grid">
+          <div class="info-card">
+            <h4>📏 距離（怎麼算「像不像」）</h4>
+            <span class="eqs">√( (x₁ − x₂)² + (y₁ − y₂)² )</span>
+            <p>兩點在圖上的直線距離（歐氏距離）。距離越短代表越像，特徵超過兩個時算法一樣多加幾項即可。</p>
+          </div>
+          <div class="info-card">
+            <h4>📍 中心／質心（Centroid）</h4>
+            <span class="eqs">中心 = 該群成員座標的平均值</span>
+            <p>這群所有點的 x 平均與 y 平均，是整群的「代表人物」（它不一定是資料裡真正存在的某個點）。</p>
+          </div>
+          <div class="info-card">
+            <h4>🎯 群內 SSE（緊密程度分數）</h4>
+            <span class="eqs">Σ ( 點到自己中心的距離 )²</span>
+            <p>和線性回歸的 SSE 是同一個概念，只是靶心從「直線」換成「各群中心」。每做一次分配或更新，分數只會更低或不變。</p>
+          </div>
+          <div class="info-card">
+            <h4>💪 手肘法（決定 K 的工具）</h4>
+            <span class="eqs">K = 1, 2, 3... 各跑一次看轉折</span>
+            <p>K 太小時多切一群能讓誤差大幅下降；切夠了之後再加群省下的距離很有限，彎折最明顯的「手肘」就是建議的 K。</p>
+          </div>
+        </div>
+
+        <h3>實務使用時機與常見陷阱</h3>
+        <div class="cmp-wrap">
+          <table class="cmp-tbl">
+            <thead><tr><th>情況</th><th>白話說明</th></tr></thead>
+            <tbody>
+              <tr><td>最適合</td><td>資料沒標籤，想探索自然分成哪幾類；每一群大致是一團團圓形、大小差不多；資料量大也跑得很快。</td></tr>
+              <tr><td>要先選 K</td><td>電腦不會自己猜要分幾群，要靠「手肘法」「輪廓係數」，或依實際商業需求決定（例如把會員分成 4 級）。</td></tr>
+              <tr><td>起點會影響</td><td>中心一開始如果是純隨機放，運氣不好可能卡在奇怪的分法。實務常用 <strong>K-means++</strong> 或多跑幾次取 SSE 最低的。</td></tr>
+              <tr><td>單位尺度要一致</td><td>如果一個欄位是客單價（幾千元）、另一個是次數（幾次），距離會幾乎只看金額！分群前要先做<strong>特徵標準化</strong>。</td></tr>
+              <tr><td>不適合</td><td>彎月形、同心圓狀、或極端離群值很多的資料（因為平均中心容易被極端值拉歪）。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>生活中的常見應用範例</h2>
+        <div class="cards-grid">
+          <div class="info-card">
+            <h4>🛍️ 電商會員分群</h4>
+            <small>特徵：消費次數、平均客單價</small>
+            <p>自動分出 VIP 忠誠客、高頻小額常客、低頻大戶潛力客，針對不同客群精準發不同優惠券。</p>
+          </div>
+          <div class="info-card">
+            <h4>🛵 外送待命站選址</h4>
+            <small>特徵：訂單東西與南北座標</small>
+            <p>把尖峰時段訂單座標分群，算出來的 K 個中心點就是平均送餐距離最短的黃金設站地點。</p>
+          </div>
+          <div class="info-card">
+            <h4>🎨 圖片顏色壓縮</h4>
+            <small>特徵：每個像素的 R、G、B 數值</small>
+            <p>把一張照片的上萬種顏色分成 16 群，每個像素改用該群中心色，畫質幾乎不變但檔案大幅縮小。</p>
+          </div>
+          <div class="info-card">
+            <h4>☕ 門市經營分型</h4>
+            <small>特徵：平日來客數、假日來客數</small>
+            <p>把上百家分店歸類為商辦型、觀光型、社區型與旗艦店，作為人力排班與原物料備貨標準。</p>
+          </div>
+        </div>
+
+        <!-- Bridge CTA to Stage 2 -->
+        <div class="bridge-cta">
+          <div>
+            <h3>✅ 看懂「分配 ↔ 更新」跟「手肘法」了嗎？來玩 120 筆真實商業數據！</h3>
+            <p>
+              進入第二階段，我們將資料放大到 <strong>120 筆真實商業模擬數據</strong>（電商會員／外送選址／咖啡分店），加入<strong>輪廓係數雙重驗證 K 值、Voronoi 勢力範圍、單點歐氏距離拆解、特徵標準化開關</strong>，以及每一群的商業行動建議與 120 筆完整明細表！
+            </p>
+          </div>
+          <button type="button" id="goStage2Btn" class="btn btn-primary" style="padding:11px 18px;font-size:0.93rem;">
+            🚀 進入第二階段：120 筆商業實戰實驗室 →
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================================================
+         STAGE 2: ADVANCED 120-POINT REAL-WORLD BUSINESS LAB
+         ============================================================ -->
+    <section class="view" id="viewStage2" hidden>
+      <div class="page-head">
+        <h1>第二階段（進階實戰）：120 筆商業數據分群、K 值決定與結果解讀</h1>
+        <p class="lede">
+          把剛才學到的「分配 ↔ 更新」套用到 <strong>120 筆真實情境數據</strong>！你可以自己切不同商業案例、點任一點看歐氏距離算式、關掉標準化看看會發生什麼慘劇，並同時用手肘法與輪廓係數決定最佳 K 值。
+        </p>
+      </div>
+
+      <div class="bridge-intro">
+        <span><strong>🔗 跟第一階段的連結：</strong>動作完全一樣（找最近中心 → 移到平均），但這裡多了實務上必備的<strong>特徵標準化、K-means++ 起點、輪廓係數評估</strong>，以及分完群後的<strong>商業命名與策略解讀</strong>！</span>
+        <button type="button" id="backStage1Btn" class="btn" style="font-size:0.8rem;padding:5px 11px;">← 回到第一階段複習 36 點動畫</button>
+      </div>
+
+      <!-- 3 Business Scenarios (120 pts each) -->
+      <div class="scenario-tabs" id="s2ScTabs">
+        <button class="sc-tab active" data-sc="ecommerce">
+          <span class="st-t">🛍️ 電商會員分群（120 位會員）</span>
+          <span class="st-d">每月消費次數 vs. 平均客單價(元)</span>
+        </button>
+        <button class="sc-tab" data-sc="delivery">
+          <span class="st-t">🛵 外送熱區設站（120 筆訂單）</span>
+          <span class="st-d">城市東西座標(km) vs. 南北座標(km)</span>
+        </button>
+        <button class="sc-tab" data-sc="coffee">
+          <span class="st-t">☕ 咖啡門市分型（120 家分店）</span>
+          <span class="st-d">平日日均來客數 vs. 假日日均來客數</span>
+        </button>
+      </div>
+
+      <!-- KPI Strip -->
+      <section class="tiles">
+        <div class="tile"><span id="s2PhaseLbl">目前進度（迭代回合）</span><b id="s2KpiIter">第 0 輪</b></div>
+        <div class="tile"><span>分群數 K（共 120 筆）</span><b id="s2KpiK">K = 4</b></div>
+        <div class="tile"><span>群內總誤差 WCSS（越低越緊密）</span><b id="s2KpiWcss">—</b></div>
+        <div class="tile"><span>輪廓係數 Silhouette（越近 1 越清楚）</span><b id="s2KpiSil">—</b></div>
+      </section>
+
+      <!-- Controls -->
+      <div class="s2-controls">
+        <div class="s2-ctrl-top">
+          <div class="ctrl-grp">
+            <button type="button" id="s2Play" class="btn btn-primary">▶ 自動播放分群</button>
+            <button type="button" id="s2Step" class="btn">⏭ 只走半步（分配 ↔ 移動）</button>
+            <button type="button" id="s2Reinit" class="btn">🎲 重放起點中心</button>
+            <button type="button" id="s2Regen" class="btn">🔄 重生 120 筆資料</button>
+          </div>
+          <div class="ctrl-grp">
+            <span style="font-size:0.83rem;font-weight:700;color:var(--muted);">選擇 K：</span>
+            <button class="k-btn" data-k="2">2</button>
+            <button class="k-btn" data-k="3">3</button>
+            <button class="k-btn active" data-k="4">4</button>
+            <button class="k-btn" data-k="5">5</button>
+            <button class="k-btn" data-k="6">6</button>
+            <button class="k-btn" data-k="7">7</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div class="toggles-row">
+            <label class="toggle-pill"><input type="checkbox" id="s2TogVor" checked />勢力範圍底色 (Voronoi)</label>
+            <label class="toggle-pill"><input type="checkbox" id="s2TogTrail" checked />中心移動軌跡</label>
+            <label class="toggle-pill"><input type="checkbox" id="s2TogLines" />120 條歸屬連線</label>
+            <label class="toggle-pill"><input type="checkbox" id="s2TogScale" checked />啟用特徵標準化（讓不同單位公平計分）</label>
+          </div>
+          <div class="ctrl-grp">
+            <label for="s2InitSel">初始起點：</label>
+            <select id="s2InitSel">
+              <option value="kmeans++">K-means++（均勻散開，推薦）</option>
+              <option value="random">完全隨機（體驗起點不好分歪）</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-banner" id="s2Banner">準備就緒！按「▶ 自動播放分群」或「⏭ 只走半步」觀看 120 筆商業數據分群。</div>
+
+      <!-- Main 120-Point Visualization + Distance Inspector -->
+      <section class="s2-viz">
+        <div class="panel">
+          <div class="viz-head">
+            <span class="viz-title" id="s2ScatterTitle">🛍️ 120 位電商會員分群分佈圖</span>
+            <span class="viz-sub" id="s2ScaleNote">點擊任一圓點可檢視到各中心距離算式</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="s2Scatter"></canvas>
+            <div id="s2Tooltip" class="tooltip"></div>
+          </div>
+        </div>
+
+        <div class="s2-right">
+          <div class="panel">
+            <div class="viz-head">
+              <span class="viz-title">🔍 單筆數據距離實算拆解</span>
+              <span class="viz-sub" id="s2SelTag" style="color:var(--point);font-weight:700;">已選取 #1</span>
+            </div>
+            <div class="dist-box">
+              <div id="s2SelRaw" style="font-weight:700;color:var(--ink);">—</div>
+              <div id="s2SelScaled" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--subtle);margin:2px 0 6px;">—</div>
+              <div id="s2DistRows"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="viz-head">
+              <span class="viz-title">📉 本次分群收斂曲線（每半步 WCSS）</span>
+              <span class="viz-sub">橘點=分配後、藍點=移中心後</span>
+            </div>
+            <canvas id="s2Wcss"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- How to Choose K (Elbow + Silhouette on 120 points) -->
+      <h3 class="sub-heading">🧭 這 120 筆資料該分幾群？手肘法 ＆ 輪廓係數即時計算（K = 1～7）</h3>
+      <div class="eval-grid">
+        <div class="panel">
+          <div class="viz-head">
+            <span class="viz-title">💪 手肘法（Elbow Method）</span>
+            <span class="viz-sub">點圖上任一 K 可直接切換模擬</span>
+          </div>
+          <canvas id="s2Elbow"></canvas>
+        </div>
+        <div class="panel">
+          <div class="viz-head">
+            <span class="viz-title">📐 輪廓係數（Silhouette Score）</span>
+            <span class="viz-sub">越高代表群界線越清楚（&gt; 0.5 優良）</span>
+          </div>
+          <canvas id="s2Sil"></canvas>
+        </div>
+      </div>
+
+      <div class="verdict-box">
+        <div>
+          <h4 id="s2VerdictTitle">🧭 系統建議分群數分析中…</h4>
+          <p id="s2VerdictDesc">—</p>
+        </div>
+        <button type="button" id="s2ApplyRecK" class="btn btn-primary">✨ 一鍵套用建議的 K 值</button>
+      </div>
+
+      <!-- Auto Business Interpretation Cards -->
+      <h3 class="sub-heading">📊 分群結果解讀與商業行動建議</h3>
+      <div class="results-grid" id="s2ResultsGrid"></div>
+
+      <!-- Collapsible 120-Point Data Table -->
+      <details class="data-details">
+        <summary>📋 展開查看：全部 120 筆模擬數據明細表（支援依群組篩選、點列高亮與複製 CSV）</summary>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;">
+          <div class="filter-pills" id="s2FilterPills"></div>
+          <button type="button" id="s2CopyCsv" class="btn" style="padding:5px 10px;font-size:0.8rem;">📋 複製 120 筆 CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="mini-tbl">
+            <thead>
+              <tr>
+                <th>編號</th>
+                <th id="s2ThX">X</th>
+                <th id="s2ThY">Y</th>
+                <th class="left" style="text-align:center;">所屬群組</th>
+                <th>到中心距離</th>
+                <th>個別輪廓 sᵢ</th>
+              </tr>
+            </thead>
+            <tbody id="s2TableBody"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <footer>
+      K-means 分群完全指南（初級 36 點分章導覽 ＋ 進階 120 筆商業實戰實驗室）· 純前端離線單檔版
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // Shared Helpers
+      // ============================================================
+      const $ = (id) => document.getElementById(id);
+      const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const fmt = (n, d = 2) => (!Number.isFinite(n) ? '—' : n.toFixed(d));
+      const COLORS = ['#2563eb', '#ea580c', '#059669', '#7c3aed', '#db2777', '#0891b2', '#ca8a04'];
+
+      function setupHiDPI(canvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(100, Math.round(rect.width));
+        const h = Math.max(80, Math.round(rect.height));
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function randNorm(rng) {
+        let u = 0, v = 0;
+        while (u === 0) u = rng();
+        while (v === 0) v = rng();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      }
+
+      function drawDiamond(ctx, x, y, r, fill, stroke = '#0f172a') {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2.2;
+        ctx.fillRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
+        ctx.strokeRect(-r * 0.72, -r * 0.72, r * 1.44, r * 1.44);
+        ctx.restore();
+      }
+
+      // ============================================================
+      // Stage Switcher
+      // ============================================================
+      let activeStage = 1;
+
+      function switchStage(num) {
+        activeStage = num;
+        $('viewStage1').hidden = num !== 1;
+        $('viewStage2').hidden = num !== 2;
+        $('tabStage1').classList.toggle('active', num === 1);
+        $('tabStage1').setAttribute('aria-selected', String(num === 1));
+        $('tabStage2').classList.toggle('active', num === 2);
+        $('tabStage2').setAttribute('aria-selected', String(num === 2));
+
+        if (num === 1) {
+          S2.stopPlay();
+          requestAnimationFrame(() => S1.render());
+        } else {
+          S1.pause();
+          requestAnimationFrame(() => S2.syncAllUI());
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      $('tabStage1').addEventListener('click', () => switchStage(1));
+      $('tabStage2').addEventListener('click', () => switchStage(2));
+      $('goStage2Btn').addEventListener('click', () => switchStage(2));
+      $('backStage1Btn').addEventListener('click', () => switchStage(1));
+
+      // ============================================================
+      // STAGE 1: Beginner Guided K-means (36 pts, 5 Chapters)
+      // ============================================================
+      const S1 = (() => {
+        const NP = 36;
+        let seed = 19;
+        let K = 3;
+        let speed = 1;
+        let T = 0;
+        let playing = true;
+        let lastSideKey = '';
+        let D = {};
+        let STEPS = [], START = [], TOTAL = 1;
+
+        const d2 = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2;
+
+        function runKM(pts, init) {
+          const assign = (c) => pts.map((p) => {
+            let b = 0, bd = Infinity;
+            c.forEach((q, j) => { const d = d2(p, q); if (d < bd) { bd = d; b = j; } });
+            return b;
+          });
+          const wcss = (c, a) => pts.reduce((s, p, i) => s + d2(p, c[a[i]]), 0);
+          const means = (c, a) => c.map((q, j) => {
+            let sx = 0, sy = 0, n = 0;
+            pts.forEach((p, i) => { if (a[i] === j) { sx += p[0]; sy += p[1]; n++; } });
+            return n ? [sx / n, sy / n] : q.slice();
+          });
+          const h = [];
+          let c = init, prev = null;
+          for (let it = 0; it < 12; it++) {
+            const a = assign(c);
+            const ch = prev ? a.filter((v, i) => v !== prev[i]).length : a.length;
+            const nc = means(c, a);
+            h.push({ c, a, nc, wA: wcss(c, a), wU: wcss(nc, a), ch, prev });
+            if (prev && ch === 0) break;
+            c = nc; prev = a;
+          }
+          return h;
+        }
+
+        function pickRand(pts, k, rng) {
+          const idx = [];
+          while (idx.length < k) {
+            const i = Math.floor(rng() * pts.length);
+            if (!idx.includes(i)) idx.push(i);
+          }
+          return idx.map((i) => pts[i].slice());
+        }
+
+        function rebuild() {
+          const rng = mulberry32(seed * 3 + 11);
+          const tc = [[2.6, 7.3], [7.4, 7.5], [5.1, 2.7]];
+          const pts = [];
+          for (let i = 0; i < NP; i++) {
+            const c = tc[i % 3];
+            pts.push([clamp(c[0] + randNorm(rng) * 0.92, 0.5, 9.5), clamp(c[1] + randNorm(rng) * 0.92, 0.5, 9.5)]);
+          }
+          const order = pts.map((_, i) => i).sort((a, b) => pts[a][0] - pts[b][0]);
+          const rank = new Array(NP);
+          order.forEach((idx, r) => { rank[idx] = r; });
+
+          const h = runKM(pts, pickRand(pts, K, rng));
+
+          // Elbow for K=1..6
+          const elbow = [];
+          for (let k = 1; k <= 6; k++) {
+            let best = Infinity;
+            for (let t = 0; t < 8; t++) {
+              const rr = mulberry32(seed * 17 + k * 131 + t * 7);
+              const hh = runKM(pts, pickRand(pts, k, rr));
+              best = Math.min(best, hh[hh.length - 1].wU);
+            }
+            elbow.push(best);
+          }
+
+          D = { pts, K, h, rank, elbow };
+          STEPS = [
+            { ch: 0, dur: 4500 }, // 0: Points appear
+            { ch: 1, dur: 5000 }, // 1: Place K centers
+            { ch: 2, dur: 6500 }, // 2: Round 1 Assign (wave coloring)
+            { ch: 2, dur: 6000 }, // 3: Round 1 Update (glide centers)
+            { ch: 2, dur: Math.max(4000, Math.max(1, h.length - 1) * 4000) }, // 4: Remaining rounds
+            { ch: 3, dur: 8500 }, // 5: Elbow chart
+            { ch: 4, dur: 5500 }  // 6: Final result
+          ];
+          START = []; TOTAL = 0;
+          for (const st of STEPS) { START.push(TOTAL); TOTAL += st.dur; }
+          lastSideKey = '';
+          render();
+        }
+
+        function locate(t) {
+          const ct = clamp(t, 0, TOTAL);
+          for (let i = STEPS.length - 1; i >= 0; i--) {
+            if (ct >= START[i]) return { s: i, p: clamp((ct - START[i]) / STEPS[i].dur) };
+          }
+          return { s: 0, p: 0 };
+        }
+
+        function viewState(s, p) {
+          const h = D.h, R = h.length, last = h[R - 1];
+          const lp = (a, b, t) => a.map((q, j) => [lerp(q[0], b[j][0], t), lerp(q[1], b[j][1], t)]);
+          if (s <= 1) return { cent: s === 1 ? h[0].c : null, col: () => -1, it: -1, phase: 0, H: h[0], half: 0 };
+          if (s === 2) {
+            const t = p * 1.1;
+            return { cent: h[0].c, col: (i) => (D.rank[i] / NP < t ? h[0].a[i] : -1), it: 0, phase: 0, H: h[0], half: t >= 1 ? 1 : 0, lines: true };
+          }
+          if (s === 3) {
+            const t = ease(clamp(p * 1.3));
+            return { cent: lp(h[0].c, h[0].nc, t), from: h[0].c, col: (i) => h[0].a[i], it: 0, phase: 1, H: h[0], half: 1 + (p >= 0.77 ? 1 : 0), lines: true };
+          }
+          if (s === 4) {
+            if (R <= 1) return { cent: last.nc, col: (i) => last.a[i], it: 0, phase: 2, H: last, half: 2 };
+            const q = p * (R - 1);
+            const j = Math.min(R - 2, Math.floor(q));
+            const f = q - j;
+            const it = 1 + j;
+            const H = h[it];
+            if (f < 0.5) {
+              const t = (f / 0.5) * 1.1;
+              return { cent: H.c, col: (i) => (D.rank[i] / NP < t ? H.a[i] : H.prev[i]), it, phase: 0, H, half: 2 * it + (f >= 0.45 ? 1 : 0), lines: true };
+            }
+            return { cent: lp(H.c, H.nc, ease((f - 0.5) / 0.5)), from: H.c, col: (i) => H.a[i], it, phase: 1, H, half: 2 * it + 1 + (f >= 0.95 ? 1 : 0), lines: true };
+          }
+          return { cent: last.nc, col: (i) => last.a[i], it: R - 1, phase: 2, H: last, half: 2 * R };
+        }
+
+        function getCaption(s, V) {
+          const R = D.h.length;
+          switch (s) {
+            case 0:
+              return ['第 1 章　先看 36 個還沒分群的點',
+                '<p>想像這 36 個灰色點是城市裡的顧客住處，事先<strong>沒有任何標籤</strong>。肉眼看起來大致聚成 3 團，但電腦看不見形狀，只能靠算距離把它們分開。</p>'];
+            case 1:
+              return [`第 2 章　決定分成 K = ${D.K} 群，隨機放上 ${D.K} 個中心點`,
+                `<p>先決定要分幾群（目前設為 <strong>K = ${D.K}</strong>，可在下方切換 2、3、4），再隨機挑 ${D.K} 個位置放上菱形中心（想像成先隨便開 ${D.K} 家分店）。</p>`];
+            case 2:
+              return ['第 3 章（動作 ①）分配：每個點加入最近的中心',
+                '<p>每個點各自算出到這幾個菱形中心的直線距離，誰最近就染上哪一群的顏色！看它們一個個連線歸隊。</p>'];
+            case 3:
+              return ['第 3 章（動作 ②）更新：中心搬到成員的正中央',
+                '<p>歸隊完成後，每群把所有成員的 x、y 座標取平均，中心點（菱形）沿著虛線<strong>搬到正中央</strong>！注意右圖的群內 SSE 馬上又降了一截。</p>'];
+            case 4:
+              return [`第 3 章　重複「分配 ↔ 更新」直到沒人換群（第 ${V.it + 1} / ${R} 回合）`,
+                `<p>中心搬家後，有些邊界上的點會發現另一群的中心變近了而換群（本輪變動 <strong>${V.H.ch}</strong> 點）。只要反覆這兩個動作，通常幾回合內就會完全穩定！</p>`];
+            case 5:
+              return ['第 4 章　一開始怎麼知道 K 該選多少？（手肘法）',
+                '<p>右圖把 <strong>K = 1 到 6</strong> 各跑一遍後的群內 SSE 畫成曲線：從 1 → 2 → 3 誤差狂掉，但從 3 → 4 → 5 下降變平緩——像<strong>手肘彎折的 K = 3</strong> 就是最剛好的分群數！</p>'];
+            default:
+              return ['第 5 章　分群完成！',
+                `<p>經過 <strong>${R} 回合</strong>後完全收斂，沒有任何點再換群（群內 SSE = <strong>${fmt(D.h[R - 1].wU, 1)}</strong>）。往下讀整理手冊，或進入「第二階段」挑戰 120 筆真實商業案例！</p>`];
+          }
+        }
+
+        function drawPlot(s, p, V) {
+          const { ctx, w, h } = setupHiDPI($('s1Plot'));
+          const pad = { l: 42, r: 16, t: 16, b: 36 };
+          const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+          const px = (x) => pad.l + (x / 10) * pw;
+          const py = (y) => pad.t + ph - (y / 10) * ph;
+
+          ctx.clearRect(0, 0, w, h);
+          ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 1;
+          ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = '#64748b';
+          for (let v = 0; v <= 10; v += 2) {
+            ctx.beginPath(); ctx.moveTo(px(v), pad.t); ctx.lineTo(px(v), pad.t + ph); ctx.stroke();
+            ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(String(v), px(v), pad.t + ph + 5);
+            ctx.beginPath(); ctx.moveTo(pad.l, py(v)); ctx.lineTo(pad.l + pw, py(v)); ctx.stroke();
+            ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(String(v), pad.l - 6, py(v));
+          }
+          ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+          ctx.font = '600 11px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#475569';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('特徵 1（例如東西向位置）', pad.l + pw / 2, h - 2);
+          ctx.save(); ctx.translate(12, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('特徵 2（例如南北向位置）', 0, 0); ctx.restore();
+
+          ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+          // Lines to centers
+          if (V.lines && V.cent) {
+            ctx.lineWidth = 1.1;
+            D.pts.forEach((q, i) => {
+              const c = V.col(i);
+              if (c < 0) return;
+              ctx.strokeStyle = COLORS[c] + '45';
+              ctx.beginPath(); ctx.moveTo(px(q[0]), py(q[1])); ctx.lineTo(px(V.cent[c][0]), py(V.cent[c][1])); ctx.stroke();
+            });
+          }
+
+          // 36 points
+          const cnt = s === 0 ? Math.ceil(p * 1.15 * NP - 1e-9) : NP;
+          D.pts.forEach((q, i) => {
+            if (D.rank[i] >= cnt) return;
+            const c = V.col(i);
+            ctx.beginPath();
+            ctx.arc(px(q[0]), py(q[1]), 5.2, 0, Math.PI * 2);
+            ctx.fillStyle = c < 0 ? '#94a3b8' : COLORS[c];
+            ctx.fill();
+            ctx.lineWidth = 1.8; ctx.strokeStyle = '#fff'; ctx.stroke();
+          });
+
+          // Centers + move trail
+          if (V.cent) {
+            if (V.from) {
+              ctx.setLineDash([4, 4]); ctx.lineWidth = 1.8;
+              V.from.forEach((q, j) => {
+                ctx.strokeStyle = COLORS[j];
+                ctx.beginPath(); ctx.moveTo(px(q[0]), py(q[1])); ctx.lineTo(px(V.cent[j][0]), py(V.cent[j][1])); ctx.stroke();
+              });
+              ctx.setLineDash([]);
+            }
+            const sc = s === 1 ? clamp(p * 2.2) : 1;
+            V.cent.forEach((q, j) => {
+              if (s === 1 && p * 2.2 * D.K < j) return;
+              drawDiamond(ctx, px(q[0]), py(q[1]), 8.5 * (0.5 + 0.5 * sc), COLORS[j], '#0f172a');
+            });
+          }
+
+          ctx.restore();
+        }
+
+        function drawAux(s, p, V) {
+          const fig = $('s1AuxFig');
+          if (s < 2) { fig.hidden = true; return; }
+          fig.hidden = false;
+
+          const { ctx, w, h } = setupHiDPI($('s1Aux'));
+          const pad = { l: 46, r: 16, t: 18, b: 32 };
+          const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+          ctx.clearRect(0, 0, w, h);
+
+          if (s <= 4) {
+            $('s1AuxLegend').innerHTML = '<span><i class="sw ln" style="background:var(--line)"></i>群內 SSE（每做一次分配或更新就會更低）</span>';
+            const R = D.h.length;
+            const top = Math.max(10, D.h[0].wA * 1.15);
+            const X = (v) => pad.l + (v / Math.max(2, R)) * pw;
+            const Y = (v) => pad.t + ph - (v / top) * ph;
+
+            ctx.strokeStyle = '#f1f5f9'; ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = '#64748b';
+            for (let i = 0; i <= 3; i++) {
+              const v = (i / 3) * top;
+              ctx.beginPath(); ctx.moveTo(pad.l, Y(v)); ctx.lineTo(pad.l + pw, Y(v)); ctx.stroke();
+              ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(v.toFixed(0), pad.l - 6, Y(v));
+            }
+            for (let r = 0; r <= Math.max(2, R); r++) {
+              ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(`R${r}`, X(r), pad.t + ph + 5);
+            }
+            ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+            const seq = [];
+            D.h.forEach((H, it) => { seq.push([it + 0.5, H.wA], [it + 1, H.wU]); });
+            const show = seq.slice(0, V.half);
+            if (show.length > 0) {
+              ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2.4; ctx.beginPath();
+              show.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(X(pt[0]), Y(pt[1])); else ctx.lineTo(X(pt[0]), Y(pt[1])); });
+              ctx.stroke();
+              show.forEach((pt) => {
+                ctx.beginPath(); ctx.arc(X(pt[0]), Y(pt[1]), 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#ea580c'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = '#fff'; ctx.stroke();
+              });
+            }
+          } else {
+            // Elbow curve for K = 1..6
+            $('s1AuxLegend').innerHTML = '<span><i class="sw ln" style="background:var(--point)"></i>手肘法：K = 1～6 的最終群內 SSE（綠圈為轉折點 K = 3）</span>';
+            const top = D.elbow[0] * 1.12 || 1;
+            const X = (k) => pad.l + ((k - 1) / 5) * pw;
+            const Y = (v) => pad.t + ph - (v / top) * ph;
+
+            ctx.strokeStyle = '#f1f5f9'; ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = '#64748b';
+            for (let i = 0; i <= 3; i++) {
+              const v = (i / 3) * top;
+              ctx.beginPath(); ctx.moveTo(pad.l, Y(v)); ctx.lineTo(pad.l + pw, Y(v)); ctx.stroke();
+              ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(v.toFixed(0), pad.l - 6, Y(v));
+            }
+            ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+            const reveal = s === 5 ? Math.max(1, Math.ceil(p * 6)) : 6;
+            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5; ctx.beginPath();
+            for (let i = 0; i < reveal; i++) {
+              if (i === 0) ctx.moveTo(X(i + 1), Y(D.elbow[i])); else ctx.lineTo(X(i + 1), Y(D.elbow[i]));
+            }
+            ctx.stroke();
+
+            for (let i = 0; i < reveal; i++) {
+              const k = i + 1, cx = X(k), cy = Y(D.elbow[i]);
+              if (k === 3) {
+                ctx.beginPath(); ctx.arc(cx, cy, 10.5, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(5, 150, 105, 0.22)'; ctx.fill();
+                ctx.font = '700 11px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#059669';
+                ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('手肘轉折 K=3', cx + 8, cy - 6);
+              }
+              ctx.beginPath(); ctx.arc(cx, cy, k === D.K ? 6 : 4.5, 0, Math.PI * 2);
+              ctx.fillStyle = k === D.K ? '#ea580c' : (k === 3 ? '#059669' : '#2563eb');
+              ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = '#fff'; ctx.stroke();
+
+              ctx.font = '11px "JetBrains Mono", monospace';
+              ctx.fillStyle = k === D.K ? '#ea580c' : '#475569';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(`K=${k}`, cx, pad.t + ph + 5);
+            }
+          }
+        }
+
+        function updateSideBox(s, V) {
+          const box = $('s1SideBox');
+          if (!V.cent || s === 5) { box.hidden = true; return; }
+          const a = s === 1 ? [] : V.H.a;
+          const rows = V.cent.map((q, j) => {
+            const cnt = s === 1 ? '—' : a.filter((v) => v === j).length;
+            return `<tr>
+              <td class="left"><i class="sw dot" style="background:${COLORS[j]}"></i>第 ${j + 1} 群</td>
+              <td>${fmt(q[0], 2)}</td>
+              <td>${fmt(q[1], 2)}</td>
+              <td>${cnt}</td>
+            </tr>`;
+          }).join('');
+          box.innerHTML = `<h3>各群中心位置${V.phase === 1 ? '（已更新）' : ''}</h3>
+            <table class="mini-tbl">
+              <thead><tr><th class="left">群</th><th>中心 x</th><th>中心 y</th><th>成員數</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>`;
+          box.hidden = false;
+        }
+
+        function render() {
+          if (activeStage !== 1 || !D.pts) return;
+          const { s, p } = locate(T);
+          const V = viewState(s, p);
+          const ch = STEPS[s].ch;
+
+          $('s1Chapters').querySelectorAll('button').forEach((b) => {
+            if (parseInt(b.dataset.ch, 10) === ch) b.setAttribute('aria-current', 'step');
+            else b.removeAttribute('aria-current');
+          });
+
+          const [title, body] = getCaption(s, V);
+          $('s1CapTitle').textContent = title;
+          $('s1CapBody').innerHTML = body;
+
+          $('s1T0').textContent = String(D.K);
+          $('s1T1').textContent = V.it < 0 ? '—' : `第 ${V.it + 1} / ${D.h.length}`;
+          const curSse = s < 2 ? null : (V.phase >= 1 ? V.H.wU : V.H.wA);
+          $('s1T2').textContent = curSse === null ? '—' : fmt(curSse, 1);
+          $('s1T3').textContent = s < 2 ? '—' : `${V.H.ch} 點`;
+
+          $('s1Scrub').value = String(Math.round((T / TOTAL) * 1000));
+
+          drawPlot(s, p, V);
+          drawAux(s, p, V);
+
+          const skey = `${s}|${V.it}|${V.phase}|${V.half}|${D.K}|${seed}`;
+          if (skey !== lastSideKey || V.phase === 1) {
+            lastSideKey = skey;
+            updateSideBox(s, V);
+          }
+        }
+
+        function setPlay(v) { playing = v; $('s1Play').textContent = playing ? '⏸ 暫停' : '▶ 播放'; }
+        function seek(t, pl) { T = clamp(t, 0, TOTAL); if (pl !== undefined) setPlay(pl); render(); }
+
+        $('s1Play').addEventListener('click', () => { if (T >= TOTAL) seek(0, true); else setPlay(!playing); });
+        $('s1Prev').addEventListener('click', () => { const { s, p } = locate(T); seek(START[p > 0.15 || s === 0 ? s : s - 1]); });
+        $('s1Next').addEventListener('click', () => { const { s } = locate(T); seek(s < STEPS.length - 1 ? START[s + 1] : TOTAL); });
+        $('s1Restart').addEventListener('click', () => seek(0, true));
+        $('s1Scrub').addEventListener('input', (e) => seek((e.target.value / 1000) * TOTAL, false));
+        $('s1Speed').addEventListener('change', (e) => { speed = parseFloat(e.target.value); });
+        $('s1K').addEventListener('change', (e) => { K = parseInt(e.target.value, 10); rebuild(); seek(START[1], true); });
+        $('s1Regen').addEventListener('click', () => { seed = (seed * 31 + 17) % 99991; rebuild(); seek(0, true); });
+        $('s1Chapters').addEventListener('click', (e) => {
+          const b = e.target.closest('button'); if (!b) return;
+          const idx = STEPS.findIndex((x) => x.ch === parseInt(b.dataset.ch, 10));
+          if (idx >= 0) seek(START[idx], true);
+        });
+
+        let prevTs = 0;
+        function tick(ts) {
+          if (!prevTs) prevTs = ts;
+          const dt = Math.min(80, ts - prevTs);
+          prevTs = ts;
+          if (activeStage === 1 && playing) {
+            T += dt * speed;
+            if (T >= TOTAL) { T = TOTAL; setPlay(false); }
+            render();
+          }
+          requestAnimationFrame(tick);
+        }
+
+        rebuild();
+        requestAnimationFrame(tick);
+        return { render, pause: () => setPlay(false) };
+      })();
+
+      // ============================================================
+      // STAGE 2: Advanced 120-Point Business K-means Lab
+      // ============================================================
+      const S2 = (() => {
+        const SCENARIOS = {
+          ecommerce: {
+            title: '🛍️ 120 位電商會員分群分佈圖', unit: '人',
+            xName: '每月消費次數', yName: '平均客單價',
+            xLabel: '每月消費次數 (次)', yLabel: '平均客單價 (元)',
+            xUnit: '次', yUnit: '元', xd: 1, yd: 0,
+            xMin: 0, xMax: 16.5, yMin: 0, yMax: 3500,
+            blobs: [
+              { n: 30, cx: 11.8, cy: 2620, sx: 1.45, sy: 300 },
+              { n: 30, cx: 11.3, cy: 740,  sx: 1.45, sy: 210 },
+              { n: 30, cx: 3.1,  cy: 2480, sx: 1.05, sy: 310 },
+              { n: 30, cx: 2.8,  cy: 680,  sx: 0.95, sy: 200 }
+            ],
+            describe(cx, cy, mx, my, sx, sy) {
+              const hx = cx >= mx + 0.15 * sx, lx = cx <= mx - 0.15 * sx;
+              const hy = cy >= my + 0.15 * sy, ly = cy <= my - 0.15 * sy;
+              if (hx && hy) return { name: '👑 高價值 VIP 忠誠客', act: '策略：高頻高單核心金主！提供黑卡禮遇、新品優先購，重點在留存不流失。' };
+              if (hx && ly) return { name: '🔄 高頻小額忠實常客', act: '策略：常買但單筆偏低。推「滿額免運」「組合包」「加價購」最容易拉高客單價！' };
+              if (lx && hy) return { name: '💎 低頻高單大戶潛力客', act: '策略：久久買一次但出手大方！寄送「限時回購喚醒券」與點數到期提醒。' };
+              if (lx && ly) return { name: '🌱 偶爾逛逛一般客', act: '策略：別花高額廣告硬推，用低成本自動推播與平價熱銷入門款吸引回訪。' };
+              return { name: '🛒 穩定成長中堅客', act: '策略：指標居中，適合用會員集點升級制度引導提升消費頻率。' };
+            }
+          },
+          delivery: {
+            title: '🛵 120 筆尖峰外送訂單與設站選址圖', unit: '單',
+            xName: '東西座標', yName: '南北座標',
+            xLabel: '東西向座標 (公里)', yLabel: '南北向座標 (公里)',
+            xUnit: 'km', yUnit: 'km', xd: 2, yd: 2,
+            xMin: 0, xMax: 12.5, yMin: 0, yMax: 12.5,
+            blobs: [
+              { n: 30, cx: 2.8, cy: 9.1, sx: 0.95, sy: 0.95 },
+              { n: 30, cx: 9.1, cy: 9.2, sx: 0.95, sy: 0.95 },
+              { n: 30, cx: 2.9, cy: 2.9, sx: 0.95, sy: 0.95 },
+              { n: 30, cx: 9.2, cy: 3.0, sx: 0.95, sy: 0.95 }
+            ],
+            describe(cx, cy, mx, my, sx, sy) {
+              const e = cx >= mx + 0.15 * sx, w = cx <= mx - 0.15 * sx;
+              const n = cy >= my + 0.15 * sy, s = cy <= my - 0.15 * sy;
+              let z = '市中心核心站點';
+              if (w && n) z = '西北商辦熱區站'; else if (e && n) z = '東北住宅熱區站';
+              else if (w && s) z = '西南學區夜市站'; else if (e && s) z = '東南科技園區站';
+              return { name: `📍 ${z}`, act: `選址建議：在座標 (${cx.toFixed(1)}, ${cy.toFixed(1)}) 設騎士待命點，平均送餐距離最短！` };
+            }
+          },
+          coffee: {
+            title: '☕ 120 家連鎖咖啡門市分型圖', unit: '店',
+            xName: '平日日均來客', yName: '假日日均來客',
+            xLabel: '平日日均來客數 (人)', yLabel: '假日日均來客數 (人)',
+            xUnit: '人', yUnit: '人', xd: 0, yd: 0,
+            xMin: 0, xMax: 600, yMin: 0, yMax: 600,
+            blobs: [
+              { n: 30, cx: 445, cy: 440, sx: 42, sy: 42 },
+              { n: 30, cx: 440, cy: 170, sx: 42, sy: 38 },
+              { n: 30, cx: 175, cy: 450, sx: 38, sy: 42 },
+              { n: 30, cx: 170, cy: 175, sx: 38, sy: 38 }
+            ],
+            describe(cx, cy, mx, my, sx, sy) {
+              const hx = cx >= mx + 0.15 * sx, lx = cx <= mx - 0.15 * sx;
+              const hy = cy >= my + 0.15 * sy, ly = cy <= my - 0.15 * sy;
+              if (hx && hy) return { name: '🌟 全天候黃金旗艦店', act: '營運：平假日皆滿載，優先配置雙義式機與快速外帶動線。' };
+              if (hx && ly) return { name: '🏢 商辦平日強勢店', act: '營運：人力集中排在平日早午餐，週末可精簡班表或推早午餐吸客。' };
+              if (lx && hy) return { name: '🎡 觀光假日爆單店', act: '營運：週末多備甜點輕食與兼職人力，平日推在地鄰居杯折。' };
+              if (lx && ly) return { name: '🏡 社區精實小店', act: '營運：控管備料減少報廢，搭配熟客寄杯與外送提升坪效。' };
+              return { name: '☕ 均衡型標準門市', act: '營運：表現均衡，適合做為總部新品試賣與標準排班範本。' };
+            }
+          }
+        };
+
+        const st = {
+          scKey: 'ecommerce', points: [], stats: { mx: 0, my: 0, sx: 1, sy: 1 },
+          k: 4, useScale: true, initMethod: 'kmeans++',
+          centroids: [], iter: 0, nextPhase: 'assign', lastChanged: 0,
+          converged: false, playing: false, wcssHist: [], evalRes: [],
+          recElbowK: 4, recSilK: 4, selIdx: 0, hoverIdx: -1, filter: 'all',
+          showVor: true, showTrail: true, showLines: false, vorCache: null
+        };
+
+        const dist2 = (ax, ay, bx, by) => (ax - bx) ** 2 + (ay - by) ** 2;
+        const fx = (v) => v.toFixed(SCENARIOS[st.scKey].xd);
+        const fy = (v) => v.toFixed(SCENARIOS[st.scKey].yd);
+        const toRaw = (sx, sy) => st.useScale ? { x: sx * st.stats.sx + st.stats.mx, y: sy * st.stats.sy + st.stats.my } : { x: sx, y: sy };
+
+        function gen120() {
+          const sc = SCENARIOS[st.scKey];
+          const raw = [];
+          for (const b of sc.blobs) {
+            for (let i = 0; i < b.n; i++) {
+              const rx = clamp(b.cx + randNorm(Math.random) * b.sx, sc.xMin + (sc.xMax - sc.xMin) * 0.04, sc.xMax * 0.96);
+              const ry = clamp(b.cy + randNorm(Math.random) * b.sy, sc.yMin + (sc.yMax - sc.yMin) * 0.04, sc.yMax * 0.96);
+              raw.push({ x: Number(rx.toFixed(sc.xd)), y: Number(ry.toFixed(sc.yd)) });
+            }
+          }
+          for (let i = raw.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [raw[i], raw[j]] = [raw[j], raw[i]];
+          }
+          st.points = raw.map((p, i) => ({ id: i + 1, x: p.x, y: p.y, sx: p.x, sy: p.y, c: -1, dist: 0, sil: 0 }));
+          applyScale();
+          st.selIdx = 0;
+          evalAllK();
+        }
+
+        function applyScale() {
+          const pts = st.points, n = pts.length || 1;
+          let mx = 0, my = 0;
+          for (const p of pts) { mx += p.x; my += p.y; }
+          mx /= n; my /= n;
+          let vx = 0, vy = 0;
+          for (const p of pts) { vx += (p.x - mx) ** 2; vy += (p.y - my) ** 2; }
+          const sx = Math.sqrt(vx / n) || 1, sy = Math.sqrt(vy / n) || 1;
+          st.stats = { mx, my, sx, sy };
+          for (const p of pts) {
+            p.sx = st.useScale ? (p.x - mx) / sx : p.x;
+            p.sy = st.useScale ? (p.y - my) / sy : p.y;
+          }
+        }
+
+        function pickInit(pts, k, method) {
+          const chosen = [], used = new Set();
+          if (method === 'kmeans++') {
+            const f = Math.floor(Math.random() * pts.length);
+            used.add(f); chosen.push({ sx: pts[f].sx, sy: pts[f].sy });
+            while (chosen.length < k) {
+              const d2s = pts.map((p) => Math.min(...chosen.map((c) => dist2(p.sx, p.sy, c.sx, c.sy))));
+              let r = Math.random() * d2s.reduce((a, b) => a + b, 0), picked = pts.length - 1;
+              for (let i = 0; i < d2s.length; i++) { r -= d2s[i]; if (r <= 0) { picked = i; break; } }
+              used.add(picked); chosen.push({ sx: pts[picked].sx, sy: pts[picked].sy });
+            }
+          } else {
+            while (chosen.length < k) {
+              const idx = Math.floor(Math.random() * pts.length);
+              if (!used.has(idx)) { used.add(idx); chosen.push({ sx: pts[idx].sx, sy: pts[idx].sy }); }
+            }
+          }
+          return chosen.map((c) => {
+            const r = toRaw(c.sx, c.sy);
+            return { sx: c.sx, sy: c.sy, x: r.x, y: r.y, hist: [{ x: r.x, y: r.y }] };
+          });
+        }
+
+        function pairMatrix(pts) {
+          const n = pts.length, m = new Float32Array(n * n);
+          for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+            const d = Math.hypot(pts[i].sx - pts[j].sx, pts[i].sy - pts[j].sy);
+            m[i * n + j] = d; m[j * n + i] = d;
+          }
+          return m;
+        }
+
+        function calcSil(pts, labels, k, mat) {
+          const n = pts.length;
+          if (k < 2) return { avg: 0, arr: new Float32Array(n) };
+          const cnt = new Int32Array(k);
+          for (let i = 0; i < n; i++) if (labels[i] >= 0) cnt[labels[i]]++;
+          const arr = new Float32Array(n);
+          let sum = 0, valid = 0;
+          for (let i = 0; i < n; i++) {
+            const ci = labels[i];
+            if (ci < 0 || cnt[ci] <= 1) continue;
+            const sums = new Float64Array(k);
+            for (let j = 0; j < n; j++) if (i !== j && labels[j] >= 0) sums[labels[j]] += mat[i * n + j];
+            const a = sums[ci] / (cnt[ci] - 1);
+            let b = Infinity;
+            for (let c = 0; c < k; c++) if (c !== ci && cnt[c] > 0) b = Math.min(b, sums[c] / cnt[c]);
+            const s = Math.max(a, b) > 1e-12 ? (b - a) / Math.max(a, b) : 0;
+            arr[i] = s; sum += s; valid++;
+          }
+          return { avg: valid ? sum / valid : 0, arr };
+        }
+
+        function evalAllK() {
+          const pts = st.points, mat = pairMatrix(pts), res = [];
+          for (let k = 1; k <= 7; k++) {
+            let bestW = Infinity, bestL = null;
+            for (let r = 0; r < (k === 1 ? 1 : 6); r++) {
+              const cents = pickInit(pts, k, 'kmeans++');
+              const lab = new Int32Array(pts.length).fill(-1);
+              for (let it = 0; it < 35; it++) {
+                let ch = false;
+                for (let i = 0; i < pts.length; i++) {
+                  let bc = 0, bd = Infinity;
+                  for (let c = 0; c < k; c++) { const d = dist2(pts[i].sx, pts[i].sy, cents[c].sx, cents[c].sy); if (d < bd) { bd = d; bc = c; } }
+                  if (lab[i] !== bc) { lab[i] = bc; ch = true; }
+                }
+                if (!ch && it > 0) break;
+                const sx = new Float64Array(k), sy = new Float64Array(k), ct = new Int32Array(k);
+                for (let i = 0; i < pts.length; i++) { sx[lab[i]] += pts[i].sx; sy[lab[i]] += pts[i].sy; ct[lab[i]]++; }
+                for (let c = 0; c < k; c++) if (ct[c]) { cents[c].sx = sx[c] / ct[c]; cents[c].sy = sy[c] / ct[c]; }
+              }
+              let w = 0;
+              for (let i = 0; i < pts.length; i++) w += dist2(pts[i].sx, pts[i].sy, cents[lab[i]].sx, cents[lab[i]].sy);
+              if (w < bestW) { bestW = w; bestL = lab.slice(); }
+            }
+            res.push({ k, wcss: bestW, sil: k === 1 ? 0 : calcSil(pts, bestL, k, mat).avg });
+          }
+          st.evalRes = res;
+
+          const w1 = res[0].wcss, w7 = res[res.length - 1].wcss, ws = Math.max(1e-6, w1 - w7);
+          let maxD = -1, rek = 4, maxS = -2, rsk = 4;
+          for (let i = 1; i < res.length; i++) {
+            if (i < res.length - 1) {
+              const d = Math.abs((res[i].k - 1) / 6 + (res[i].wcss - w7) / ws - 1) / Math.SQRT2;
+              if (d > maxD) { maxD = d; rek = res[i].k; }
+            }
+            if (res[i].sil > maxS) { maxS = res[i].sil; rsk = res[i].k; }
+          }
+          st.recElbowK = rek; st.recSilK = rsk;
+        }
+
+        function buildVoronoi() {
+          const sc = SCENARIOS[st.scKey], rw = 160, rh = 120;
+          const off = document.createElement('canvas'); off.width = rw; off.height = rh;
+          const ctx = off.getContext('2d'), img = ctx.createImageData(rw, rh);
+          const rgbs = COLORS.map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+          const own = new Int8Array(rw * rh);
+          for (let py = 0; py < rh; py++) {
+            const ry = lerp(sc.yMax, sc.yMin, py / (rh - 1));
+            const sy = st.useScale ? (ry - st.stats.my) / st.stats.sy : ry;
+            for (let px = 0; px < rw; px++) {
+              const rx = lerp(sc.xMin, sc.xMax, px / (rw - 1));
+              const sx = st.useScale ? (rx - st.stats.mx) / st.stats.sx : rx;
+              let bc = 0, bd = Infinity;
+              for (let c = 0; c < st.centroids.length; c++) { const d = dist2(sx, sy, st.centroids[c].sx, st.centroids[c].sy); if (d < bd) { bd = d; bc = c; } }
+              own[py * rw + px] = bc;
+            }
+          }
+          for (let py = 0; py < rh; py++) for (let px = 0; px < rw; px++) {
+            const idx = py * rw + px, c = own[idx], [r, g, b] = rgbs[c % rgbs.length];
+            const border = (px + 1 < rw && own[idx + 1] !== c) || (py + 1 < rh && own[idx + rw] !== c);
+            const pi = idx * 4;
+            img.data[pi] = border ? Math.round(r * 0.5 + 74) : r;
+            img.data[pi + 1] = border ? Math.round(g * 0.5 + 82) : g;
+            img.data[pi + 2] = border ? Math.round(b * 0.5 + 92) : b;
+            img.data[pi + 3] = border ? 135 : 26;
+          }
+          ctx.putImageData(img, 0, 0);
+          st.vorCache = off;
+        }
+
+        let timer = null;
+        function stopPlay() {
+          st.playing = false;
+          if (timer) { clearInterval(timer); timer = null; }
+          $('s2Play').textContent = st.converged ? '▶ 重新播放分群' : '▶ 自動播放分群';
+          $('s2Play').className = 'btn btn-primary';
+        }
+        function startPlay() {
+          if (st.converged) resetClusters();
+          st.playing = true;
+          $('s2Play').textContent = '⏸ 暫停分群';
+          $('s2Play').className = 'btn btn-accent';
+          doHalfStep();
+          timer = setInterval(() => { if (!st.playing || st.converged) { stopPlay(); return; } doHalfStep(); }, 680);
+        }
+
+        function resetClusters() {
+          stopPlay();
+          st.iter = 0; st.nextPhase = 'assign'; st.lastChanged = 0; st.converged = false;
+          st.wcssHist = []; st.filter = 'all';
+          for (const p of st.points) { p.c = -1; p.dist = 0; p.sil = 0; }
+          st.centroids = pickInit(st.points, st.k, st.initMethod);
+          buildVoronoi();
+          $('s2Banner').innerHTML = `📍 已放上 <strong>${st.k} 個初始中心（◆）</strong>。按「▶ 自動播放分群」或「⏭ 只走半步」，看 120 筆商業數據如何完成分群！`;
+          syncAllUI();
+        }
+
+        function currentMetrics() {
+          if (st.points.some((p) => p.c < 0)) return { wcss: null, sil: null };
+          let wcss = 0;
+          const lab = new Int32Array(st.points.length);
+          st.points.forEach((p, i) => {
+            const c = st.centroids[p.c], d2 = dist2(p.sx, p.sy, c.sx, c.sy);
+            p.dist = Math.sqrt(d2); wcss += d2; lab[i] = p.c;
+          });
+          const { avg, arr } = calcSil(st.points, lab, st.k, pairMatrix(st.points));
+          st.points.forEach((p, i) => { p.sil = arr[i]; });
+          return { wcss, sil: avg };
+        }
+
+        function doHalfStep() {
+          if (st.converged) return;
+          if (st.nextPhase === 'assign') {
+            let ch = 0;
+            for (const p of st.points) {
+              let bc = 0, bd = Infinity;
+              st.centroids.forEach((c, idx) => { const d = dist2(p.sx, p.sy, c.sx, c.sy); if (d < bd) { bd = d; bc = idx; } });
+              if (p.c !== bc) { p.c = bc; ch++; }
+              p.dist = Math.sqrt(bd);
+            }
+            st.iter++; st.lastChanged = ch;
+            const m = currentMetrics();
+            st.wcssHist.push(m.wcss);
+            if (ch === 0 && st.iter > 1) {
+              st.converged = true; stopPlay();
+              $('s2Banner').innerHTML = `✅ <strong>收斂完成（共 ${st.iter} 輪）！</strong>120 筆資料沒有任何換群，往下查看各群商業命名與行動建議！`;
+            } else {
+              st.nextPhase = 'update';
+              $('s2Banner').innerHTML = `🧭 <strong>第 ${st.iter} 輪 ①【分配歸隊】</strong>：120 筆資料已找最近中心報到，本輪共 <strong>${ch} 筆</strong>變動群組。`;
+            }
+          } else {
+            const k = st.centroids.length;
+            const sx = new Float64Array(k), sy = new Float64Array(k), ct = new Int32Array(k);
+            for (const p of st.points) if (p.c >= 0) { sx[p.c] += p.sx; sy[p.c] += p.sy; ct[p.c]++; }
+            let move = 0;
+            for (let c = 0; c < k; c++) if (ct[c]) {
+              const nsx = sx[c] / ct[c], nsy = sy[c] / ct[c];
+              move = Math.max(move, Math.hypot(nsx - st.centroids[c].sx, nsy - st.centroids[c].sy));
+              st.centroids[c].sx = nsx; st.centroids[c].sy = nsy;
+              const r = toRaw(nsx, nsy);
+              st.centroids[c].x = r.x; st.centroids[c].y = r.y;
+              st.centroids[c].hist.push({ x: r.x, y: r.y });
+            }
+            buildVoronoi();
+            const m = currentMetrics();
+            st.wcssHist.push(m.wcss);
+            if (move < 1e-5) {
+              st.converged = true; stopPlay();
+              $('s2Banner').innerHTML = `✅ <strong>收斂完成（共 ${st.iter} 輪）！</strong>所有中心已完全穩定，請往下檢視商業解讀！`;
+            } else {
+              st.nextPhase = 'assign';
+              $('s2Banner').innerHTML = `🚀 <strong>第 ${st.iter} 輪 ②【更新中心】</strong>：中心（◆）已移到各群平均位置，勢力範圍已同步更新！`;
+            }
+          }
+          syncAllUI();
+        }
+
+        function getTf(w, h) {
+          const sc = SCENARIOS[st.scKey], pad = { l: 54, r: 16, t: 14, b: 38 };
+          const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+          return {
+            pad, pw, ph, sc,
+            toX: (x) => pad.l + ((x - sc.xMin) / (sc.xMax - sc.xMin)) * pw,
+            toY: (y) => pad.t + ph - ((y - sc.yMin) / (sc.yMax - sc.yMin)) * ph
+          };
+        }
+
+        function drawScatter() {
+          if (activeStage !== 2) return;
+          const { ctx, w, h } = setupHiDPI($('s2Scatter'));
+          const { pad, pw, ph, sc, toX, toY } = getTf(w, h);
+          ctx.clearRect(0, 0, w, h);
+
+          if (st.showVor && st.vorCache) ctx.drawImage(st.vorCache, pad.l, pad.t, pw, ph);
+          ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1;
+          ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = '#64748b';
+          for (let i = 0; i <= 5; i++) {
+            const xv = lerp(sc.xMin, sc.xMax, i / 5);
+            ctx.beginPath(); ctx.moveTo(toX(xv), pad.t); ctx.lineTo(toX(xv), pad.t + ph); ctx.stroke();
+            ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(xv.toFixed(sc.xd === 0 ? 0 : 1), toX(xv), pad.t + ph + 5);
+            const yv = lerp(sc.yMin, sc.yMax, i / 5);
+            ctx.beginPath(); ctx.moveTo(pad.l, toY(yv)); ctx.lineTo(pad.l + pw, toY(yv)); ctx.stroke();
+            ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(yv.toFixed(sc.yd === 0 ? 0 : 1), pad.l - 6, toY(yv));
+          }
+          ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+          ctx.font = '600 11px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#475569';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(sc.xLabel, pad.l + pw / 2, h - 2);
+          ctx.save(); ctx.translate(12, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(sc.yLabel, 0, 0); ctx.restore();
+
+          ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+          if (st.showLines) {
+            for (const p of st.points) {
+              if (p.c < 0) continue;
+              ctx.strokeStyle = COLORS[p.c % COLORS.length] + '38'; ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(toX(p.x), toY(p.y)); ctx.lineTo(toX(st.centroids[p.c].x), toY(st.centroids[p.c].y)); ctx.stroke();
+            }
+          }
+
+          const sel = st.points[st.selIdx];
+          if (sel) {
+            st.centroids.forEach((cent, c) => {
+              const own = sel.c === c;
+              ctx.strokeStyle = own ? COLORS[c] : 'rgba(100,116,139,0.45)';
+              ctx.lineWidth = own ? 2.4 : 1.2; ctx.setLineDash(own ? [] : [4, 4]);
+              ctx.beginPath(); ctx.moveTo(toX(sel.x), toY(sel.y)); ctx.lineTo(toX(cent.x), toY(cent.y)); ctx.stroke();
+            });
+            ctx.setLineDash([]);
+          }
+
+          if (st.showTrail) {
+            st.centroids.forEach((cent, c) => {
+              if (cent.hist.length < 2) return;
+              ctx.strokeStyle = COLORS[c]; ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]);
+              ctx.beginPath();
+              cent.hist.forEach((hp, i) => { if (i === 0) ctx.moveTo(toX(hp.x), toY(hp.y)); else ctx.lineTo(toX(hp.x), toY(hp.y)); });
+              ctx.stroke(); ctx.setLineDash([]);
+            });
+          }
+
+          st.points.forEach((p, i) => {
+            const px = toX(p.x), py = toY(p.y), isSel = i === st.selIdx;
+            if (isSel) { ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fillStyle = 'rgba(245,158,11,0.35)'; ctx.fill(); }
+            ctx.beginPath(); ctx.arc(px, py, isSel ? 6.5 : (i === st.hoverIdx ? 6 : 4.5), 0, Math.PI * 2);
+            ctx.fillStyle = p.c >= 0 ? COLORS[p.c % COLORS.length] : '#64748b'; ctx.fill();
+            ctx.lineWidth = isSel ? 2.2 : 1.4; ctx.strokeStyle = isSel ? '#0f172a' : '#fff'; ctx.stroke();
+          });
+
+          st.centroids.forEach((cent, c) => {
+            drawDiamond(ctx, toX(cent.x), toY(cent.y), 10, COLORS[c], '#0f172a');
+          });
+          ctx.restore();
+        }
+
+        function drawWcss() {
+          if (activeStage !== 2) return;
+          const { ctx, w, h } = setupHiDPI($('s2Wcss'));
+          const pad = { l: 44, r: 12, t: 12, b: 22 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+          ctx.clearRect(0, 0, w, h);
+          const hs = st.wcssHist;
+          if (!hs.length) {
+            ctx.font = '12px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#94a3b8';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('開始分群後顯示誤差下降曲線', w / 2, h / 2);
+            return;
+          }
+          const maxV = Math.max(...hs) * 1.12 || 1;
+          const X = (i) => pad.l + (hs.length === 1 ? pw / 2 : (i / (hs.length - 1)) * pw);
+          const Y = (v) => pad.t + ph - (v / maxV) * ph;
+          ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+          ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2; ctx.beginPath();
+          hs.forEach((v, i) => { if (i === 0) ctx.moveTo(X(i), Y(v)); else ctx.lineTo(X(i), Y(v)); });
+          ctx.stroke();
+          hs.forEach((v, i) => {
+            ctx.beginPath(); ctx.arc(X(i), Y(v), 3.6, 0, Math.PI * 2);
+            ctx.fillStyle = i % 2 === 0 ? '#ea580c' : '#2563eb'; ctx.fill();
+          });
+        }
+
+        let elbowHits = [], silHits = [];
+        function drawEvalCharts() {
+          if (activeStage !== 2 || !st.evalRes.length) return;
+          // Elbow
+          {
+            const { ctx, w, h } = setupHiDPI($('s2Elbow'));
+            const pad = { l: 48, r: 16, t: 22, b: 32 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+            ctx.clearRect(0, 0, w, h);
+            const res = st.evalRes, maxW = res[0].wcss * 1.08 || 1;
+            const X = (k) => pad.l + ((k - 1) / 6) * pw, Y = (v) => pad.t + ph - (v / maxW) * ph;
+            ctx.strokeStyle = '#f1f5f9'; ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = '#64748b';
+            for (let i = 0; i <= 3; i++) {
+              const v = (i / 3) * maxW;
+              ctx.beginPath(); ctx.moveTo(pad.l, Y(v)); ctx.lineTo(pad.l + pw, Y(v)); ctx.stroke();
+              ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(v >= 10000 ? v.toExponential(1) : v.toFixed(0), pad.l - 5, Y(v));
+            }
+            ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.4; ctx.beginPath();
+            res.forEach((r, i) => { if (i === 0) ctx.moveTo(X(r.k), Y(r.wcss)); else ctx.lineTo(X(r.k), Y(r.wcss)); });
+            ctx.stroke();
+
+            elbowHits = [];
+            for (const r of res) {
+              const px = X(r.k), py = Y(r.wcss);
+              if (r.k >= 2) elbowHits.push({ k: r.k, x: px, y: py });
+              if (r.k === st.recElbowK) {
+                ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fillStyle = 'rgba(5,150,105,0.22)'; ctx.fill();
+                ctx.font = '700 10px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#059669';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(`手肘 K=${r.k}`, px, py - 11);
+              }
+              ctx.beginPath(); ctx.arc(px, py, r.k === st.k ? 6 : 4.5, 0, Math.PI * 2);
+              ctx.fillStyle = r.k === st.k ? '#ea580c' : (r.k === st.recElbowK ? '#059669' : '#2563eb');
+              ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = '#fff'; ctx.stroke();
+              ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = r.k === st.k ? '#ea580c' : '#475569';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(`K=${r.k}`, px, pad.t + ph + 6);
+            }
+          }
+          // Silhouette
+          {
+            const { ctx, w, h } = setupHiDPI($('s2Sil'));
+            const pad = { l: 42, r: 16, t: 22, b: 32 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+            ctx.clearRect(0, 0, w, h);
+            const res = st.evalRes.filter((r) => r.k >= 2);
+            const maxS = Math.max(0.85, ...res.map((r) => r.sil + 0.1));
+            const Y = (v) => pad.t + ph - (Math.max(0, v) / maxS) * ph;
+            ctx.strokeStyle = '#10b981'; ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(pad.l, Y(0.5)); ctx.lineTo(pad.l + pw, Y(0.5)); ctx.stroke(); ctx.setLineDash([]);
+            ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+            const slot = pw / res.length, bw = Math.min(34, slot * 0.56);
+            silHits = [];
+            res.forEach((r, i) => {
+              const cx = pad.l + (i + 0.5) * slot, y = Y(r.sil);
+              silHits.push({ k: r.k, x: cx - slot / 2, w: slot });
+              ctx.fillStyle = r.k === st.k ? '#ea580c' : (r.k === st.recSilK ? '#059669' : '#93c5fd');
+              ctx.fillRect(cx - bw / 2, y, bw, pad.t + ph - y);
+              ctx.font = '700 10px "JetBrains Mono", monospace'; ctx.fillStyle = r.k === st.k ? '#ea580c' : '#475569';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(r.sil.toFixed(2), cx, y - 3);
+              ctx.textBaseline = 'top'; ctx.fillText(`K=${r.k}`, cx, pad.t + ph + 6);
+            });
+          }
+        }
+
+        function syncAllUI() {
+          const sc = SCENARIOS[st.scKey], m = currentMetrics();
+          $('s2ScatterTitle').textContent = sc.title;
+          $('s2ScaleNote').textContent = st.useScale ? '已標準化（不同單位公平計分）｜點圓點看算式' : '⚠️ 未標準化（數值大的單位會主導分群！）';
+          $('s2ScaleNote').style.color = st.useScale ? '#64748b' : '#dc2626';
+
+          $('s2KpiIter').textContent = `第 ${st.iter} 輪`;
+          $('s2PhaseLbl').textContent = st.converged ? '已收斂 ✓' : (st.iter === 0 ? '待開始' : (st.nextPhase === 'update' ? '下一步：移中心' : '下一步：重分配'));
+          $('s2KpiK').textContent = `K = ${st.k} 群`;
+          $('s2KpiWcss').textContent = m.wcss !== null ? (m.wcss >= 10000 ? m.wcss.toExponential(1) : m.wcss.toFixed(1)) : '—';
+          $('s2KpiSil').textContent = m.sil !== null ? m.sil.toFixed(3) : '—';
+
+          document.querySelectorAll('#s2ScTabs .sc-tab').forEach((t) => t.classList.toggle('active', t.dataset.sc === st.scKey));
+          document.querySelectorAll('.k-btn').forEach((b) => b.classList.toggle('active', parseInt(b.dataset.k, 10) === st.k));
+
+          // Distance inspector
+          const p = st.points[st.selIdx];
+          if (p) {
+            $('s2SelTag').textContent = `已選取 #${p.id}`;
+            $('s2SelRaw').textContent = `${sc.xName}: ${fx(p.x)} ${sc.xUnit} ｜ ${sc.yName}: ${fy(p.y)} ${sc.yUnit}`;
+            $('s2SelScaled').textContent = st.useScale ? `標準化座標：(zₓ=${p.sx.toFixed(2)}, zᵧ=${p.sy.toFixed(2)})` : `原始座標：(${fx(p.x)}, ${fy(p.y)})`;
+            let bc = 0, bd = Infinity;
+            const ds = st.centroids.map((c, idx) => { const d = Math.hypot(p.sx - c.sx, p.sy - c.sy); if (d < bd) { bd = d; bc = idx; } return { idx, d, c }; });
+            $('s2DistRows').innerHTML = ds.map((it) => `<div class="dist-row ${it.idx === bc ? 'winner' : ''}">
+              <span><i class="sw dot" style="background:${COLORS[it.idx]}"></i>群 ${it.idx + 1} (${fx(it.c.x)}, ${fy(it.c.y)})</span>
+              <span>d = ${it.d.toFixed(3)} ${it.idx === bc ? '✓ 最近' : ''}</span>
+            </div>`).join('');
+          }
+
+          // Verdict
+          const silObj = st.evalRes.find((r) => r.k === st.recSilK);
+          const sv = silObj ? silObj.sil.toFixed(2) : '—';
+          $('s2ApplyRecK').textContent = `✨ 一鍵套用建議的 K = ${st.recSilK}`;
+          $('s2VerdictTitle').textContent = st.recElbowK === st.recSilK
+            ? `🎯 手肘法與輪廓係數一致推薦：K = ${st.recSilK} 群最剛好！`
+            : `🧭 建議優先比較 K = ${st.recSilK}（輪廓最高 ${sv}）與 K = ${st.recElbowK}（手肘轉折）`;
+          $('s2VerdictDesc').textContent = `這 120 筆資料在 K = ${st.recSilK} 時輪廓係數達 ${sv}，手肘轉折在 K = ${st.recElbowK}。點擊上方圖表或右側按鈕即可直接切換驗證！`;
+
+          // Result Cards
+          if (st.points.every((pt) => pt.c < 0)) {
+            $('s2ResultsGrid').innerHTML = '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--subtle);">按下「▶ 自動播放分群」或「⏭ 只走半步」，這裡會即時產出各群的商業命名與實務建議！</div>';
+          } else {
+            const gs = Array.from({ length: st.k }, (_, c) => ({ idx: c, mem: [], cent: st.centroids[c] }));
+            st.points.forEach((pt) => { if (pt.c >= 0 && gs[pt.c]) gs[pt.c].mem.push(pt); });
+            $('s2ResultsGrid').innerHTML = gs.map((g) => {
+              const cnt = g.mem.length, pct = ((cnt / 120) * 100).toFixed(1);
+              const ax = cnt ? g.mem.reduce((s, q) => s + q.x, 0) / cnt : g.cent.x;
+              const ay = cnt ? g.mem.reduce((s, q) => s + q.y, 0) / cnt : g.cent.y;
+              const asil = cnt ? g.mem.reduce((s, q) => s + q.sil, 0) / cnt : 0;
+              const info = sc.describe(ax, ay, st.stats.mx, st.stats.my, st.stats.sx, st.stats.sy);
+              return `<article class="result-card" style="border-top-color:${COLORS[g.idx]}">
+                <div class="res-top">
+                  <div><div style="font-size:0.74rem;font-weight:700;color:${COLORS[g.idx]}">第 ${g.idx + 1} 群</div><div class="res-title">${info.name}</div></div>
+                  <span class="res-cnt">${cnt}${sc.unit} (${pct}%)</span>
+                </div>
+                <div class="res-stats">
+                  <div><span class="lbl">平均 ${sc.xName}</span><span class="val">${fx(ax)} ${sc.xUnit}</span></div>
+                  <div><span class="lbl">平均 ${sc.yName}</span><span class="val">${fy(ay)} ${sc.yUnit}</span></div>
+                  <div><span class="lbl">佔比</span><span class="val">${cnt} / 120</span></div>
+                  <div><span class="lbl">本群輪廓值</span><span class="val">${asil.toFixed(2)}</span></div>
+                </div>
+                <div class="res-act">${info.act}</div>
+              </article>`;
+            }).join('');
+          }
+
+          // Table 120
+          $('s2ThX').textContent = sc.xLabel; $('s2ThY').textContent = sc.yLabel;
+          const cnts = new Int32Array(st.k);
+          st.points.forEach((pt) => { if (pt.c >= 0) cnts[pt.c]++; });
+          let pills = `<button class="filter-pill ${st.filter === 'all' ? 'active' : ''}" data-f="all">全部 (120)</button>`;
+          for (let c = 0; c < st.k; c++) {
+            const act = st.filter === String(c);
+            pills += `<button class="filter-pill ${act ? 'active' : ''}" data-f="${c}" style="${act ? `background:${COLORS[c]};border-color:${COLORS[c]}` : ''}">群 ${c + 1} (${cnts[c]})</button>`;
+          }
+          $('s2FilterPills').innerHTML = pills;
+          $('s2FilterPills').querySelectorAll('.filter-pill').forEach((b) => b.addEventListener('click', () => { st.filter = b.dataset.f; syncAllUI(); }));
+
+          const rows = st.points.filter((pt) => st.filter === 'all' || String(pt.c) === st.filter);
+          $('s2TableBody').innerHTML = rows.map((pt) => `<tr class="${pt.id - 1 === st.selIdx ? 'selected-row' : ''}" data-idx="${pt.id - 1}">
+            <td>#${pt.id}</td><td>${fx(pt.x)}</td><td>${fy(pt.y)}</td>
+            <td style="text-align:center;">${pt.c >= 0 ? `<span class="cluster-chip" style="background:${COLORS[pt.c]}">群 ${pt.c + 1}</span>` : '—'}</td>
+            <td>${pt.c >= 0 ? pt.dist.toFixed(3) : '—'}</td><td>${pt.c >= 0 ? pt.sil.toFixed(3) : '—'}</td>
+          </tr>`).join('');
+          $('s2TableBody').querySelectorAll('tr').forEach((tr) => tr.addEventListener('click', () => {
+            st.selIdx = parseInt(tr.dataset.idx, 10); syncAllUI();
+          }));
+
+          drawScatter(); drawWcss(); drawEvalCharts();
+        }
+
+        // Bindings
+        document.querySelectorAll('#s2ScTabs .sc-tab').forEach((t) => t.addEventListener('click', () => { st.scKey = t.dataset.sc; st.k = 4; gen120(); resetClusters(); }));
+        document.querySelectorAll('.k-btn').forEach((b) => b.addEventListener('click', () => { st.k = parseInt(b.dataset.k, 10); resetClusters(); }));
+        $('s2Play').addEventListener('click', () => { if (st.playing) stopPlay(); else startPlay(); });
+        $('s2Step').addEventListener('click', () => { stopPlay(); if (st.converged) resetClusters(); doHalfStep(); });
+        $('s2Reinit').addEventListener('click', () => resetClusters());
+        $('s2Regen').addEventListener('click', () => { gen120(); resetClusters(); });
+        $('s2InitSel').addEventListener('change', (e) => { st.initMethod = e.target.value; resetClusters(); });
+        $('s2TogVor').addEventListener('change', (e) => { st.showVor = e.target.checked; drawScatter(); });
+        $('s2TogTrail').addEventListener('change', (e) => { st.showTrail = e.target.checked; drawScatter(); });
+        $('s2TogLines').addEventListener('change', (e) => { st.showLines = e.target.checked; drawScatter(); });
+        $('s2TogScale').addEventListener('change', (e) => { st.useScale = e.target.checked; applyScale(); evalAllK(); resetClusters(); });
+        $('s2ApplyRecK').addEventListener('click', () => { st.k = st.recSilK; resetClusters(); startPlay(); });
+
+        function nearPt(mx, my) {
+          const r = $('s2Scatter').getBoundingClientRect(), { toX, toY } = getTf(r.width, r.height);
+          let best = -1, bd = 14;
+          st.points.forEach((p, i) => { const d = Math.hypot(toX(p.x) - mx, toY(p.y) - my); if (d < bd) { bd = d; best = i; } });
+          return best;
+        }
+        $('s2Scatter').addEventListener('mousemove', (e) => {
+          const r = $('s2Scatter').getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+          const idx = nearPt(mx, my);
+          if (idx !== st.hoverIdx) { st.hoverIdx = idx; drawScatter(); }
+          if (idx >= 0) {
+            const p = st.points[idx], sc = SCENARIOS[st.scKey];
+            $('s2Tooltip').innerHTML = `#${p.id} (${p.c >= 0 ? '群 ' + (p.c + 1) : '未分群'})<br/>${sc.xName}: ${fx(p.x)} ${sc.xUnit}<br/>${sc.yName}: ${fy(p.y)} ${sc.yUnit}`;
+            $('s2Tooltip').style.display = 'block';
+            $('s2Tooltip').style.left = Math.min(r.width - 180, Math.max(8, mx + 12)) + 'px';
+            $('s2Tooltip').style.top = Math.max(8, my - 56) + 'px';
+          } else $('s2Tooltip').style.display = 'none';
+        });
+        $('s2Scatter').addEventListener('mouseleave', () => { st.hoverIdx = -1; $('s2Tooltip').style.display = 'none'; drawScatter(); });
+        $('s2Scatter').addEventListener('click', (e) => {
+          const r = $('s2Scatter').getBoundingClientRect(), idx = nearPt(e.clientX - r.left, e.clientY - r.top);
+          if (idx >= 0) { st.selIdx = idx; syncAllUI(); }
+        });
+
+        $('s2Elbow').addEventListener('click', (e) => {
+          const r = $('s2Elbow').getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+          let bk = -1, bd = 26;
+          for (const h of elbowHits) { const d = Math.hypot(h.x - mx, h.y - my); if (d < bd) { bd = d; bk = h.k; } }
+          if (bk >= 2) { st.k = bk; resetClusters(); startPlay(); }
+        });
+        $('s2Sil').addEventListener('click', (e) => {
+          const r = $('s2Sil').getBoundingClientRect(), mx = e.clientX - r.left;
+          for (const h of silHits) if (mx >= h.x && mx <= h.x + h.w) { st.k = h.k; resetClusters(); startPlay(); break; }
+        });
+
+        $('s2CopyCsv').addEventListener('click', () => {
+          const sc = SCENARIOS[st.scKey];
+          const csv = [`編號,${sc.xLabel},${sc.yLabel},群組,距離,輪廓係數`, ...st.points.map((p) => `${p.id},${fx(p.x)},${fy(p.y)},${p.c >= 0 ? '群' + (p.c + 1) : '未分群'},${p.dist.toFixed(4)},${p.sil.toFixed(4)}`)].join('\n');
+          if (navigator.clipboard) navigator.clipboard.writeText(csv).then(() => {
+            $('s2CopyCsv').textContent = '✅ 已複製！';
+            setTimeout(() => { $('s2CopyCsv').textContent = '📋 複製 120 筆 CSV'; }, 1500);
+          });
+        });
+
+        gen120();
+        resetClusters();
+        return { syncAllUI, stopPlay };
+      })();
+
+      window.addEventListener('resize', () => {
+        if (activeStage === 1) S1.render(); else S2.syncAllUI();
+      });
+    })();
+  </script>
+</body>
+</html>
