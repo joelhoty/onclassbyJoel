@@ -2058,6 +2058,35 @@
     }
    ],
    "category": "AI"
+  },
+  {
+   "title": "機器學習基本概念",
+   "files": [
+    "AI/ML_Basic/index.html"
+   ],
+   "attachments": [
+    {
+     "path": "AI/ML_Basic/dl.js",
+     "title": "dl.js"
+    },
+    {
+     "path": "AI/ML_Basic/kmeans.js",
+     "title": "kmeans.js"
+    },
+    {
+     "path": "AI/ML_Basic/lr.js",
+     "title": "lr.js"
+    },
+    {
+     "path": "AI/ML_Basic/rf.js",
+     "title": "rf.js"
+    },
+    {
+     "path": "AI/ML_Basic/svm.js",
+     "title": "svm.js"
+    }
+   ],
+   "category": "AI"
   }
  ],
  "date_overrides": {

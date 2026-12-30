@@ -1,8 +1,8 @@
 # 📝 onclassbyJoel - 全站提示詞歷史與變更記錄 (CHANGELOG)
 
-> **最後更新時間**: 2026-12-28 23:42:38 (UTC+8)
-> **使用模型**: GPT-6
-> **執行 Agent**: Codex /root
+> **最後更新時間**: 2026-12-30 08:07:08 (UTC+8)
+> **使用模型**: Claude Opus 5.6
+> **執行 Agent**: Claude Code
 
 ---
 
@@ -1047,3 +1047,12 @@ $code-review-for-learning 'C:\Users\User\Desktop\onclass\1112-1\1112-1.ino'
   更新github資料 並推送本地更新
   ```
 - **變更摘要**: 在 AI 分類收錄「機器學習基本概念入門」24 頁互動教材，整合離線 HTML、Markdown、可編輯教材 ZIP、使用說明與相關素材，並重建全站索引及變更記錄頁。
+
+### 🔹 [2026-12-30 08:07:08] [Claude Opus 5.6 / Claude Code] 收錄機器學習五單元互動動畫教材
+- **模型/Agent**: Claude Opus 5.6 / Claude Code
+- **Prompt 原文**:
+  ```text
+  檢查github 並同步更新
+  不用 直接push
+  ```
+- **變更摘要**: 同步 GitHub 上的 2 個 commit，依使用者指示將 `AI/ML_Basic/`（線性迴歸、K-means、SVM、隨機森林、深度學習）照原樣收錄，並重建全站索引與變更記錄頁。
