@@ -618,6 +618,25 @@
       text-align: center; color: var(--subtle); font-size: 0.82rem;
       margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border);
     }
+    .doc-meta { font-size: 0.82rem; color: var(--subtle); margin-bottom: 14px; }
+    .archive pre { white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.8rem; margin: 8px 0; }
+
+    /* 匯出 PDF：兩個階段都印出，隱藏操作元件 */
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff; }
+      .container { max-width: none; padding: 0; }
+      .topbar, .s1-controls, .s2-controls, .bridge-cta, .bridge-intro .btn, .verdict-box .btn,
+      .data-details .btn, .filter-pills, .tooltip, .preset-bar, .try-bar,
+      details.data-details:not([open]) { display: none !important; }
+      #viewStage2 { break-before: page; }
+      .panel, .tile, .info-card, .ex-card, .result-card, .plain-box, .caption-box, .side-table-box,
+      .predictor-card, .verdict-box, figure, tr { break-inside: avoid; }
+      h1, h2, h3, h4 { break-after: avoid; }
+      canvas { object-fit: contain; } /* 紙張寬度和螢幕不同，避免圖表變形 */
+      .table-wrap { max-height: none; overflow: visible; }
+    }
   </style>
 </head>
 <body>
@@ -637,10 +656,12 @@
           第二階段：進階實戰（120 筆商業分群實驗室）
         </button>
       </div>
+      <button type="button" id="pdfBtn" class="btn btn-dark">匯出成 PDF</button>
     </div>
   </header>
 
   <main id="top" class="container">
+    <p class="doc-meta">最後更新時間：2026-12-30 12:01:26 (UTC+8)｜使用模型：教材原作未註明；匯出功能與文件資訊由 Claude Opus 5.6 增修｜執行 Agent：Claude Code</p>
     <!-- ============================================================
          STAGE 1: BEGINNER GUIDED LESSON (36 Points, 5 Chapters)
          ============================================================ -->
@@ -992,6 +1013,14 @@
         </div>
       </details>
     </section>
+
+    <details class="data-details archive">
+      <summary>📝 提示詞歷史與變更記錄 (Prompt Archive)</summary>
+      <p><strong>[2026-12-30 12:01:26] [Claude Opus 5.6 / Claude Code] 補齊 Markdown 與 PDF 匯出</strong></p>
+      <p>模型/Agent：Claude Opus 5.6 / Claude Code</p>
+      <pre>補齊這兩份教材的 md 和 PDF 按鈕後 push</pre>
+      <p>變更摘要：新增對應的 Markdown 筆記、匯出成 PDF 按鈕與列印版面，並補上文件資訊。教材原作的模型與提示詞未註明。</p>
+    </details>
 
     <footer>
       K-means 分群完全指南（初級 36 點分章導覽 ＋ 進階 120 筆商業實戰實驗室）· 純前端離線單檔版
@@ -1474,7 +1503,11 @@
 
         rebuild();
         requestAnimationFrame(tick);
-        return { render, pause: () => setPlay(false) };
+        return {
+          render, pause: () => setPlay(false),
+          showEnd: () => { const old = { T, playing }; setPlay(false); T = TOTAL; return old; },
+          restore: (old) => { T = old.T; setPlay(old.playing); render(); }
+        };
       })();
 
       // ============================================================
@@ -2124,8 +2157,39 @@
 
         gen120();
         resetClusters();
-        return { syncAllUI, stopPlay };
+        // 匯出 PDF：還沒開始分群時先跑到收斂，否則保留目前狀態
+        function finish() {
+          stopPlay();
+          if (st.iter === 0) for (let i = 0; i < 200 && !st.converged; i++) doHalfStep();
+          syncAllUI();
+        }
+
+        return { syncAllUI, stopPlay, finish };
       })();
+
+      // ============================================================
+      // 匯出 PDF：兩個階段都顯示完整結果，列印後還原畫面
+      // ============================================================
+      let printSaved = null;
+      window.addEventListener('beforeprint', () => {
+        if (printSaved) return;
+        printSaved = { stage: activeStage, s1: S1.showEnd() };
+        $('viewStage1').hidden = false;
+        $('viewStage2').hidden = false;
+        activeStage = 1; S1.render();
+        activeStage = 2; S2.finish();
+      });
+      window.addEventListener('afterprint', () => {
+        if (!printSaved) return;
+        const saved = printSaved;
+        printSaved = null;
+        activeStage = saved.stage;
+        $('viewStage1').hidden = activeStage !== 1;
+        $('viewStage2').hidden = activeStage !== 2;
+        S1.restore(saved.s1);
+        if (activeStage === 2) S2.syncAllUI();
+      });
+      $('pdfBtn').addEventListener('click', () => window.print());
 
       window.addEventListener('resize', () => {
         if (activeStage === 1) S1.render(); else S2.syncAllUI();

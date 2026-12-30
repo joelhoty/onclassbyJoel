@@ -2109,7 +2109,8 @@
   {
    "title": "K-means 分群完全指南：從初級分章動畫到 120 筆商業實戰模擬",
    "files": [
-    "AI/ML/k-means-complete.html"
+    "AI/ML/k-means-complete.html",
+    "AI/ML/k-means-complete.md"
    ],
    "attachments": [],
    "category": "AI"
@@ -2117,7 +2118,8 @@
   {
    "title": "線性回歸完全指南：從初級 1D 動畫到進階 2D 實戰模擬",
    "files": [
-    "AI/ML/linear-regression-complete.html"
+    "AI/ML/linear-regression-complete.html",
+    "AI/ML/linear-regression-complete.md"
    ],
    "attachments": [],
    "category": "AI"

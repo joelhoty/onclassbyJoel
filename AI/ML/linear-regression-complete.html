@@ -777,6 +777,25 @@
       padding-top: 18px;
       border-top: 1px solid var(--border);
     }
+    .doc-meta { font-size: 0.82rem; color: var(--subtle); margin-bottom: 14px; }
+    .archive pre { white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.8rem; margin: 8px 0; }
+
+    /* 匯出 PDF：兩個階段都印出，隱藏操作元件 */
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff; }
+      .container { max-width: none; padding: 0; }
+      .topbar, .s1-controls, .s2-controls, .bridge-cta, .bridge-intro .btn, .verdict-box .btn,
+      .data-details .btn, .filter-pills, .tooltip, .preset-bar, .try-bar,
+      details.data-details:not([open]) { display: none !important; }
+      #viewStage2 { break-before: page; }
+      .panel, .tile, .info-card, .ex-card, .result-card, .plain-box, .caption-box, .side-table-box,
+      .predictor-card, .verdict-box, figure, tr { break-inside: avoid; }
+      h1, h2, h3, h4 { break-after: avoid; }
+      canvas { object-fit: contain; } /* 紙張寬度和螢幕不同，避免圖表變形 */
+      .table-wrap { max-height: none; overflow: visible; }
+    }
   </style>
 </head>
 <body>
@@ -796,10 +815,12 @@
           第二階段：進階實戰（2D 模擬實驗室）
         </button>
       </div>
+      <button type="button" id="pdfBtn" class="btn btn-dark">匯出成 PDF</button>
     </div>
   </header>
 
   <main id="top" class="container">
+    <p class="doc-meta">最後更新時間：2026-12-30 12:01:26 (UTC+8)｜使用模型：教材原作未註明；匯出功能與文件資訊由 Claude Opus 5.6 增修｜執行 Agent：Claude Code</p>
     <!-- ============================================================
          STAGE 1: BEGINNER GUIDED LESSON (1D Bowl, Progressive Chapters)
          ============================================================ -->
@@ -910,7 +931,7 @@
         </div>
 
         <h2>SSE、MSE、RMSE 差在哪？為什麼梯度下降愛用 MSE？</h2>
-        <p>三種指標都是把所有點的「猜錯距離（殘差）」整理成一個分數，而且找到的**最佳直線完全一樣**，只差在用途不同：</p>
+        <p>三種指標都是把所有點的「猜錯距離（殘差）」整理成一個分數，而且找到的<strong>最佳直線完全一樣</strong>，只差在用途不同：</p>
         <div class="cmp-wrap">
           <table class="cmp-tbl">
             <thead>
@@ -1182,6 +1203,14 @@
         </div>
       </details>
     </section>
+
+    <details class="data-details archive">
+      <summary>📝 提示詞歷史與變更記錄 (Prompt Archive)</summary>
+      <p><strong>[2026-12-30 12:01:26] [Claude Opus 5.6 / Claude Code] 補齊 Markdown 與 PDF 匯出</strong></p>
+      <p>模型/Agent：Claude Opus 5.6 / Claude Code</p>
+      <pre>補齊這兩份教材的 md 和 PDF 按鈕後 push</pre>
+      <p>變更摘要：新增對應的 Markdown 筆記、匯出成 PDF 按鈕與列印版面，並補上文件資訊。教材原作的模型與提示詞未註明。另修正一處未轉成粗體的星號。</p>
+    </details>
 
     <footer>
       線性回歸完全指南（初級 1D 劇情導覽 ＋ 進階 2D 實戰實驗室）· 純前端離線單檔版
@@ -1846,8 +1875,9 @@
         requestAnimationFrame(tick);
 
         return {
-          render,
-          pause: () => setPlay(false)
+          render, pause: () => setPlay(false),
+          showEnd: () => { const old = { T, playing }; setPlay(false); T = TOTAL; return old; },
+          restore: (old) => { T = old.T; setPlay(old.playing); render(); }
         };
       })();
 
@@ -2447,9 +2477,40 @@
 
         return {
           syncUI,
-          pause: () => { st.running = false; updatePlayBtn(); }
+          pause: () => { st.running = false; updatePlayBtn(); },
+          // 匯出 PDF：還沒開始訓練時先跑到收斂，否則保留目前狀態
+          finish: () => {
+            st.running = false;
+            if (st.epoch === 0) for (let i = 0; i < 5000 && !st.converged && !st.diverged; i++) stepOnce();
+            updatePlayBtn();
+            syncUI(true);
+          }
         };
       })();
+
+      // ============================================================
+      // 匯出 PDF：兩個階段都顯示完整結果，列印後還原畫面
+      // ============================================================
+      let printSaved = null;
+      window.addEventListener('beforeprint', () => {
+        if (printSaved) return;
+        printSaved = { stage: activeStage, s1: S1.showEnd() };
+        $('viewStage1').hidden = false;
+        $('viewStage2').hidden = false;
+        activeStage = 1; S1.render();
+        activeStage = 2; S2.finish();
+      });
+      window.addEventListener('afterprint', () => {
+        if (!printSaved) return;
+        const saved = printSaved;
+        printSaved = null;
+        activeStage = saved.stage;
+        $('viewStage1').hidden = activeStage !== 1;
+        $('viewStage2').hidden = activeStage !== 2;
+        S1.restore(saved.s1);
+        if (activeStage === 2) S2.syncUI(true);
+      });
+      $('pdfBtn').addEventListener('click', () => window.print());
 
       window.addEventListener('resize', () => {
         if (activeStage === 1) S1.render(); else S2.syncUI(false);
