@@ -1,6 +1,6 @@
 # 📝 onclassbyJoel - 全站提示詞歷史與變更記錄 (CHANGELOG)
 
-> **最後更新時間**: 2026-12-30 08:07:08 (UTC+8)
+> **最後更新時間**: 2026-12-30 08:07:54 (UTC+8)
 > **使用模型**: Claude Opus 5.6
 > **執行 Agent**: Claude Code
 
@@ -1056,3 +1056,11 @@ $code-review-for-learning 'C:\Users\User\Desktop\onclass\1112-1\1112-1.ino'
   不用 直接push
   ```
 - **變更摘要**: 同步 GitHub 上的 2 個 commit，依使用者指示將 `AI/ML_Basic/`（線性迴歸、K-means、SVM、隨機森林、深度學習）照原樣收錄，並重建全站索引與變更記錄頁。
+
+### 🔹 [2026-12-30 08:07:54] [Claude Opus 5.6 / Claude Code] 區分兩份機器學習教材的索引標題
+- **模型/Agent**: Claude Opus 5.6 / Claude Code
+- **Prompt 原文**:
+  ```text
+  改索引標題區分兩份教材後push
+  ```
+- **變更摘要**: 將 `AI/ML_Basic/` 的索引標題改為「機器學習基本概念（五單元互動動畫）」，與「機器學習基本概念入門（24 頁互動版）」區分，並重建全站索引與變更記錄頁。
