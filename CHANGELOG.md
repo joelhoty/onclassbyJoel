@@ -1,6 +1,6 @@
 # 📝 onclassbyJoel - 全站提示詞歷史與變更記錄 (CHANGELOG)
 
-> **最後更新時間**: 2026-12-30 08:07:54 (UTC+8)
+> **最後更新時間**: 2026-12-30 10:01:20 (UTC+8)
 > **使用模型**: Claude Opus 5.6
 > **執行 Agent**: Claude Code
 
@@ -1064,3 +1064,11 @@ $code-review-for-learning 'C:\Users\User\Desktop\onclass\1112-1\1112-1.ino'
   改索引標題區分兩份教材後push
   ```
 - **變更摘要**: 將 `AI/ML_Basic/` 的索引標題改為「機器學習基本概念（五單元互動動畫）」，與「機器學習基本概念入門（24 頁互動版）」區分，並重建全站索引與變更記錄頁。
+
+### 🔹 [2026-12-30 10:01:20] [Claude Opus 5.6 / Claude Code] 收錄 K-means 與線性回歸互動示範
+- **模型/Agent**: Claude Opus 5.6 / Claude Code
+- **Prompt 原文**:
+  ```text
+  更新索引後 commit 並 push
+  ```
+- **變更摘要**: 在 `AI/ML/` 新增兩份互動示範（HTML 與 Markdown）：K-means 分群（咖啡店 60 位會員，含手肘點與輪廓係數動畫）、線性回歸（40 天氣溫與冰飲銷量，含梯度下降、最小平方法、R²，以及與數學課二元一次方程式的比較），並重建全站索引與變更記錄頁。

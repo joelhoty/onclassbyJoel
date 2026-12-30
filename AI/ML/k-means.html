@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-means 分群示範：咖啡店會員分成幾群？</title>
+<style>
+:root{color-scheme:light;--bg:#f1f3f5;--sf:#fff;--ink:#191919;--mut:#5d6268;--ln:#d9dde1;--soft:#f1f3f5;--grid:#e8ebee;
+--c0:#257de0;--c1:#f47230;--c2:#00b894;--c3:#6a4ce2;--c4:#f2a600;--c5:#ee7fac}
+@media screen and (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101112;--sf:#191919;--ink:#efefef;--mut:#a5a9ad;--ln:#383b3e;--soft:#25272a;--grid:#2a2c2f;
+--c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#9887ef;--c4:#d28e05;--c5:#e24d8b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:40px 24px 64px}
+h1{font-size:clamp(1.8rem,4.2vw,2.7rem);line-height:1.25;margin:0 0 12px;text-wrap:balance}
+h2{font-size:1.5rem;line-height:1.35;margin:0}
+h3{font-size:1.06rem;margin:0 0 6px}
+p{margin:0 0 12px;max-width:46em}
+section{margin-top:56px}
+.by{font-size:.8rem;color:var(--mut);margin:2px 0 14px}
+.meta{max-width:none;font-size:.85rem;color:var(--mut);margin:0 0 16px}
+.lede{font-size:1.12rem}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:20px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.gap{margin-top:20px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:7px 14px;min-height:42px;cursor:pointer;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button.pri,button[aria-pressed=true]{background:var(--ink);color:var(--sf);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--c0);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 32px;margin-bottom:20px}
+.ctl .lab{font-size:.88rem;color:var(--mut);display:block;margin-bottom:4px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--mut);font-size:13px;font-family:inherit}
+svg .strong{fill:var(--ink);font-weight:700}
+.halo{paint-order:stroke;stroke:var(--sf);stroke-width:4px;stroke-linejoin:round}
+.cen{transition:transform .8s ease-in-out}
+.drag{cursor:grab;touch-action:none}
+.pt{cursor:pointer}
+.wrap{overflow-x:auto}
+.scr{max-height:460px;overflow-y:auto;position:relative}.scr th{position:sticky;top:0;background:var(--sf);z-index:1}
+.stages{display:flex;flex-wrap:wrap;gap:12px 28px;margin:14px 0 20px}.stages .lab{font-size:.88rem;color:var(--mut);display:block;margin-bottom:4px}
+.pick td{font-weight:700;background:var(--soft)}
+#ecalc{min-height:250px;margin-top:12px}#elive{min-height:1.3em}
+.three h3+p{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:5px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{color:var(--mut);font-weight:600;border-color:var(--ln)}
+th:first-child,td:first-child,.l{text-align:left}
+td.own{font-weight:700;background:var(--soft)}
+#dt tbody tr{cursor:pointer}
+#dt tr.sel td{box-shadow:inset 0 2px var(--ink),inset 0 -2px var(--ink)}
+tfoot td{font-weight:700;border:0;border-top:2px solid var(--ink)}
+.key{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:5px}
+.calc{font-variant-numeric:tabular-nums;background:var(--soft);border-radius:6px;padding:10px 14px;margin:0 0 12px;overflow-x:auto;font-size:.95rem}
+.calc div{white-space:nowrap}
+.big{font-size:2rem;font-weight:700;line-height:1.2}
+.small{font-size:.88rem;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.88rem;color:var(--mut);margin-top:8px}
+#say{min-height:330px}
+pre{background:var(--soft);border-radius:6px;padding:16px;overflow-x:auto;font:14px/1.6 Consolas,"Cascadia Mono","Microsoft JhengHei",monospace;margin:0}
+.codehd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--sf);padding:5px 10px;border-radius:5px;font-size:.86rem;z-index:9;display:none;max-width:260px}
+input[type=range]{width:100%;accent-color:var(--ink);height:32px}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+#flow{max-width:640px;margin:auto}
+@media screen and (max-width:860px){.two,.three{grid-template-columns:minmax(0,1fr)}main{padding:24px 14px 48px}.box{padding:14px}.top{flex-direction:column}#say,#ecalc{min-height:0}}
+@media(prefers-reduced-motion:reduce){.cen{transition:none}}
+@media print{body{background:#fff;font-size:11pt}main{max-width:none;padding:0}.np{display:none!important}section{margin-top:24px}.box,svg,tr{break-inside:avoid}#calcbox{break-inside:auto}h2,h3,.by{break-after:avoid}#say{min-height:0}table,.calc{font-size:8.5pt}th,td{padding:3px 4px}#rawt th{white-space:normal}.calc{padding:8px 10px}.calc div{white-space:normal}.wrap,.calc{overflow:visible}.scr{max-height:none}.scr th{position:static}#ecalc{min-height:0}#rawt td,#dt td{padding:1px 4px}#flow{max-width:400px}.three{gap:10px}.box{padding:12px}pre{white-space:pre-wrap;font-size:9pt}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="top"><h1>K-means 分群示範：咖啡店會員該分成幾群？</h1><button class="np" onclick="print()">匯出成 PDF</button></div>
+<p class="meta">最後更新時間：2026-12-30 09:49:52 (UTC+8)｜使用模型：Claude Opus 5.6｜執行 Agent：Claude Code</p>
+<p class="lede">「拾光咖啡」想用不同方式照顧不同的會員，但沒有人事先標好誰屬於哪一類。K-means 只看數字，把習慣相近的會員放在一起。</p>
+</header>
+
+<section>
+<h2>1. 案例與數據</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<p>店家取了 60 位會員，每人記錄兩個數字：每月來店幾次、平均每次花多少錢。店名與數據都是為了教學虛構的。</p>
+<div class="two">
+<div class="box"><div id="raw"></div><p class="small">把滑鼠移到點上可看會員編號。消費以「十元」為單位，7 代表 70 元。這樣兩個軸的範圍都在 20 以內，距離不會被其中一個數字主導。</p></div>
+<div class="box"><div class="wrap scr" tabindex="0" role="region" aria-label="會員原始數據"><table id="rawt"></table></div></div>
+</div>
+</section>
+
+<section>
+<h2>2. 逐步計算：放中心、分配、更新</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<p>先決定分幾群（K）和中心的起始位置，再按「下一步」。每回合只做兩件事：<b>分配</b>（每位會員加入最近的中心）、<b>更新</b>（中心搬到成員的平均位置）。沒有人換群就停止。</p>
+<div class="ctl np">
+<div><span class="lab" id="lk">群數 K</span><div class="row" id="ks" role="group" aria-labelledby="lk"></div></div>
+<div><span class="lab" id="li">起始中心</span><div class="row" id="ins" role="group" aria-labelledby="li"></div></div>
+</div>
+<div class="two">
+<div class="box">
+<div class="row np" style="margin-bottom:10px"><button id="prev">上一步</button><button id="next" class="pri">下一步</button><button id="play">自動播放</button><button id="end">跑到收斂</button><button id="rst">重來</button></div>
+<div id="plot"></div>
+<div class="legend"><span>小圖形：會員</span><span>大圖形：中心</span><span>灰點：尚未分群</span></div>
+<p class="small np" style="margin:6px 0 0">在起始畫面可以拖曳中心，或選取中心後用方向鍵移動。點任一位會員，可看他的距離算式。</p>
+</div>
+<div class="box"><div id="say" aria-live="polite"></div>
+<h3>SSE 的變化</h3><div id="trend"></div>
+<div class="legend"><span>○ 分配後</span><span>● 更新中心後</span></div></div>
+</div>
+</section>
+
+<section>
+<h2>3. 計算 SSE：這樣分得夠緊密嗎？</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<p>SSE（誤差平方和）是每位會員到自己中心的距離平方，全部加起來。越小代表同群的人越相似。下表會跟著上面的步驟一起變動，可以上下捲動。</p>
+<div class="box" id="calcbox">
+<div class="calc" id="ssef"></div>
+<div class="wrap scr" id="dtw" tabindex="0" role="region" aria-label="每位會員的距離平方"><table id="dt"></table></div>
+<p class="small" id="dnote" style="margin:10px 0 0"></p>
+</div>
+<div class="box gap"><h3>這次執行的完整紀錄</h3><div class="wrap"><table id="log"></table></div></div>
+</section>
+
+<section>
+<h2>4. 調整分群數量：K 要選多少？</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<p>K 越大，SSE 一定能壓得更低；如果每人自成一群，SSE 就是 0，但等於沒有分群。所以問題不是「哪個 K 的 SSE 最低」，而是<b>「多分一群的好處，從哪裡開始變得不值得」</b>。</p>
+<p>下面的動畫分四段：逐一增加 K、找出手肘點、用輪廓係數驗證、做出決定。可以連續播放，也可以點任一步停下來講解。</p>
+<div class="row np"><button id="eplay" class="pri">播放動畫</button><button id="eprev">上一步</button><button id="enext">下一步</button><span class="small" id="eno"></span></div>
+<div class="stages np" id="es" role="group" aria-label="決定 K 的步驟"></div>
+<div class="two">
+<div class="box"><h3 id="eh"></h3><div id="eplot"></div><p class="big" id="elive" style="margin:8px 0 0"></p></div>
+<div class="box"><h3 id="ct"></h3><div id="elbow"></div><div id="ecalc" aria-live="polite"></div></div>
+</div>
+<div class="box gap"><div class="wrap"><table id="kt"></table></div>
+<p class="small" style="margin:10px 0 0">K = 2 到 6 各隨機試 1,000 組起點，取 SSE 最低的一次。</p></div>
+<div class="box gap" id="bi">
+<h3>什麼是手肘點？ <span lang="en">What is the elbow point?</span></h3>
+<div class="two">
+<div><p>把 K 和 SSE 畫成折線圖，形狀像一隻彎曲的手臂。一開始 SSE 降得很快，到某一點後突然變平緩，這個轉彎處就像手肘。</p><p>過了手肘點，再多分一群也改善不了多少，所以選這個 K。</p></div>
+<div lang="en"><p>Plot SSE against K, and the curve looks like a bent arm. SSE drops sharply at first, then levels off. The bend is the "elbow".</p><p>Beyond the elbow point, adding more clusters brings little improvement, so we choose that K.</p></div>
+</div>
+<div class="wrap"><table><thead><tr><th>中文</th><th class="l">English</th></tr></thead><tbody>
+<tr><td>手肘法</td><td class="l" lang="en">Elbow Method</td></tr>
+<tr><td>手肘點</td><td class="l" lang="en">elbow point</td></tr>
+<tr><td>群數</td><td class="l" lang="en">number of clusters (K)</td></tr>
+<tr><td>誤差平方和</td><td class="l" lang="en">Sum of Squared Errors (SSE)</td></tr>
+<tr><td>與直線的落差</td><td class="l" lang="en">gap below the line</td></tr>
+<tr><td>效益遞減</td><td class="l" lang="en">diminishing returns</td></tr>
+</tbody></table></div>
+</div>
+<h3 class="gap" style="margin-bottom:12px">決定 K 的三個依據</h3>
+<div class="three">
+<div class="box"><h3>手肘法</h3><p><b>問的是：</b>再多一群還划算嗎？</p><p><b>怎麼算：</b>把第一個和最後一個 K 連成直線，每個 K 用「直線上的值 − 實際 SSE」，差最多的就是手肘。</p><p style="margin:0"><b>要小心：</b>結果和 K 的上限有關。這份資料把上限設為 5、6、7、8，手肘都在 K = 3，所以可以放心。</p></div>
+<div class="box"><h3>輪廓係數</h3><p><b>問的是：</b>每個人都待在對的群嗎？</p><p><b>怎麼算：</b>a 是到同群的平均距離，b 是到最近別群的平均距離，s = (b − a) ÷ 較大者，再對所有人取平均。</p><p style="margin:0"><b>怎麼看：</b>接近 1 表示分得清楚，接近 0 表示在兩群邊界，負值表示可能分錯群。K = 1 沒有別群，無法計算。</p></div>
+<div class="box"><h3>能不能解釋和使用</h3><p><b>問的是：</b>每一群說得出特徵、做得出不同的事嗎？</p><p><b>怎麼判斷：</b>看中心的位置能否用一句話描述，人數是否夠多，店家是否有能力分開經營。</p><p style="margin:0"><b>方法不一致時：</b>先把候選的 K 都畫出來比較，再以這一項決定。數字幫忙縮小範圍，最後仍由人選擇。</p></div>
+</div>
+<h3 class="gap" style="margin-bottom:12px">並排比較 K = 2、3、4</h3>
+<div class="three" id="multi"></div>
+<p class="gap"><b>這裡選 K = 3。</b><span id="why"></span></p>
+<h3 class="gap">起點也會影響結果</h3>
+<p id="initnote"></p>
+<button class="np" id="badgo">用壞起點跑一次</button>
+</section>
+
+<section>
+<h2>5. 最終結果與分群解釋</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<p>演算法只給出編號和中心，群的名稱是人看完中心位置後取的。</p>
+<div class="three" id="cards"></div>
+<p class="gap" id="insight"></p>
+<div class="box gap two">
+<div><h3>新會員會被分到哪一群？</h3>
+<p>不必重新訓練，算他離哪個中心最近即可。</p>
+<label>每月來店 <b id="nxv"></b> 次<input type="range" id="nx" min="0" max="20" value="12"></label>
+<label>平均每次消費 <b id="nyv"></b> 元<input type="range" id="ny" min="0" max="20" value="12"></label></div>
+<div id="nres" aria-live="polite"></div>
+</div>
+</section>
+
+<section>
+<h2>6. 程式實作</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<p>先看流程，再看程式。執行結果與上面的「示範起點」相同。</p>
+<div class="box"><div id="flow"></div></div>
+<div class="box gap"><div class="codehd"><h3>kmeans.py（純 Python，不需安裝套件）</h3><button class="np copy" data-for="code">複製</button></div><pre id="code"># K-means 純 Python 版：不需安裝任何套件
+# 每位會員：(每月來店次數, 平均每次消費，單位為十元)
+members = [
+    (3, 4), (6, 12.5), (5, 3), (6, 3.5), (12, 9), (17, 8.5),
+    (4, 4.5), (5, 18), (14, 8), (3, 6), (14, 10.5), (4, 14),
+    (4, 16.5), (5, 8.5), (17, 11), (3, 12.5), (17, 6.5), (2, 8),
+    (2, 4.5), (11, 7), (17, 4.5), (14, 9), (15, 8.5), (4, 6),
+    (7, 4.5), (18, 8.5), (18, 8), (6, 15), (5, 9), (6, 8),
+    (18, 9.5), (4, 7), (13, 7.5), (7, 18), (6, 9.5), (13, 11.5),
+    (5, 5.5), (6, 7), (7, 6.5), (14, 7.5), (8, 5), (15, 7.5),
+    (14, 5.5), (4, 7.5), (7, 15), (5, 12.5), (6, 14.5), (5, 6.5),
+    (1, 3), (13, 11), (7, 5.5), (8, 15), (4, 16), (3, 8.5),
+    (5, 14), (3, 5), (15, 6), (15, 6.5), (5, 17.5), (14, 9.5),
+]
+
+
+def dist2(p, q):
+    """兩點的距離平方；只比大小，所以不必開根號"""
+    return (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2
+
+
+def kmeans(points, centers):
+    """從指定的起始中心開始，重複分配與更新，直到沒有人換群"""
+    labels = None
+    round_no = 0
+    while True:
+        # 步驟 A：每個點加入最近的中心
+        new_labels = [
+            min(range(len(centers)), key=lambda j: dist2(p, centers[j]))
+            for p in points
+        ]
+        # 沒有任何點換群，代表已收斂
+        if new_labels == labels:
+            sse = sum(dist2(p, centers[g]) for p, g in zip(points, labels))
+            return labels, centers, sse
+        labels = new_labels
+        round_no += 1
+
+        # 步驟 B：中心搬到成員的平均位置
+        moved = []
+        for j, old in enumerate(centers):
+            group = [p for p, g in zip(points, labels) if g == j]
+            if group:
+                moved.append((sum(p[0] for p in group) / len(group),
+                              sum(p[1] for p in group) / len(group)))
+            else:
+                moved.append(old)  # 沒有成員時，中心留在原地
+        centers = moved
+
+        # 計算 SSE：每個點到自己中心的距離平方，全部加起來
+        sse = sum(dist2(p, centers[g]) for p, g in zip(points, labels))
+        print(f"第 {round_no} 回合  SSE = {sse:.1f}")
+
+
+# 起始中心：會員 13、59、12 的位置
+start = [members[12], members[58], members[11]]
+labels, centers, sse = kmeans(members, start)
+
+print("各群人數:", [labels.count(j) for j in range(len(centers))])
+print("最終中心:", [(round(x, 3), round(y, 3)) for x, y in centers])
+print("最終 SSE:", round(sse, 2))</pre></div>
+<div class="box gap"><div class="codehd"><h3>執行結果</h3></div><pre>第 1 回合  SSE = 2042.6
+第 2 回合  SSE = 1628.9
+第 3 回合  SSE = 1573.1
+第 4 回合  SSE = 1398.2
+第 5 回合  SSE = 786.1
+第 6 回合  SSE = 390.3
+各群人數: [24, 14, 22]
+最終中心: [(4.625, 6.083), (5.357, 15.071), (14.909, 8.227)]
+最終 SSE: 390.28</pre></div>
+</section>
+
+<section>
+<h2>7. 使用時要注意什麼</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<div class="box"><dl>
+<dt>單位會改變分群</dt><dd>K-means 靠距離判斷。如果來店用「次」、消費用「元」，消費的數字大得多，幾乎會由它決定結果。實務上通常先把每個特徵標準化。</dd>
+<dt>可能停在不夠好的答案</dt><dd>每一步 SSE 都不會上升，所以一定會停，但不保證停在最低點。常見做法是用多組起點各跑一次，或用 K-means++ 讓起始中心彼此分散。</dd>
+<dt>離群值會拉走中心</dt><dd>中心是平均值，一位消費極高的會員就能讓中心偏移。可先檢查極端值，或改用以實際成員當中心的 K-medoids。</dd>
+<dt>適合圓團狀的群</dt><dd>群如果是彎月形、長條形或疏密差很多，可以考慮 DBSCAN 或高斯混合模型。</dd>
+<dt>分群不等於原因</dt><dd>結果只說明誰和誰相似，沒有解釋為什麼，也不保證行銷做法有效，仍要用後續實驗驗證。</dd>
+</dl></div>
+</section>
+
+<section>
+<h2>📝 提示詞歷史與變更記錄 (Prompt Archive)</h2>
+<div class="box gap"><h3>[2026-12-30 09:28:41] [Claude Opus 5.6 / Claude Code] 建立筆記</h3>
+<p>模型/Agent：Claude Opus 5.6 / Claude Code</p>
+<pre style="white-space:pre-wrap">我要示範k-means的分群學習模型，虛擬一個案例與數據，利用網頁呈現整個計算過程　包含分群的選擇 中心設定與調整　計算sse,調整分群數量　最終結果與分群解釋, k-means.html
+
+（製作途中補充）
+包括肘區的計算動態調整也要顯示</pre>
+<p style="margin:12px 0 0">變更摘要：新增 K-means 互動示範（HTML）與對應筆記（Markdown）。以虛構的咖啡店 18 位會員為例，呈現起始中心、分配與更新、SSE、手肘計算、最終分群與解釋，並附純 Python 程式。</p></div>
+<div class="box gap"><h3>[2026-12-30 09:44:56] [Claude Opus 5.6 / Claude Code] 增加資料量，加入決定 K 的動畫</h3>
+<p>模型/Agent：Claude Opus 5.6 / Claude Code</p>
+<pre style="white-space:pre-wrap">我覺得資料量可以再多一點更有感覺　另外最後決定Ｋ的方法說明再詳細　或是有動畫能呈現？</pre>
+<p style="margin:12px 0 0">變更摘要：會員資料由 18 位增加到 60 位，三群人數不等；決定 K 的章節改為 15 個步驟的動畫（逐一增加 K、量手肘、輪廓係數、決定），並補上三個判斷依據的算法、看法與限制。各 K 的最低 SSE 改以隨機 1,000 組起點搜尋。</p></div>
+<div class="box gap"><h3>[2026-12-30 09:49:52] [Claude Opus 5.6 / Claude Code] 手肘點改名並加入中英解釋</h3>
+<p>模型/Agent：Claude Opus 5.6 / Claude Code</p>
+<pre style="white-space:pre-wrap">改成找出手肘點，並加入中英解釋</pre>
+<p style="margin:12px 0 0">變更摘要：動畫階段名稱「量手肘」改為「找出手肘點（Elbow Point）」，並加入手肘點的中英文解釋與術語對照表。</p></div>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+// ---------- 數據與演算法 ----------
+const P=[[3,4],[6,12.5],[5,3],[6,3.5],[12,9],[17,8.5],[4,4.5],[5,18],[14,8],[3,6],
+[14,10.5],[4,14],[4,16.5],[5,8.5],[17,11],[3,12.5],[17,6.5],[2,8],[2,4.5],[11,7],
+[17,4.5],[14,9],[15,8.5],[4,6],[7,4.5],[18,8.5],[18,8],[6,15],[5,9],[6,8],
+[18,9.5],[4,7],[13,7.5],[7,18],[6,9.5],[13,11.5],[5,5.5],[6,7],[7,6.5],[14,7.5],
+[8,5],[15,7.5],[14,5.5],[4,7.5],[7,15],[5,12.5],[6,14.5],[5,6.5],[1,3],[13,11],
+[7,5.5],[8,15],[4,16],[3,8.5],[5,14],[3,5],[15,6],[15,6.5],[5,17.5],[14,9.5]];
+const N=P.length,DEMO=[12,58,11],BAD=[54,56,25];
+const $=id=>document.getElementById(id),f1=v=>v.toFixed(1),f2=v=>String(+v.toFixed(2)),id2=i=>String(i+1).padStart(2,'0');
+const d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2;
+const near=(p,c)=>{let b=0;for(let j=1;j<c.length;j++)if(d2(p,c[j])<d2(p,c[b]))b=j;return b};
+const sse=(c,a)=>P.reduce((s,p,i)=>s+d2(p,c[a[i]]),0);
+const mean=(c,a)=>c.map((q,j)=>{const m=P.filter((_,i)=>a[i]===j);return m.length?[0,1].map(k=>m.reduce((s,p)=>s+p[k],0)/m.length):q});
+// 產生每一步的狀態，畫面只負責顯示
+function steps(c){const o=[{t:'init',c}];let a=null;
+  for(let it=1;;it++){const n=P.map(p=>near(p,c)),ch=n.map((v,i)=>!a||v!==a[i]);
+    if(a&&!ch.some(Boolean)){o.push({t:'done',it,c,a,s:sse(c,a)});return o}
+    a=n;o.push({t:'assign',it,c,a,ch,s:sse(c,a)});const old=c;c=mean(c,a);o.push({t:'update',it,old,c,a,s:sse(c,a)})}}
+const fit=c=>steps(c).at(-1);
+// 一位會員的輪廓係數：A 是到同群的平均距離，B 是到最近別群的平均距離
+function silOne(i,a,k){const g=j=>{const m=P.filter((_,x)=>x!==i&&a[x]===j);return m.length?m.reduce((s,q)=>s+Math.sqrt(d2(P[i],q)),0)/m.length:null},A=g(a[i]);
+  if(A===null)return{A:0,B:0,s:0,own:a[i],bj:0};let B=Infinity,bj=-1;for(let j=0;j<k;j++){const v=j===a[i]?null:g(j);if(v!==null&&v<B){B=v;bj=j}}return{A,B,bj,own:a[i],s:(B-A)/Math.max(A,B)}}
+const sil=(a,k)=>P.reduce((t,_,i)=>t+silOne(i,a,k).s,0)/N;
+// 每個 K 隨機試多組起點，留下 SSE 最低的一次；固定亂數種子，讓每次開啟的結果相同
+const TRY=1000;
+function search(k){let sd=k*7919,best=null;const all=[],rnd=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;
+  for(let t=0;t<(k===1?1:TRY);t++){const ix=[];while(ix.length<k){const i=Math.floor(rnd()*N);if(!ix.includes(i))ix.push(i)}
+    const st=ix.map(i=>P[i]),q=fit(st);all.push(q.s);if(!best||q.s<best.s-1e-9)best={s:q.s,c:q.c,a:q.a,start:st}}
+  return{...best,k,all,sil:k>1?sil(best.a,k):null}}
+const BEST=[1,2,3,4,5,6].map(search);
+
+// ---------- 繪圖 ----------
+const col=j=>`var(--c${j})`;
+function shape(j,r){const pg=(n,o,q)=>[...Array(n)].map((_,i)=>{const t=o+i*2*Math.PI/n;return f1(q*Math.cos(t))+','+f1(q*Math.sin(t))}).join(' '),h=Math.PI/2;
+  if(j===0||j<0)return`<circle r="${r}"/>`;
+  return`<polygon points="${[0,pg(3,-h,r*1.35),pg(4,h/2,r*1.25),pg(4,0,r*1.35),pg(3,h,r*1.35),pg(6,0,r*1.15)][j]}"/>`}
+const key=j=>`<svg class="key" viewBox="-9 -9 18 18" style="fill:${col(j)}" aria-hidden="true">${shape(j,6)}</svg>`;
+const X=v=>44+v*20,Y=v=>420-v*20;
+function axes(){let s='';for(let v=0;v<=20;v+=5)s+=`<path d="M${X(v)} 20V420M44 ${Y(v)}H444" stroke="var(--grid)" fill="none"/><text x="${X(v)}" y="438" text-anchor="middle">${v}</text><text x="36" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  return s+`<text x="244" y="460" text-anchor="middle">每月來店次數（次）</text><text x="44" y="12">平均每次消費（十元）</text>`}
+function points(a,sel=-1){const o=P.map((_,i)=>i).sort((x,y)=>(x===sel)-(y===sel));return o.map(i=>{const p=P[i];return`<g class="pt" data-i="${i}" data-tip="會員 ${id2(i)}：每月 ${p[0]} 次，每次 ${p[1]*10} 元${a?`，C${a[i]+1}`:''}" transform="translate(${X(p[0])} ${Y(p[1])})"><circle r="10" fill="transparent" ${sel===i?'stroke="var(--ink)" stroke-width="2.5"':''}/><g style="fill:${a?col(a[i]):'var(--mut)'};stroke:var(--sf);stroke-width:1.2">${shape(a?a[i]:-1,5)}</g>${sel===i?`<text class="strong halo" x="13" y="-9">${id2(i)}</text>`:''}</g>`}).join('')}
+const links=(c,a)=>P.map((p,i)=>`<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(c[a[i]][0])}" y2="${Y(c[a[i]][1])}" style="stroke:${col(a[i])}" opacity=".45" stroke-width="1.5"/>`).join('');
+const cent=(c,from,drag)=>c.map((q,j)=>{const s=from?from[j]:q;return`<g class="cen ${drag?'drag':''}" data-c="${j}" ${drag?`tabindex="0" role="button" aria-label="中心 C${j+1}，可用方向鍵移動"`:''} style="transform:translate(${X(s[0])}px,${Y(s[1])}px)">${drag?'<circle r="20" fill="transparent"/>':''}<g style="fill:${col(j)};stroke:var(--ink);stroke-width:2.5">${shape(j,10)}</g><text class="strong halo" y="-17" text-anchor="middle">C${j+1}</text></g>`}).join('');
+const plot=(inner,lab)=>`<svg viewBox="0 0 460 466" role="img" aria-label="${lab}">${axes()}${inner}</svg>`;
+
+// ---------- 第 1 節 ----------
+$('raw').innerHTML=plot(points(null),'60 位會員的來店次數與消費散布圖');
+$('rawt').innerHTML='<thead><tr><th>會員</th><th>來店（次）</th><th>消費（十元）</th><th>會員</th><th>來店（次）</th><th>消費（十元）</th></tr></thead><tbody>'+[...Array(N/2).keys()].map(i=>'<tr>'+[i,i+N/2].map(m=>`<td class="l">${id2(m)}</td><td>${P[m][0]}</td><td>${P[m][1]}</td>`).join('')+'</tr>').join('')+'</tbody>';
+
+// ---------- 第 2、3 節：逐步計算 ----------
+let K=3,mode='demo',start=DEMO.map(i=>P[i]),S=steps(start),at=0,sel=0,timer=null;
+const MODES={demo:'示範起點',random:'隨機',pp:'K-means++',bad:'壞起點'};
+const rand=n=>Math.floor(Math.random()*n);
+function pickStart(){
+  if(mode==='demo')return DEMO.map(i=>P[i]);
+  if(mode==='bad')return BAD.map(i=>P[i]);
+  const ix=[rand(N)];
+  while(ix.length<K){ // K-means++：離現有中心越遠，被抽中的機率越高；隨機則人人機率相同
+    const w=P.map((p,i)=>ix.includes(i)?0:mode==='pp'?Math.min(...ix.map(m=>d2(p,P[m]))):1);
+    let r=Math.random()*w.reduce((s,v)=>s+v,0),i=0;while(i<N-1&&(r-=w[i])>=0)i++;
+    if(ix.includes(i))i=w.findIndex(v=>v>0);ix.push(i)}
+  return ix.map(i=>P[i])}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='自動播放'}
+function reset(c){stop();start=c||pickStart();S=steps(start);at=0;draw()}
+function setK(k){K=k;if(k!==3&&(mode==='demo'||mode==='bad'))mode='pp';reset()}
+function go(n){at=Math.max(0,Math.min(S.length-1,n));if(at===S.length-1)stop();draw()}
+const sq=(a,b)=>`(${f2(a)} − ${f2(b)})²`;
+function sayHTML(s){
+  const cs=[...Array(K).keys()];
+  if(s.t==='init')return`<h3>起始：放下 ${K} 個中心</h3><p>${{demo:`把會員 ${DEMO.map(id2).join('、')} 的位置當成起始中心，三個都擠在左上角同一群裡，可以看到中心如何一步步散開、走到定位。`,random:'從會員中隨機抽出位置當起始中心，每次結果可能不同。',pp:'第一個中心隨機抽，之後離現有中心越遠的會員越容易被抽中，讓起點分散。',bad:`把會員 ${BAD.map(id2).join('、')} 當起始中心，其中兩個擠在右邊同一群裡。`,manual:'使用自己放的起始中心。'}[mode]}</p><div class="calc">${cs.map(j=>`<div>${key(j)}C${j+1} = (${f2(s.c[j][0])}, ${f2(s.c[j][1])})</div>`).join('')}</div>`;
+  if(s.t==='assign'){const p=P[sel],n=s.ch.filter(Boolean).length;
+    return`<h3>第 ${s.it} 回合：分配</h3><p>算出每位會員到各中心的距離平方，加入最小的那群。${s.it===1?'這是第一次分群。':`這次有 <b>${n} 位</b>換群${n<=12?`：${s.ch.map((v,i)=>v?id2(i):0).filter(Boolean).join('、')}`:''}。`}</p><p style="margin-bottom:4px">以會員 ${id2(sel)}（${p[0]}, ${p[1]}）為例：</p><div class="calc">${cs.map(j=>`<div>${key(j)}C${j+1}：${sq(p[0],s.c[j][0])} + ${sq(p[1],s.c[j][1])} = ${s.a[sel]===j?`<b>${f1(d2(p,s.c[j]))} ← 最近</b>`:f1(d2(p,s.c[j]))}</div>`).join('')}</div><p>分配後 SSE = <b>${f1(s.s)}</b></p>`}
+  if(s.t==='update')return`<h3>第 ${s.it} 回合：更新中心</h3><p>每個中心搬到成員的平均位置，虛線是移動路徑。</p><div class="calc">${cs.map(j=>{const m=P.filter((_,i)=>s.a[i]===j);return m.length?`<div>${key(j)}<b>C${j+1} → (${f2(s.c[j][0])}, ${f2(s.c[j][1])})</b></div>`+[0,1].map(k=>`<div style="padding-left:19px">${k?'消費':'來店'}：${m.length>6?`總和 ${m.reduce((t,p)=>t+p[k],0)}`:`(${m.map(p=>p[k]).join(' + ')})`} ÷ ${m.length} = ${f2(s.c[j][k])}</div>`).join(''):`<div>${key(j)}C${j+1} 沒有成員，留在原地</div>`}).join('')}</div><p>更新後 SSE 從 ${f1(S[at-1].s)} 降到 <b>${f1(s.s)}</b></p>`;
+  const b=BEST[K-1].s,ok=s.s<b+1e-6;
+  return`<h3>收斂：沒有人換群</h3><p>第 ${s.it} 回合再檢查一次，每位會員都已在最近的群，計算結束。</p><p class="big">SSE = ${f1(s.s)}</p><p>${ok?`這是 K = ${K} 試過的所有起點中最低的 SSE。`:`K = ${K} 最低可以到 ${f1(b)}，這次停在較差的答案（局部最佳解）。換個起點再跑一次看看。`}</p>`}
+function trend(){
+  const h=S.filter(s=>s.s!==undefined&&s.t!=='done'),mx=Math.max(...h.map(s=>s.s)),R=h.length/2,pw=380/R;
+  const x=i=>50+pw*(Math.floor(i/2)+(i%2?.72:.28)),y=v=>150-v/mx*120,shown=h.filter(s=>S.indexOf(s)<=at);
+  return`<svg viewBox="0 0 450 186" role="img" aria-label="各回合 SSE 折線圖"><path d="M44 150H440" stroke="var(--ln)"/><text x="38" y="154" text-anchor="end">0</text>${[...Array(R)].map((_,i)=>`<text x="${50+pw*(i+.5)}" y="170" text-anchor="middle">${R>7?i+1:`回合 ${i+1}`}</text>`).join('')}<polyline points="${shown.map((s,i)=>x(i)+','+y(s.s)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2"/>${shown.map((s,i)=>`<g data-tip="第 ${s.it} 回合${i%2?'更新':'分配'}後：SSE ${f1(s.s)}"><circle cx="${x(i)}" cy="${y(s.s)}" r="14" fill="transparent"/><circle cx="${x(i)}" cy="${y(s.s)}" r="4.5" fill="${i%2?'var(--ink)':'var(--sf)'}" stroke="var(--ink)" stroke-width="2"/></g>${i===0||i===shown.length-1?`<text class="strong halo" x="${x(i)+(i&&i<h.length-1?10:0)}" y="${y(s.s)-(i&&i<h.length-1?4:10)}" text-anchor="${i&&i<h.length-1?'start':'middle'}">${f1(s.s)}</text>`:''}`).join('')}</svg>`}
+function draw(){
+  const s=S[at],cs=[...Array(K).keys()];
+  $('ks').innerHTML=[1,2,3,4,5,6].map(k=>`<button data-k="${k}" aria-pressed="${k===K}">${k}</button>`).join('');
+  $('ins').innerHTML=Object.entries(MODES).filter(([m])=>K===3||m==='random'||m==='pp').map(([m,t])=>`<button data-m="${m}" aria-pressed="${m===mode}">${t}</button>`).join('');
+  $('prev').disabled=at===0;$('next').disabled=$('end').disabled=at===S.length-1;
+  const up=s.t==='update',path=up?s.old.map((q,j)=>`<line x1="${X(q[0])}" y1="${Y(q[1])}" x2="${X(s.c[j][0])}" y2="${Y(s.c[j][1])}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 5"/><circle cx="${X(q[0])}" cy="${Y(q[1])}" r="6" fill="var(--sf)" stroke="var(--ink)" stroke-width="2"/>`).join(''):'';
+  $('plot').innerHTML=plot((s.a?links(s.c,s.a):'')+path+points(s.a,s.t==='assign'?sel:-1)+cent(s.c,up?s.old:null,s.t==='init'),'目前步驟的分群圖');
+  if(up){const g=[...$('plot').querySelectorAll('.cen')];g[0].getBoundingClientRect();g.forEach((e,j)=>e.style.transform=`translate(${X(s.c[j][0])}px,${Y(s.c[j][1])}px)`)}
+  $('say').innerHTML=sayHTML(s);$('trend').innerHTML=trend();
+  // SSE 明細
+  if(!s.a){$('ssef').innerHTML='還沒有分群。按「下一步」後，這裡會列出 SSE 的算式。';$('dnote').textContent=''}
+  else{const part=cs.map(j=>P.reduce((t,p,i)=>t+(s.a[i]===j?d2(p,s.c[j]):0),0));
+    $('ssef').innerHTML=`<div>SSE = ${cs.map(j=>`${key(j)}C${j+1} 的 ${f1(part[j])}`).join(' + ')} = <b>${f1(s.s)}</b></div>`;
+    const mv=P.filter((p,i)=>near(p,s.c)!==s.a[i]).length;
+    $('dnote').textContent=(up?(mv?`中心移動後，有 ${mv} 位會員離別的中心更近，下一回合會換群。`:'中心移動後，每位會員仍離自己的中心最近，下一回合就會停止。'):'粗體是所屬中心的距離平方，也就是這位會員對 SSE 的貢獻。')+'各項經四捨五入，加總可能有些微差異。'}
+  $('dt').innerHTML=`<thead><tr><th>會員</th><th>（來店, 消費）</th>${cs.map(j=>`<th>${key(j)}到 C${j+1} 的距離²</th>`).join('')}<th class="l">所屬群</th></tr></thead><tbody>${P.map((p,i)=>`<tr data-i="${i}" class="${s.a&&sel===i?'sel':''}"><td>${id2(i)}</td><td>(${p})</td>${cs.map(j=>s.a?`<td class="${s.a[i]===j?'own':''}">${f1(d2(p,s.c[j]))}</td>`:'<td>—</td>').join('')}<td class="l">${s.a?`${key(s.a[i])}C${s.a[i]+1}${up&&near(p,s.c)!==s.a[i]?` → C${near(p,s.c)+1}`:s.t==='assign'&&s.it>1&&s.ch[i]?'（換群）':''}`:'—'}</td></tr>`).join('')}</tbody>`;
+  $('log').innerHTML=`<thead><tr><th>回合</th><th>換群人數</th><th>分配後 SSE</th><th>更新後 SSE</th><th class="l">更新後的中心</th></tr></thead><tbody>${S.filter(q=>q.t==='assign').map(q=>{const u=S[S.indexOf(q)+1];return`<tr><td>${q.it}</td><td>${q.it===1?'首次分群':q.ch.filter(Boolean).length}</td><td>${f1(q.s)}</td><td>${f1(u.s)}</td><td class="l">${u.c.map((c,j)=>`C${j+1} (${f2(c[0])}, ${f2(c[1])})`).join('　')}</td></tr>`}).join('')}<tr><td>${S.at(-1).it}</td><td>0</td><td>${f1(S.at(-1).s)}</td><td class="l" colspan="2">沒有人換群，停止</td></tr></tbody>`}
+$('ks').onclick=e=>{const b=e.target.closest('button');if(b){setK(+b.dataset.k);$('ks').querySelector('[aria-pressed=true]').focus()}};
+$('ins').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;reset();$('ins').querySelector('[aria-pressed=true]').focus()}};
+$('prev').onclick=()=>{stop();go(at-1)};$('next').onclick=()=>{stop();go(at+1)};$('end').onclick=()=>{stop();go(S.length-1)};
+$('rst').onclick=()=>{stop();go(0)};
+$('play').onclick=()=>{if(timer)return stop();if(at===S.length-1)at=0;$('play').textContent='暫停';go(at+1);if(at<S.length-1)timer=setInterval(()=>go(at+1),2600)};
+$('dt').onclick=e=>{const r=e.target.closest('tr[data-i]');if(r)choose(+r.dataset.i)};
+const choose=i=>{sel=i;draw()};
+// 拖曳或用方向鍵移動起始中心
+let dragging=null;
+const move=(j,q)=>{const c=start.map(v=>[...v]);c[j]=q.map(v=>Math.max(0,Math.min(20,v)));mode='manual';reset(c)};
+$('plot').addEventListener('pointerdown',e=>{const c=e.target.closest('.drag');if(c){dragging=+c.dataset.c;e.preventDefault();return}
+  const p=e.target.closest('.pt');if(p){choose(+p.dataset.i);const w=$('dtw'),q=w.querySelector('.sel');if(q)w.scrollTop=q.offsetTop-w.clientHeight/2}});
+addEventListener('pointermove',e=>{if(dragging===null)return;const r=$('plot').firstChild.getBoundingClientRect(),k=460/r.width;
+  move(dragging,[Math.round(((e.clientX-r.left)*k-44)/10)/2,Math.round((420-(e.clientY-r.top)*k)/10)/2])});
+addEventListener('pointerup',()=>dragging=null);addEventListener('pointercancel',()=>dragging=null);
+// 觸控拖曳時，畫面重繪會移除原本的元素，因此在容器上阻止捲動
+$('plot').addEventListener('touchstart',e=>{if(e.target.closest('.drag'))e.preventDefault()},{passive:false});
+$('plot').addEventListener('keydown',e=>{const c=e.target.closest('.drag'),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!c||!d)return;e.preventDefault();const j=+c.dataset.c;move(j,start[j].map((v,k)=>v+d[k]));$('plot').querySelector(`[data-c="${j}"]`).focus()});
+
+// ---------- 第 4 節：選 K ----------
+// 讓同一群在不同 K 之間盡量維持同色：以 K = 3 的示範結果為準，向兩側依中心距離配對
+const relabel=(b,ref)=>{const left=b.c.map((_,j)=>j),o=[];ref.forEach(q=>{if(left.length){const j=left.reduce((m,x)=>d2(b.c[x],q)<d2(b.c[m],q)?x:m,left[0]);o.push(j);left.splice(left.indexOf(j),1)}});o.push(...left);b.c=o.map(j=>b.c[j]);b.start=o.map(j=>b.start[j]);b.a=b.a.map(g=>o.indexOf(g))};
+relabel(BEST[2],fit(DEMO.map(i=>P[i])).c);relabel(BEST[1],BEST[2].c);[3,4,5].forEach(i=>relabel(BEST[i],BEST[i-1].c));
+// 手肘計算：頭尾兩點連成直線，曲線低於直線最多的 K 就是手肘
+const T=BEST[0].s,E6=BEST[5].s,chord=k=>T-(T-E6)*(k-1)/5,GAP=BEST.map(b=>chord(b.k)-b.s),ELB=GAP.indexOf(Math.max(...GAP))+1;
+const drop=k=>BEST[k-2].s-BEST[k-1].s,pct=k=>Math.round(drop(k)/BEST[k-2].s*100);
+const SILB=BEST.slice(1).reduce((b,x)=>x.sil>b.sil?x:b).k;
+// 輪廓係數的例子：挑 K = 3 時分得清楚、K = 4 時變差最多的會員
+const EX=P.map((_,i)=>i).filter(i=>silOne(i,BEST[2].a,3).s>.55).reduce((b,i)=>{const f=x=>silOne(x,BEST[2].a,3).s-silOne(x,BEST[3].a,4).s;return f(i)>f(b)?i:b});
+// 15 個步驟：1–6 增加 K，7–11 找出手肘點，12–14 輪廓係數，15 決定
+const STG=[['逐一增加 K',['1','2','3','4','5','6']],['找出手肘點（Elbow Point）',['連線','K = 2','K = 3','K = 4','K = 5']],['輪廓係數',['一位會員','改成 K = 4','比較各個 K']],['決定',['選出 K']]],LAST=15;
+let ek=1,eraf=0,etm=null,eplay=false;
+const ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2,ex=k=>60+(k-1)*74,ey=v=>250-Math.min(v/T,1.08)*205;
+// 右側的手肘圖。live 是動畫進行中的 SSE；t 是目前線段的進度
+function elbowSVG(live,t){
+  const n=Math.min(ek,6),pts=BEST.slice(0,n).map(b=>[b.k,b.k===ek&&live!==null?live:b.s]),mk=ek===15?5:Math.min(5,ek-6),best=[2,3,4,5].slice(0,Math.max(0,mk-1)).reduce((b,k)=>GAP[k-1]>GAP[b-1]?k:b,2);
+  let s=`<path d="M44 250H450" stroke="var(--ln)"/>${BEST.map(b=>`<text x="${ex(b.k)}" y="270" text-anchor="middle">${b.k}</text>`).join('')}<text x="245" y="292" text-anchor="middle">群數 K</text>`;
+  if(ek>=7){const e=ek===7?t:1;s+=`<path d="M${ex(1)} ${ey(T)}L${ex(1+5*e)} ${ey(chord(1+5*e))}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 5"/>`;
+    for(let k=2;k<=mk;k++){const now=k===mk&&ek<12,v=now?t:1,hi=k===best,end=chord(k)-GAP[k-1]*v;
+      s+=`<path d="M${ex(k)} ${ey(chord(k))}V${ey(end)}" stroke="${hi?'var(--ink)':'var(--mut)'}" stroke-width="${hi?4:1.5}"/><text class="${hi?'strong':''} halo" x="${ex(k)+(k===5?-8:8)}" y="${(ey(chord(k))+ey(BEST[k-1].s))/2+4}" text-anchor="${k===5?'end':'start'}">${f1(GAP[k-1]*v)}</text>`}}
+  else if(ek>1)s+=`<path d="M${ex(ek-1)} ${ey(BEST[ek-2].s)}H${ex(ek)}V${ey(pts[ek-1][1])}" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  const ring=ek<=6?ek:ek===15?ELB:mk>=2?mk:0;
+  s+=`<polyline points="${pts.map(p=>ex(p[0])+','+ey(p[1])).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2"/>`+pts.map(([k,v])=>`<g data-tip="K = ${k}：SSE ${f1(v)}"><circle cx="${ex(k)}" cy="${ey(v)}" r="16" fill="transparent"/>${k===ring?`<circle cx="${ex(k)}" cy="${ey(v)}" r="10" fill="none" stroke="var(--ink)" stroke-width="2"/>`:''}<circle cx="${ex(k)}" cy="${ey(v)}" r="5" fill="var(--ink)"/></g>${ek>=7&&k>1?'':`<text class="strong halo" x="${ex(k)+(k<3?13:0)}" y="${ey(v)-(k<3?8:17)}" text-anchor="${k<3?'start':'middle'}">${f1(v)}</text>`}`).join('');
+  return`<svg viewBox="0 0 470 300" role="img" aria-label="K 與最低 SSE 的手肘圖">${s}</svg>`}
+// 一位會員的 a、b 長條
+function abSVG(o,t){const w=v=>v/14*330*t,bar=(y,v,l,c,d)=>`<text x="10" y="${y-10}">${l}</text><rect x="10" y="${y}" width="${w(v)}" height="26" rx="4" style="fill:${c}" ${d?'opacity=".55"':''}/><text class="strong" x="${w(v)+20}" y="${y+18}">${(v*t).toFixed(2)}</text>`;
+  return`<svg viewBox="0 0 470 170" role="img" aria-label="群內平均距離與最近鄰群平均距離">${bar(34,o.A,'a：到同群其他會員的平均距離（越短越好）',col(o.own))}${bar(112,o.B,`b：到最近的別群 C${o.bj+1} 的平均距離（越長越好）`,col(o.bj),1)}</svg>`}
+function silSVG(t){const y=v=>240-v/.8*200;return`<svg viewBox="0 0 470 300" role="img" aria-label="各個 K 的平均輪廓係數"><path d="M44 240H450" stroke="var(--ln)"/>${BEST.slice(1).map((b,i)=>{const x=95+i*78,v=b.sil*t,on=b.k===SILB;return`<g data-tip="K = ${b.k}：平均輪廓係數 ${b.sil.toFixed(3)}"><path d="M${x-20} 240V${y(v)+4}q0 -4 4 -4h32q4 0 4 4V240z" fill="${on?'var(--ink)':'var(--mut)'}" ${on?'':'opacity=".5"'}/></g><text class="${on?'strong':''}" x="${x}" y="${y(v)-10}" text-anchor="middle">${v.toFixed(3)}</text><text x="${x}" y="262" text-anchor="middle">${b.k}</text>`}).join('')}<text x="250" y="288" text-anchor="middle">群數 K</text></svg>`}
+const calc=a=>`<div class="calc">${a.map(x=>`<div>${x}</div>`).join('')}</div>`;
+const silCalc=o=>calc([`a = ${o.A.toFixed(2)}，b = ${o.B.toFixed(2)}`,`s = (b − a) ÷ 較大者`,`= (${o.B.toFixed(2)} − ${o.A.toFixed(2)}) ÷ ${Math.max(o.A,o.B).toFixed(2)} = <b>${o.s.toFixed(2).replace('-','−')}</b>`]);
+// 每一步的文字與算式
+function eText(){
+  const k=ek;
+  if(k<=6){const b=BEST[k-1],part=b.c.map((c,j)=>P.reduce((t,p,i)=>t+(b.a[i]===j?d2(p,c):0),0));
+    return(k===1?'<p>所有人同一群，中心就是全體平均。這個 SSE 是比較的起點。</p>':k<=ELB?`<p>多分這一群，SSE 少了 ${pct(k)}%，換來明顯更緊密的分群，很值得。</p>`:`<p>SSE 還是會降，但只少 ${f1(drop(k))}，是 K = 2 到 3 那次的 ${Math.round(drop(k)/drop(3)*100)}%。多一群的好處變得很小。</p>`)+calc([`各群 SSE：${part.map((v,j)=>`${key(j)}${f1(v)}`).join(' + ')}`,`總 SSE = <b>${f1(b.s)}</b>`,...(k>1?[`減少量 = ${f1(BEST[k-2].s)} − ${f1(b.s)} = <b>${f1(drop(k))}</b>（${pct(k)}%）`]:[])])}
+  if(k===7)return`<p>用眼睛看轉折容易各說各話，所以改用算的。先把 K = 1 和 K = 6 連成直線：<b>如果每多一群的好處都一樣，SSE 就會沿著這條直線下降。</b></p><p>曲線掉到直線下方越多，代表前面幾群已經拿走大部分好處。</p><p class="small" lang="en">Draw a straight line between the first and last points, then measure how far the curve falls below it at each K.</p>${calc([`每多一群，直線下降 (${f1(T)} − ${f1(E6)}) ÷ 5 = ${f1((T-E6)/5)}`])}`;
+  if(k<=11){const m=k-6,ks=[2,3,4,5].slice(0,m-1),b=ks.reduce((x,n)=>GAP[n-1]>GAP[x-1]?n:x,2);
+    return`<p>${m===2?'量 K = 2 的位置：直線上的值減去實際 SSE，就是低於直線多少。':b===m?`K = ${m} 比前面都低得更多，暫時領先。`:`K = ${m} 的落差變小了，領先的仍是 K = ${b}。`}${m===5?`<b>全部量完，手肘點在 K = ${ELB}。</b>`:''}</p>${m===5?`<p class="small" lang="en">The largest gap is at K = ${ELB}, so K = ${ELB} is the elbow point.</p>`:''}`+calc(ks.map(n=>`K = ${n}：${f1(chord(n))} − ${f1(BEST[n-1].s)} = ${n===b?`<b>${f1(GAP[n-1])} ← 目前最大</b>`:f1(GAP[n-1])}`))}
+  if(k===12)return`<p>手肘只看 SSE，再用另一個角度驗證：<b>每位會員是否真的待在對的群？</b>以會員 ${id2(EX)} 為例，實線連到同群的人，虛線連到最近的別群。</p>${silCalc(silOne(EX,BEST[2].a,3))}<p>越接近 1，代表離自己人近、離別群遠。</p>`;
+  if(k===13){const o=silOne(EX,BEST[3].a,4),q=silOne(EX,BEST[2].a,3);return`<p>同一位會員，改成 K = 4。原本的群被切開，<b>「別群」就在旁邊</b>，b 從 ${q.B.toFixed(2)} 變成 ${o.B.toFixed(2)}。</p>${silCalc(o)}<p>分數從 ${q.s.toFixed(2)} 掉到 ${o.s.toFixed(2).replace('-','−')}：這一刀切在不該切的地方。</p>`}
+  if(k===14)return`<p>對 ${N} 位會員都算一次再取平均，就是那個 K 的輪廓係數。和 SSE 不同，它不會因為 K 變大就一直變好，所以可以直接找最高點。</p>${calc([`最高：K = ${SILB}，平均 ${BEST[SILB-1].sil.toFixed(3)}`])}`;
+  return`<p><b>選 K = ${ELB}。</b>兩種算法的結論一致，而且每一群都說得出特徵。</p>${calc([`手肘：K = ${ELB} 低於直線最多，${f1(GAP[ELB-1])}`,`輪廓係數：K = ${SILB} 最高，${BEST[SILB-1].sil.toFixed(3)}`,`再多一群：SSE 只再少 ${f1(drop(4))}`,`能否解釋：常來少花、少來多花、少來少花`])}`}
+function eTable(done){$('kt').innerHTML=`<thead><tr><th>K</th><th>最低 SSE</th><th>比前一個 K 減少</th><th>直線上的值</th><th>低於直線多少</th><th>輪廓係數</th></tr></thead><tbody>${BEST.map((b,i)=>{const on=b.k<ek||(b.k===ek&&done),g=ek>=12||(b.k===1||b.k===6?ek>=7:b.k+6<ek||(b.k+6===ek&&done)),m='<span class="small">…</span>';return`<tr class="${ek===15&&b.k===ELB?'pick':''}"><td>${ek===15&&b.k===ELB?`${b.k}（選用）`:b.k}</td><td>${on?f1(b.s):m}</td><td>${on?i?`${f1(drop(b.k))}（${pct(b.k)}%）`:'—':m}</td><td>${ek>7||(ek===7&&done)?f1(chord(b.k)):m}</td><td>${g?f1(Math.abs(GAP[i])):m}</td><td>${ek>14||(ek===14&&done)?b.sil===null?'—':b.sil.toFixed(3):m}</td></tr>`}).join('')}</tbody>`}
+// 畫某一步在進度 t（0–1）時的樣子
+function eFrame(t){
+  const kv=ek<=6?ek:ek===7?6:ek<=11?ek-6:ek===13?4:3,b=BEST[kv-1];let c=b.c,a=b.a,live=null,extra='';
+  if(ek<=6&&t<1){ // 重播這個 K 的分群過程：中心移動時，SSE 即時重算
+    const rs=steps(b.start).filter(s=>s.t==='update'),q=t*rs.length,r=rs[Math.floor(q)],m=ease(Math.max(0,Math.min(1,(q%1-.2)/.7)));
+    a=r.a;c=r.old.map((o,j)=>[0,1].map(d=>o[d]+(r.c[j][d]-o[d])*m));live=sse(c,a)}
+  if(ek===12||ek===13){const o=silOne(EX,a,kv);extra=P.map((p,i)=>i!==EX&&(a[i]===o.own||a[i]===o.bj)?`<line x1="${X(P[EX][0])}" y1="${Y(P[EX][1])}" x2="${X(P[EX][0]+(p[0]-P[EX][0])*t)}" y2="${Y(P[EX][1]+(p[1]-P[EX][1])*t)}" style="stroke:${col(a[i])}" stroke-width="1.5" ${a[i]===o.bj?'stroke-dasharray="4 4"':''}/>`:'').join('')}
+  $('eplot').innerHTML=plot((extra||links(c,a))+points(a,extra?EX:-1)+(extra?'':cent(c)),`K = ${kv} 的分群圖`);
+  $('eh').textContent=ek===12||ek===13?`K = ${kv}：會員 ${id2(EX)} 離誰比較近？`:ek===15?`決定：K = ${ELB}`:`K = ${kv} 的${t<1&&ek<=6?'分群過程':'最佳分群'}`;
+  $('ct').textContent=ek===12||ek===13?`會員 ${id2(EX)} 的平均距離`:ek===14?'平均輪廓係數（越高越好）':'手肘圖：每個 K 的最低 SSE';
+  $('elbow').innerHTML=ek===12||ek===13?abSVG(silOne(EX,a,kv),t):ek===14?silSVG(t):elbowSVG(live,t);
+  $('elive').textContent=ek<=6?`SSE ${f1(live===null?b.s:live)}`:''}
+function stage(n,anim=true){
+  cancelAnimationFrame(eraf);clearTimeout(etm);ek=Math.max(1,Math.min(LAST,n));
+  let i=0;$('es').innerHTML=STG.map(([g,l])=>`<div><span class="lab">${g}</span><div class="row">${l.map(t=>{i++;return`<button data-e="${i}" aria-pressed="${i===ek}" aria-label="${g}：${t}">${t}</button>`}).join('')}</div></div>`).join('');
+  $('eprev').disabled=ek===1;$('enext').disabled=ek===LAST;$('eno').textContent=`步驟 ${ek} / ${LAST}`;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)anim=false;
+  const end=()=>{eFrame(1);eTable(true);$('ecalc').innerHTML=eText();if(eplay){if(ek===LAST)estop();else etm=setTimeout(()=>stage(ek+1),ek<=6?3200:ek>=12||ek===7?6500:3600)}};
+  if(!anim)return end();
+  eTable(false);$('ecalc').innerHTML=ek<=6?'<p>中心正在移動，SSE 跟著即時重算。</p>':eText();
+  const dur=ek<=6?1000+steps(BEST[ek-1].start).length*260:1100,t0=performance.now();
+  (function f(now){const t=Math.min(1,Math.max(0,(now-t0)/dur));if(t>=1)return end();eFrame(ek<=6?t:ease(t));eraf=requestAnimationFrame(f)})(t0)}
+function estop(){eplay=false;clearTimeout(etm);$('eplay').textContent='播放動畫'}
+$('es').onclick=e=>{const b=e.target.closest('button');if(b){estop();stage(+b.dataset.e);$('es').querySelector('[aria-pressed=true]').focus()}};
+$('eprev').onclick=()=>{estop();stage(ek-1)};$('enext').onclick=()=>{estop();stage(ek+1)};
+$('eplay').onclick=()=>{if(eplay)return estop();eplay=true;$('eplay').textContent='暫停';stage(ek===LAST?1:ek)};
+addEventListener('beforeprint',()=>{estop();stage(LAST,false);stop();go(S.length-1)}); // 匯出 PDF 時顯示完整結果
+stage(1,false);
+{const cap={2:'兩種少來店的會員被混在一起。',3:'三群各自集中，彼此分開。',4:'原本完整的一群被硬切成兩半。'};
+$('multi').innerHTML=[2,3,4].map(k=>{const b=BEST[k-1];return`<div class="box"><h3>K = ${k}，SSE ${f1(b.s)}</h3>${plot(links(b.c,b.a)+points(b.a)+cent(b.c),`K=${k} 的最佳分群`)}<p class="small" style="margin:8px 0">${cap[k]}</p><button class="np" data-go="${k}">逐步跑 K = ${k}</button></div>`}).join('');
+$('why').textContent=`從 2 群增加到 3 群，SSE 減少 ${f1(BEST[1].s-BEST[2].s)}；再增加到 4 群只減少 ${f1(BEST[2].s-BEST[3].s)}。手肘計算和輪廓係數都指向 K = 3，三群也都說得出特徵。`;
+const a=BEST[2].all,ok=a.filter(v=>v<BEST[2].s+1e-6).length,bad=fit(BAD.map(i=>P[i]));
+$('initnote').textContent=`K = 3 隨機試了 ${a.length.toLocaleString()} 組起點，其中 ${Math.round(ok/a.length*100)}% 會走到最低的 ${f1(BEST[2].s)}。但如果三個起點有兩個落在右邊同一群（會員 ${BAD.map(id2).join('、')}），計算會停在 ${f1(bad.s)}：右邊的群被切成兩半，左邊兩群反而併在一起。`;}
+function jump(){$('ks').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+$('multi').onclick=e=>{const b=e.target.closest('[data-go]');if(b){mode=b.dataset.go==='3'?'demo':'pp';setK(+b.dataset.go);jump()}};
+$('badgo').onclick=()=>{mode='bad';K=3;reset();jump()};
+
+// ---------- 第 5 節：解釋 ----------
+const F=fit(DEMO.map(i=>P[i])),hi=k=>F.c.reduce((b,c,j)=>c[k]>F.c[b][k]?j:b,0),jx=hi(0),jy=hi(1);
+const NAME=F.c.map((_,j)=>j===jx?'外帶常客':j===jy?'聚餐客':'偶爾路過');
+const NOTE={'外帶常客':['常來，但每次買得不多，像是上班前買一杯。','集點卡、快速取餐，或加購早餐的組合價。'],'聚餐客':['不常來，但一來就花得多，像是週末和朋友聚會。','訂位服務、多人套餐、節日邀請。'],'偶爾路過':['次數和金額都低，還沒養成來店習慣。','短期回訪券，先觀察誰的次數增加。']};
+const rev=P.map(p=>p[0]*p[1]*10),tot=rev.reduce((s,v)=>s+v,0);
+const G=F.c.map((c,j)=>{const m=P.map((_,i)=>i).filter(i=>F.a[i]===j);return{j,c,m,name:NAME[j],r:m.reduce((s,i)=>s+rev[i],0)}});
+$('cards').innerHTML=[...G].sort((a,b)=>b.r-a.r).map(g=>`<div class="box"><h3>${key(g.j)}C${g.j+1} ${g.name}</h3><table><tbody><tr><td>人數</td><td>${g.m.length} 位</td></tr><tr><td>平均來店</td><td>每月 ${f1(g.c[0])} 次</td></tr><tr><td>平均每次消費</td><td>${Math.round(g.c[1]*10)} 元</td></tr><tr><td>全群每月消費</td><td>${g.r.toLocaleString()} 元（${Math.round(g.r/tot*100)}%）</td></tr></tbody></table><p style="margin:12px 0 6px">${NOTE[g.name][0]}</p><p style="margin:0"><b>可以試試：</b>${NOTE[g.name][1]}</p></div>`).join('');
+$('insight').innerHTML=(()=>{const q=n=>Math.round(G.find(g=>g.name===n).r/tot*100);return`人數多不等於貢獻多：偶爾路過有 ${G.find(g=>g.name==='偶爾路過').m.length} 位，人數最多，消費卻最少。外帶常客占每月消費的 ${q('外帶常客')}%，聚餐客占 ${q('聚餐客')}%，偶爾路過只占 ${q('偶爾路過')}%。K = 3 時，SSE 從不分群的 ${f1(BEST[0].s)} 降到 ${f1(F.s)}，減少了 ${Math.round((1-F.s/BEST[0].s)*100)}%。`})();
+function newbie(){const p=[+$('nx').value,+$('ny').value],g=near(p,F.c);$('nxv').textContent=p[0];$('nyv').textContent=p[1]*10;
+  $('nres').innerHTML=`<div class="calc">${F.c.map((c,j)=>`<div>${key(j)}到 C${j+1}：${sq(p[0],c[0])} + ${sq(p[1],c[1])} = ${j===g?`<b>${f1(d2(p,c))} ← 最近</b>`:f1(d2(p,c))}</div>`).join('')}</div><p class="big" style="margin:0">${key(g)}${NAME[g]}</p>`}
+$('nx').oninput=$('ny').oninput=newbie;newbie();
+
+// ---------- 第 6 節：流程圖與複製 ----------
+{const bx=(y,t,r)=>`<rect x="150" y="${y}" width="260" height="46" rx="${r||6}" fill="var(--soft)" stroke="var(--mut)"/><text class="strong" x="280" y="${y+28}" text-anchor="middle" style="font-size:15px">${t}</text>`,ar=(a,b)=>`<path d="M280 ${a}V${b-2}" stroke="var(--mut)" stroke-width="2" marker-end="url(#ah)"/>`;
+$('flow').innerHTML=`<svg viewBox="0 0 560 500" role="img" aria-label="K-means 流程圖：放中心、分配、檢查是否換群、更新中心後重複"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>${bx(6,'選定 K，放下起始中心',23)}${ar(52,90)}${bx(90,'A. 每個點加入最近的中心')}${ar(136,176)}<path d="M280 176L400 222L280 268L160 222z" fill="var(--soft)" stroke="var(--mut)"/><text class="strong" x="280" y="227" text-anchor="middle" style="font-size:15px">有點換群嗎？</text>${ar(268,310)}<text x="290" y="294">有（第一回合一律算有）</text>${bx(310,'B. 中心搬到成員平均位置')}${ar(356,394)}${bx(394,'計算 SSE')}<path d="M150 417H60V113H147" fill="none" stroke="var(--mut)" stroke-width="2" marker-end="url(#ah)"/><text x="68" y="270">下一回合</text><path d="M400 222H490V464" fill="none" stroke="var(--mut)" stroke-width="2" marker-end="url(#ah)"/><text x="410" y="214">沒有</text><text class="strong" x="490" y="486" text-anchor="middle" style="font-size:15px">收斂，輸出結果</text></svg>`}
+document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const el=$(b.dataset.for);let ok=true;
+  try{await navigator.clipboard.writeText(el.textContent)}catch{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy')}
+  b.textContent=ok?'已複製':'請手動複製';setTimeout(()=>b.textContent='複製',1600)});
+// 圖上的提示
+addEventListener('pointerover',e=>{const t=e.target.closest?.('[data-tip]');$('tip').style.display=t&&dragging===null?'block':'none';if(t)$('tip').textContent=t.dataset.tip});
+addEventListener('pointermove',e=>{const t=$('tip');t.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-t.offsetWidth-8))+'px';t.style.top=(e.clientY>70?e.clientY-46:e.clientY+18)+'px'});
+draw();
+</script>
+</body>
+</html>

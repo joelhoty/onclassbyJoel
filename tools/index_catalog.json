@@ -2087,6 +2087,24 @@
     }
    ],
    "category": "AI"
+  },
+  {
+   "title": "K-means 分群示範：咖啡店會員分成幾群？",
+   "files": [
+    "AI/ML/k-means.html",
+    "AI/ML/k-means.md"
+   ],
+   "attachments": [],
+   "category": "AI"
+  },
+  {
+   "title": "線性回歸示範：氣溫能預測冰飲賣幾杯嗎？",
+   "files": [
+    "AI/ML/linear-regression.html",
+    "AI/ML/linear-regression.md"
+   ],
+   "attachments": [],
+   "category": "AI"
   }
  ],
  "date_overrides": {

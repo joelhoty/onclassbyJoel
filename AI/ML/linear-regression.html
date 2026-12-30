@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>線性回歸示範：氣溫能預測冰飲賣幾杯嗎？</title>
+<style>
+:root{color-scheme:light;--bg:#f1f3f5;--sf:#fff;--ink:#191919;--mut:#5d6268;--ln:#d9dde1;--soft:#f1f3f5;--grid:#e8ebee;
+--c0:#257de0;--c1:#f47230;--c2:#00b894;--c3:#6a4ce2;--c4:#f2a600;--c5:#ee7fac}
+@media screen and (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101112;--sf:#191919;--ink:#efefef;--mut:#a5a9ad;--ln:#383b3e;--soft:#25272a;--grid:#2a2c2f;
+--c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#9887ef;--c4:#d28e05;--c5:#e24d8b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:40px 24px 64px}
+h1{font-size:clamp(1.8rem,4.2vw,2.7rem);line-height:1.25;margin:0 0 12px;text-wrap:balance}
+h2{font-size:1.5rem;line-height:1.35;margin:0}
+h3{font-size:1.06rem;margin:0 0 6px}
+p{margin:0 0 12px;max-width:46em}
+section{margin-top:56px}
+.by{font-size:.8rem;color:var(--mut);margin:2px 0 14px}
+.meta{max-width:none;font-size:.85rem;color:var(--mut);margin:0 0 16px}
+.lede{font-size:1.12rem}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:20px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.gap{margin-top:20px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:7px 14px;min-height:42px;cursor:pointer;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button.pri,button[aria-pressed=true]{background:var(--ink);color:var(--sf);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--c0);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 32px;margin-bottom:20px}
+.ctl .lab{font-size:.88rem;color:var(--mut);display:block;margin-bottom:4px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--mut);font-size:13px;font-family:inherit}
+svg .strong{fill:var(--ink);font-weight:700}
+.halo{paint-order:stroke;stroke:var(--sf);stroke-width:4px;stroke-linejoin:round}
+.cen{transition:transform .8s ease-in-out}
+.drag{cursor:grab;touch-action:none}
+.pt{cursor:pointer}
+.wrap{overflow-x:auto}
+.scr{max-height:460px;overflow-y:auto;position:relative}.scr th{position:sticky;top:0;background:var(--sf);z-index:1}
+.stages{display:flex;flex-wrap:wrap;gap:12px 28px;margin:14px 0 20px}.stages .lab{font-size:.88rem;color:var(--mut);display:block;margin-bottom:4px}
+.pick td{font-weight:700;background:var(--soft)}
+#ecalc{min-height:250px;margin-top:12px}#elive{min-height:1.3em}
+.three h3+p{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:5px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{color:var(--mut);font-weight:600;border-color:var(--ln)}
+th:first-child,td:first-child,.l{text-align:left}
+td.own{font-weight:700;background:var(--soft)}
+#dt tbody tr{cursor:pointer}
+#dt tr.sel td{box-shadow:inset 0 2px var(--ink),inset 0 -2px var(--ink)}
+tfoot td{font-weight:700;border:0;border-top:2px solid var(--ink)}
+.key{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:5px}
+.calc{font-variant-numeric:tabular-nums;background:var(--soft);border-radius:6px;padding:10px 14px;margin:0 0 12px;overflow-x:auto;font-size:.95rem}
+.calc div{white-space:nowrap}
+.big{font-size:2rem;font-weight:700;line-height:1.2}
+.small{font-size:.88rem;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.88rem;color:var(--mut);margin-top:8px}
+#say{min-height:330px}
+pre{background:var(--soft);border-radius:6px;padding:16px;overflow-x:auto;font:14px/1.6 Consolas,"Cascadia Mono","Microsoft JhengHei",monospace;margin:0}
+.codehd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--sf);padding:5px 10px;border-radius:5px;font-size:.86rem;z-index:9;display:none;max-width:260px}
+input[type=range]{width:100%;accent-color:var(--ink);height:32px}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+#flow{max-width:640px;margin:auto}
+@media screen and (max-width:860px){.two,.three{grid-template-columns:minmax(0,1fr)}main{padding:24px 14px 48px}.box{padding:14px}.top{flex-direction:column}#say,#ecalc{min-height:0}}
+@media(prefers-reduced-motion:reduce){.cen{transition:none}}
+@media print{body{background:#fff;font-size:11pt}main{max-width:none;padding:0}.np{display:none!important}section{margin-top:24px}.box,svg,tr{break-inside:avoid}#calcbox{break-inside:auto}h2,h3,.by{break-after:avoid}#say{min-height:0}table,.calc{font-size:8.5pt}th,td{padding:3px 4px}#rawt th{white-space:normal}.calc{padding:8px 10px}.calc div{white-space:normal}.wrap,.calc{overflow:visible}.scr{max-height:none}.scr th{position:static}#ecalc{min-height:0}#rawt td,#dt td{padding:1px 4px}#flow{max-width:400px}.three{gap:10px}.box{padding:12px}pre{white-space:pre-wrap;font-size:9pt}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}}
+.cmp td{white-space:normal;min-width:7em}[hidden]{display:none!important}.ov{text-decoration:overline}.lk{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}.lk.ln{width:20px;height:3px;border-radius:0;vertical-align:4px}
+input[type=checkbox]{width:18px;height:18px;vertical-align:-3px;accent-color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="top"><h1>線性回歸示範：氣溫能預測冰飲賣幾杯嗎？</h1><button class="np" onclick="print()">匯出成 PDF</button></div>
+<p class="meta">最後更新時間：2026-12-30 09:59:13 (UTC+8)｜使用模型：Claude Opus 5.6｜執行 Agent：Claude Code</p>
+<p class="lede">「拾光咖啡」每天要決定準備多少冰飲材料。店長覺得越熱賣越多，但多熱會多賣幾杯？線性回歸用一條直線回答這個問題。</p>
+</header>
+
+<section>
+<h2>1. 案例與數據</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<p>店家記下 40 天的最高氣溫和冰飲銷量。氣溫是用來預測的<b>特徵 x</b>，銷量是想預測的<b>目標 y</b>。店名與數據都是為了教學虛構的。</p>
+<div class="two">
+<div class="box"><div id="raw"></div><p class="small">把滑鼠移到點上可看是哪一天。點大致由左下往右上排列，適合先用直線試試看。</p></div>
+<div class="box"><div class="wrap scr" tabindex="0" role="region" aria-label="每日原始數據"><table id="rawt"></table></div></div>
+</div>
+</section>
+
+<section>
+<h2>2. 逐步計算：放一條線、算誤差、調整</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<p>先隨便放一條線，再按「下一步」。每回合只做兩件事：<b>算誤差</b>（實際杯數減去預測杯數）、<b>調整直線</b>（朝誤差變小的方向改斜率和高度）。這個方法叫<b>梯度下降</b>，改善不到 0.1% 就停止。</p>
+<div class="ctl np">
+<div><span class="lab" id="li">起始直線</span><div class="row" id="ins" role="group" aria-labelledby="li"></div></div>
+<div><span class="lab" id="lk">學習率（每次調整的幅度）</span><div class="row" id="rs" role="group" aria-labelledby="lk"></div></div>
+</div>
+<div class="two">
+<div class="box">
+<div class="row np" style="margin-bottom:10px"><button id="prev">上一步</button><button id="next" class="pri">下一步</button><button id="play">自動播放</button><button id="end">跑到最後</button><button id="rst">重來</button></div>
+<div id="plot"></div>
+<div class="legend"><span><i class="lk" style="background:var(--c0)"></i>每一天</span><span><i class="lk ln" style="background:var(--ink)"></i>目前的直線</span><span><i class="lk ln" style="background:var(--c1)"></i>誤差</span></div>
+<label class="np" style="display:block;margin-top:6px"><input type="checkbox" id="sqr"> 把誤差畫成正方形（面積就是誤差平方）</label>
+<p class="small np" style="margin:6px 0 0">在起始畫面可以上下拖曳直線兩端的圓鈕，或選取圓鈕後用方向鍵移動。點任一天，可看它的算式。</p>
+</div>
+<div class="box"><div id="say" aria-live="polite"></div>
+<h3>SSE 的變化</h3><div id="trend"></div></div>
+</div>
+</section>
+
+<section>
+<h2>3. 計算 SSE：這條線離資料多遠？</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<p>SSE（誤差平方和）是每一天的誤差平方後全部加起來，越小代表直線越貼近資料。先平方有兩個用意：正負誤差不會互相抵銷，差得多的日子也會被看得更重。下表會跟著上面的步驟一起變動。</p>
+<div class="box" id="calcbox">
+<div class="calc" id="ssef"></div>
+<div class="wrap scr" id="dtw" tabindex="0" role="region" aria-label="每天的誤差"><table id="dt"></table></div>
+</div>
+<div class="box gap"><h3>這次執行的完整紀錄</h3><div class="wrap scr"><table id="log"></table></div></div>
+</section>
+
+<section>
+<h2>4. 決定直線：哪一條最好？</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<p>上一節是一步一步靠近答案。這一節換個角度：把不同斜率的 SSE 都畫出來，看看<b>最好的那條線在哪裡，以及它到底好不好用</b>。</p>
+<p>下面的動畫分四段：逐一嘗試斜率、找出谷底點、用 R² 驗證、檢查後決定。可以連續播放，也可以點任一步停下來講解。</p>
+<div class="row np"><button id="eplay" class="pri">播放動畫</button><button id="eprev">上一步</button><button id="enext">下一步</button><span class="small" id="eno"></span></div>
+<div class="stages np" id="es" role="group" aria-label="決定直線的步驟"></div>
+<div class="two">
+<div class="box"><h3 id="eh"></h3><div id="eplot"></div><p class="big" id="elive" style="margin:8px 0 0"></p></div>
+<div class="box"><h3 id="ct"></h3><div id="echart"></div><div id="ecalc" aria-live="polite"></div></div>
+</div>
+<div class="box gap"><div class="wrap"><table id="kt"></table></div>
+<p class="small" style="margin:10px 0 0">每條線都通過平均點（27 度、60.45 杯），只改變斜率。</p></div>
+<div class="box gap">
+<h3>什麼是谷底點？ <span lang="en">What is the minimum point?</span></h3>
+<div class="two">
+<div><p>把每個斜率的 SSE 畫出來，形狀像一個碗。斜率太小或太大，SSE 都會變高；碗底就是誤差最小的斜率。</p><p>用公式直接算出碗底的方法，叫做<b>最小平方法</b>。</p></div>
+<div lang="en"><p>Plot SSE against the slope, and the curve looks like a bowl. SSE rises when the slope is too small or too large. The bottom of the bowl is the slope with the least error.</p><p>Solving for that bottom directly with a formula is called the <b>least squares method</b>.</p></div>
+</div>
+<div class="wrap"><table><thead><tr><th>中文</th><th class="l">English</th></tr></thead><tbody id="terms"></tbody></table></div>
+</div>
+<h3 class="gap" style="margin-bottom:12px">判斷一條線的三個依據</h3>
+<div class="three">
+<div class="box"><h3>SSE 最小</h3><p><b>問的是：</b>還有更貼近資料的直線嗎？</p><p><b>怎麼算：</b>斜率 = Σ(x − <span class="ov">x</span>)(y − <span class="ov">y</span>) ÷ Σ(x − <span class="ov">x</span>)²，截距 = <span class="ov">y</span> − 斜率 × <span class="ov">x</span>。</p><p style="margin:0"><b>要小心：</b>它只保證是「最好的直線」，不保證資料真的適合用直線描述。</p></div>
+<div class="box"><h3>R²（決定係數）</h3><p><b>問的是：</b>比起每天都猜平均，好了多少？</p><p><b>怎麼算：</b>R² = 1 − 直線的 SSE ÷ 只猜平均的 SSE。</p><p style="margin:0"><b>怎麼看：</b>1 表示完全命中，0 表示和猜平均一樣。多高才算好，要看用途，沒有固定標準。</p></div>
+<div class="box"><h3>殘差沒有規律</h3><p><b>問的是：</b>直線有沒有漏掉什麼？</p><p><b>怎麼判斷：</b>殘差就是誤差。畫出來應該在 0 的上下隨機散開。</p><p style="margin:0"><b>要小心：</b>如果呈現彎曲，代表關係不是直線；如果越來越散，代表某些情況下預測比較不可靠。</p></div>
+</div>
+<h3 class="gap">離群值會拉動直線</h3>
+<p id="outnote"></p>
+<div class="two" id="outs"></div>
+</section>
+
+<section>
+<h2>5. 和數學課的直線方程式有什麼不同？</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<p>同樣是 y = mx + b，<b>方向剛好相反</b>。數學課先給方程式，再求線上的點；線性回歸先有一堆點，再回頭找方程式。已知和未知整個對調了。</p>
+<div class="row np" id="ms" role="group" aria-label="方程式與資料的關係" style="margin-bottom:20px"></div>
+<div class="two">
+<div class="box"><h3 id="mh"></h3><div id="mplot"></div></div>
+<div class="box"><div id="msay" aria-live="polite"></div><button class="np" id="mnew">隨機換兩天</button></div>
+</div>
+<div class="box gap"><div class="wrap"><table class="cmp"><thead><tr><th></th><th class="l">數學課：二元一次方程式</th><th class="l">線性回歸</th></tr></thead><tbody>
+<tr><td>方向</td><td class="l">方程式 → 點</td><td class="l">點 → 方程式</td></tr>
+<tr><td>已知</td><td class="l">m 和 b（規則）</td><td class="l">許多組 x 和 y（觀察到的資料）</td></tr>
+<tr><td>要找的</td><td class="l">x 和 y</td><td class="l">m 和 b</td></tr>
+<tr><td>點和線的關係</td><td class="l">點一定剛好在線上</td><td class="l">點散在線的附近，y = mx + b + 誤差</td></tr>
+<tr><td>答案的性質</td><td class="l">精確，代入就能驗證對錯</td><td class="l">最合適的估計，換一批資料會略有不同</td></tr>
+<tr><td>思考方式</td><td class="l">從規則推出結果</td><td class="l">從結果找出規則</td></tr>
+</tbody></table></div></div>
+<div class="two gap">
+<div class="box"><h3>斜率不是 y ÷ x</h3><p style="margin:0" id="mn1"></p></div>
+<div class="box"><h3>誤差不是加進模型裡</h3><p style="margin:0">實際資料 = 直線 + 誤差。模型只留下直線的部分，誤差則是<b>挑選直線的標準</b>：讓所有誤差的平方加起來最小的那條，就是答案。</p></div>
+</div>
+<p class="gap">找到方程式之後，就回到數學課熟悉的方向：把明天的氣溫代入 x，算出 y。<b>機器學習的「訓練」是找 m 和 b，「預測」才是代入 x。</b></p>
+</section>
+
+<section>
+<h2>6. 最終結果與解釋</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<p class="big" id="eq"></p>
+<div class="three" id="cards"></div>
+<div class="box gap two">
+<div><h3>明天要準備幾杯？</h3>
+<p>把預報氣溫代入公式。</p>
+<label>最高氣溫 <b id="nxv"></b> 度<input type="range" id="nx" min="5" max="42" value="32"></label></div>
+<div id="nres" aria-live="polite"></div>
+</div>
+</section>
+
+<section>
+<h2>7. 程式實作</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<p>先看流程，再看程式。程式用兩種方法求同一條線：梯度下降一步步靠近，最小平方法直接算出答案。</p>
+<div class="box"><div id="flow"></div></div>
+<div class="box gap"><div class="codehd"><h3>linear_regression.py（純 Python，不需安裝套件）</h3><button class="np copy" data-for="code">複製</button></div><pre id="code"># 線性回歸純 Python 版：不需安裝任何套件
+# 每一天：(最高氣溫, 冰飲杯數)
+days = [
+    (36, 94), (23, 51), (24, 39), (32, 76), (21, 37), (23, 28), (23, 59), (28, 81),
+    (25, 46), (33, 84), (36, 86), (18, 22), (26, 29), (29, 77), (20, 15), (19, 18),
+    (27, 69), (18, 10), (32, 94), (28, 51), (20, 35), (30, 94), (28, 45), (29, 91),
+    (31, 88), (35, 102), (36, 120), (25, 42), (25, 43), (23, 38), (30, 92), (22, 22),
+    (33, 106), (20, 18), (31, 85), (35, 100), (22, 33), (28, 72), (29, 71), (27, 55),
+]
+n = len(days)
+
+
+def sse(w, b):
+    """誤差平方和：實際減預測，平方後全部加起來"""
+    return sum((y - (w * (x - 27) / 5 + b)) ** 2 for x, y in days)
+
+
+def gradient_descent(w, b, rate):
+    """從起始直線開始，每回合朝誤差變小的方向調整"""
+    old, round_no = sse(w, b), 0
+    while round_no &lt; 1000:
+        # 步驟 A：算每天的誤差；u 表示比平均氣溫高幾個 5 度
+        errors = [(y - (w * (x - 27) / 5 + b), (x - 27) / 5) for x, y in days]
+        mean_e = sum(e for e, u in errors) / n
+        mean_eu = sum(e * u for e, u in errors) / n
+
+        # 步驟 B：調整直線的高度 b 與斜率 w
+        b += 2 * rate * mean_e
+        w += 2 * rate * mean_eu
+        round_no += 1
+
+        # 改善不到 0.1% 就停止
+        new = sse(w, b)
+        print(f"第 {round_no} 回合  SSE = {new:.1f}")
+        if 0 &lt;= old - new &lt; old * 0.001:
+            break
+        old = new
+    slope = w / 5                  # 換回每 1 度的斜率
+    return slope, b - slope * 27   # 換回 0 度時的截距
+
+
+def least_squares():
+    """最小平方法：用公式直接算出 SSE 最小的直線"""
+    mx = sum(x for x, y in days) / n
+    my = sum(y for x, y in days) / n
+    slope = (sum((x - mx) * (y - my) for x, y in days)
+             / sum((x - mx) ** 2 for x, y in days))
+    return slope, my - slope * mx
+
+
+# 方法一：從「每天都猜 20 杯」開始，學習率 0.2
+m1, c1 = gradient_descent(0, 20, 0.2)
+print(f"梯度下降：y = {m1:.3f} x + ({c1:.3f})")
+
+# 方法二：最小平方法
+m2, c2 = least_squares()
+print(f"最小平方法：y = {m2:.3f} x + ({c2:.3f})")
+
+# R 平方：和「每天都猜平均」相比，誤差減少的比例
+my = sum(y for x, y in days) / n
+rest = sum((y - (m2 * x + c2)) ** 2 for x, y in days)
+total = sum((y - my) ** 2 for x, y in days)
+print(f"R 平方 = {1 - rest / total:.3f}")</pre></div>
+<div class="box gap"><div class="codehd"><h3>執行結果</h3></div><pre>第 1 回合  SSE = 38310.5
+第 2 回合  SSE = 16769.1
+第 3 回合  SSE = 9325.6
+第 4 回合  SSE = 6743.0
+第 5 回合  SSE = 5843.6
+第 6 回合  SSE = 5529.2
+第 7 回合  SSE = 5419.0
+第 8 回合  SSE = 5380.2
+第 9 回合  SSE = 5366.6
+第 10 回合  SSE = 5361.7
+梯度下降：y = 5.207 x + (-80.395)
+最小平方法：y = 5.223 x + (-80.566)
+R 平方 = 0.849</pre></div>
+</section>
+
+<section>
+<h2>8. 使用時要注意什麼</h2>
+<p class="by">✍️ 撰寫：Claude Opus 5.6 / Claude Code</p>
+<div class="box"><dl>
+<dt>相關不等於因果</dt><dd>直線只說明氣溫和銷量一起變動。假日、促銷或附近活動也可能影響銷量，要確認原因需要另外設計實驗。</dd>
+<dt>不要超出資料範圍</dt><dd>資料只涵蓋 18 到 36 度。套到 5 度會算出負的杯數，套到 42 度也沒有根據。</dd>
+<dt>不是所有關係都是直線</dt><dd>太熱時客人可能不出門，銷量反而下降。這時可以加入平方項，或改用其他模型。</dd>
+<dt>只看過去會高估準確度</dt><dd>這裡的 R² 是用同一批資料計算的。實務上要留一部分資料不參與計算，用來測試沒看過的日子。</dd>
+<dt>可以加入更多特徵</dt><dd>加入星期幾、是否下雨等特徵，就是多元線性回歸，計算原理相同。</dd>
+</dl></div>
+</section>
+
+<section>
+<h2>📝 提示詞歷史與變更記錄 (Prompt Archive)</h2>
+<div class="box gap"><h3>[2026-12-30 09:59:13] [Claude Opus 5.6 / Claude Code] 建立筆記</h3>
+<p>模型/Agent：Claude Opus 5.6 / Claude Code</p>
+<pre style="white-space:pre-wrap">利用同樣的設計　做一份線性回歸的
+
+（製作途中補充）
+另外我覺得值得探討的部分，在以前數學課二元一次方程式的應用，與這邊的線性回歸方程式的方式　後者是透過ｘ，ｙ的比例（斜率）加上誤差　得到模型（線性回歸）　跟數學的討論方向相反</pre>
+<p style="margin:12px 0 0">變更摘要：依 K-means 示範的設計，新增線性回歸互動示範（HTML）與對應筆記（Markdown）。以虛構咖啡店 40 天的氣溫與冰飲銷量為例，呈現梯度下降、SSE、谷底點、最小平方法、R²、殘差檢查與預測，附中英對照與純 Python 程式；並依使用者的觀察，加入與數學課二元一次方程式方向相反的比較。</p></div>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+// ---------- 數據與演算法 ----------
+const P=[[36,94],[23,51],[24,39],[32,76],[21,37],[23,28],[23,59],[28,81],[25,46],[33,84],[36,86],[18,22],[26,29],[29,77],[20,15],[19,18],[27,69],[18,10],[32,94],[28,51],[20,35],[30,94],[28,45],[29,91],[31,88],[35,102],[36,120],[25,42],[25,43],[23,38],[30,92],[22,22],[33,106],[20,18],[31,85],[35,100],[22,33],[28,72],[29,71],[27,55]];
+const N=P.length,$=id=>document.getElementById(id),id2=i=>String(i+1).padStart(2,'0');
+const num=(v,d)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−'),f1=v=>num(v,1),f2=v=>num(v,2),sg=v=>(v<0?'− ':'+ ')+f2(Math.abs(v));
+const sum=f=>P.reduce((s,p,i)=>s+f(p,i),0);
+// 為了讓斜率和高度能用同一個學習率，把氣溫換成 u = (氣溫 − 27) ÷ 5
+const MID=27,UNIT=5,U=x=>(x-MID)/UNIT;
+const pred=(q,x)=>q.w*U(x)+q.b,sse=q=>sum(p=>(p[1]-pred(q,p[0]))**2);
+// 產生每一步的狀態，畫面只負責顯示
+function steps(q,lr){const o=[{t:'init',q,s:sse(q)}];
+  for(let it=1;;it++){const e=P.map(p=>p[1]-pred(q,p[0])),ge=sum((p,i)=>e[i])/N,gu=sum((p,i)=>e[i]*U(p[0]))/N,s=sse(q);
+    o.push({t:'err',it,q,s,ge,gu});
+    const n={w:q.w+2*lr*gu,b:q.b+2*lr*ge},s2=sse(n);o.push({t:'update',it,old:q,q:n,s:s2,s0:s,ge,gu});q=n;
+    if(s2>s*1.0001&&it>=8){o.push({t:'done',bad:true,it,q,s:s2});return o}
+    if(s2<=s&&s-s2<s*.001){o.push({t:'done',it,q,s:s2});return o}}}
+// 最小平方法：直接算出答案
+const MX=sum(p=>p[0])/N,MY=sum(p=>p[1])/N,SXX=sum(p=>(p[0]-MX)**2),SXY=sum(p=>(p[0]-MX)*(p[1]-MY)),SST=sum(p=>(p[1]-MY)**2);
+const M=SXY/SXX,B0=MY-M*MX,BEST={w:M*UNIT,b:MY+M*(MID-MX)},SMIN=sse(BEST),R2=1-SMIN/SST,SD=Math.sqrt(SMIN/(N-2));
+const thru=m=>({w:m*UNIT,b:MY+m*(MID-MX)}); // 通過平均點、斜率為 m 的直線
+const fitOf=D=>{const n=D.length,a=D.reduce((s,p)=>s+p[0],0)/n,b=D.reduce((s,p)=>s+p[1],0)/n,m=D.reduce((s,p)=>s+(p[0]-a)*(p[1]-b),0)/D.reduce((s,p)=>s+(p[0]-a)**2,0);return{m,c:b-m*a}};
+
+// ---------- 繪圖 ----------
+const X=v=>48+(v-15)*17,Y=v=>420-v*2.7;
+function axes(){let s='';for(let v=15;v<=40;v+=5)s+=`<path d="M${X(v)} 15V420" stroke="var(--grid)"/><text x="${X(v)}" y="438" text-anchor="middle">${v}</text>`;
+  for(let v=0;v<=140;v+=20)s+=`<path d="M48 ${Y(v)}H473" stroke="var(--grid)"/><text x="40" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  return s+'<text x="260" y="460" text-anchor="middle">最高氣溫（度）</text><text x="48" y="10">冰飲銷量（杯）</text>'}
+const dots=(sel=-1,D=P)=>D.map((p,i)=>`<g class="pt" data-i="${i}" data-tip="第 ${i+1} 天：${p[0]} 度，${p[1]} 杯" transform="translate(${X(p[0])} ${Y(p[1])})"><circle r="10" fill="transparent" ${sel===i?'stroke="var(--ink)" stroke-width="2.5"':''}/><circle r="5" style="fill:var(--c0);stroke:var(--sf);stroke-width:1.2"/>${sel===i?`<text class="strong halo" x="13" y="-9">第 ${i+1} 天</text>`:''}</g>`).join('');
+const line=(q,c='var(--ink)',x='')=>`<line x1="${X(15)}" y1="${Y(pred(q,15))}" x2="${X(40)}" y2="${Y(pred(q,40))}" stroke="${c}" stroke-width="3" ${x}/>`;
+const resid=(q,sq,c='var(--c1)')=>P.map(p=>{const a=Y(p[1]),b=Y(pred(q,p[0])),h=Math.abs(a-b),x=X(p[0]);return(sq?`<rect x="${p[1]>pred(q,p[0])?x-h:x}" y="${Math.min(a,b)}" width="${h}" height="${h}" style="fill:${c}" opacity=".13"/>`:'')+`<line x1="${x}" y1="${a}" x2="${x}" y2="${b}" style="stroke:${c}" stroke-width="2" opacity=".75"/>`}).join('');
+const plot=(inner,lab,id)=>`<svg viewBox="0 -8 485 474" role="img" aria-label="${lab}"><defs><clipPath id="${id}"><rect x="48" y="15" width="425" height="405"/></clipPath></defs>${axes()}<g clip-path="url(#${id})">${inner}</g></svg>`;
+// 直線方程式的文字，換回原本的氣溫單位
+const eqT=q=>`ŷ = ${f2(q.w/UNIT)} × 氣溫 ${sg(q.b-q.w/UNIT*MID)}`;
+const calc=a=>`<div class="calc">${a.map(x=>`<div>${x}</div>`).join('')}</div>`;
+
+// ---------- 第 1 節 ----------
+$('raw').innerHTML=plot(dots(),'氣溫與冰飲銷量散布圖','k0');
+$('rawt').innerHTML='<thead><tr>'+'<th>天</th><th>氣溫（度）</th><th>冰飲（杯）</th>'.repeat(2)+'</tr></thead><tbody>'+[...Array(N/2).keys()].map(i=>'<tr>'+[i,i+N/2].map(m=>`<td class="l">${id2(m)}</td><td>${P[m][0]}</td><td>${P[m][1]}</td>`).join('')+'</tr>').join('')+'</tbody>';
+
+// ---------- 第 2、3 節：逐步計算 ----------
+const INIT={flat:['平線（從 20 杯開始）',{w:0,b:20}],rev:['反方向',{w:-20,b:80}],rand:['隨機',null]},RATE=[[.05,'0.05 小'],[.2,'0.2 適中'],[.8,'0.8 偏大'],[1.05,'1.05 過大']];
+let mode='flat',lr=.2,start=INIT.flat[1],S=steps(start,lr),at=0,sel=0,timer=null;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='自動播放'}
+function reset(q){stop();if(q)start=q;S=steps(start,lr);at=0;draw()}
+function go(n){at=Math.max(0,Math.min(S.length-1,n));if(at===S.length-1)stop();draw()}
+function sayHTML(s){
+  if(s.t==='init')return`<h3>起始：先放一條線</h3><p>${{flat:'不管幾度都猜 20 杯。這條線明顯太低，也沒有反映氣溫。',rev:'越熱賣越少，方向完全相反，看看能不能自己修正回來。',rand:'隨機放一條線，每次按下「隨機」都不同。',manual:'使用自己拖曳出來的直線。'}[mode]}</p>${calc([`<b>${eqT(s.q)}</b>`])}<p class="small">計算時把氣溫換成 u = (氣溫 − 27) ÷ 5，也就是「比平均高幾個 5 度」。直線寫成 ŷ = w × u + b：b 是 27 度時的杯數，w 是每升高 5 度多賣的杯數。</p>${calc([`w = ${f2(s.q.w)}，b = ${f2(s.q.b)}`])}`;
+  if(s.t==='err'){const p=P[sel],u=U(p[0]),h=pred(s.q,p[0]),e=p[1]-h;
+    return`<h3>第 ${s.it} 回合：算誤差</h3><p style="margin-bottom:4px">以第 ${sel+1} 天（${p[0]} 度，${p[1]} 杯）為例：</p>${calc([`u = (${p[0]} − 27) ÷ 5 = ${f2(u)}`,`預測 = ${f2(s.q.w)} × ${f2(u)} ${sg(s.q.b)} = ${f2(h)}`,`誤差 = ${p[1]} − ${f2(h)} = <b>${f2(e)}</b>`,`誤差² = ${f1(e*e)}`])}<p style="margin-bottom:4px">40 天都算完，取兩個平均，決定往哪裡調：</p>${calc([`平均誤差 = ${f2(s.ge)} → 直線該${s.ge>0?'往上':'往下'}`,`平均（誤差 × u）= ${f2(s.gu)} → 斜率該${s.gu>0?'變大':'變小'}`])}<p>目前 SSE = <b>${f1(s.s)}</b></p>`}
+  if(s.t==='update')return`<h3>第 ${s.it} 回合：調整直線</h3><p>調整量 = 2 × 學習率 × 平均值。虛線是調整前的位置。</p>${calc([`b：${f2(s.old.b)} ${sg(2*lr*s.ge)} = <b>${f2(s.q.b)}</b>`,`w：${f2(s.old.w)} ${sg(2*lr*s.gu)} = <b>${f2(s.q.w)}</b>`,`換回氣溫：${eqT(s.q)}`])}<p>SSE 從 ${f1(s.s0)} ${s.s<=s.s0?'降到':'<b>反而升到</b>'} <b>${f1(s.s)}</b></p>`;
+  if(s.bad)return`<h3>發散：越調越糟</h3><p class="big">SSE = ${f1(s.s)}</p><p>學習率 ${lr} 太大，每次都衝過頭，誤差一回合比一回合高，所以在第 ${s.it} 回合停下來。把學習率調小再試一次。</p>`;
+  return`<h3>收斂：幾乎不再改善</h3><p>第 ${s.it} 回合的 SSE 只改善不到 0.1%，計算結束。</p><p class="big">SSE = ${f1(s.s)}</p>${calc([`<b>${eqT(s.q)}</b>`])}<p>公式直接算出的最低 SSE 是 ${f1(SMIN)}，只差 ${f1(s.s-SMIN)}。</p>`}
+function trend(){
+  const h=S.filter(s=>s.t==='init'||s.t==='update'),mx=Math.max(...h.map(s=>s.s)),n=h.length-1,x=i=>70+i*355/Math.max(1,n),y=v=>150-v/mx*115,sh=h.filter(s=>S.indexOf(s)<=at),l=sh.length-1,k=Math.ceil(n/10);
+  return`<svg viewBox="0 0 450 190" role="img" aria-label="各回合 SSE 折線圖"><path d="M50 150H440" stroke="var(--ln)"/><text x="44" y="154" text-anchor="end">0</text>${h.map((_,i)=>i%k?'':`<text x="${x(i)}" y="168" text-anchor="middle">${i}</text>`).join('')}<text x="245" y="186" text-anchor="middle">回合</text><polyline points="${sh.map((s,i)=>x(i)+','+y(s.s)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2"/>${sh.map((s,i)=>`<g data-tip="${i?`第 ${i} 回合調整後`:'起始直線'}：SSE ${f1(s.s)}"><circle cx="${x(i)}" cy="${y(s.s)}" r="10" fill="transparent"/><circle cx="${x(i)}" cy="${y(s.s)}" r="${n>20?3:4.5}" fill="var(--ink)"/></g>${i===0||i===l?`<text class="strong halo" x="${x(i)+(i&&i<n*.8?8:0)}" y="${y(s.s)-10}" text-anchor="${i&&i<n*.8?'start':'middle'}">${num(s.s,0)}</text>`:''}`).join('')}</svg>`}
+let lraf=0;
+function labPlot(s,q){const sq=$('sqr').checked,ini=s.t==='init',cl=v=>Math.max(2,Math.min(143,v));
+  $('plot').innerHTML=plot((ini?'':resid(q,sq))+(s.t==='update'?line(s.old,'var(--mut)','stroke-dasharray="6 6" opacity=".8"'):'')+line(q)+dots(s.t==='err'?sel:-1)+(ini?[18,36].map(x=>`<g class="drag" data-x="${x}" tabindex="0" role="button" aria-label="${x} 度的預測，可用上下鍵移動" transform="translate(${X(x)} ${Y(cl(pred(q,x)))})"><circle r="20" fill="transparent"/><circle r="9" fill="var(--sf)" stroke="var(--ink)" stroke-width="3"/></g>`).join(''):''),'目前步驟的直線與誤差','k1')}
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function draw(){
+  const s=S[at],q=s.q;cancelAnimationFrame(lraf);
+  $('ins').innerHTML=Object.entries(INIT).map(([m,[t]])=>`<button data-m="${m}" aria-pressed="${m===mode}">${t}</button>`).join('');
+  $('rs').innerHTML=RATE.map(([v,t])=>`<button data-r="${v}" aria-pressed="${v===lr}">${t}</button>`).join('');
+  $('prev').disabled=at===0;$('next').disabled=$('end').disabled=at===S.length-1;
+  if(s.t==='update'&&!calm()){const t0=performance.now();(function f(now){const t=Math.min(1,Math.max(0,(now-t0)/700)),k=ease(t);labPlot(s,{w:s.old.w+(q.w-s.old.w)*k,b:s.old.b+(q.b-s.old.b)*k});if(t<1)lraf=requestAnimationFrame(f)})(t0)}else labPlot(s,q);
+  $('say').innerHTML=sayHTML(s);$('trend').innerHTML=trend();
+  const e=P.map(p=>p[1]-pred(q,p[0]));
+  $('ssef').innerHTML=`<div>SSE = ${e.slice(0,4).map(v=>`(${f1(v)})²`).join(' + ')} + … = <b>${f1(s.s)}</b></div>`;
+  $('dt').innerHTML=`<thead><tr><th>天</th><th>氣溫 x</th><th>實際 y</th><th>預測 ŷ</th><th>誤差 y − ŷ</th><th>誤差²</th></tr></thead><tbody>${P.map((p,i)=>`<tr data-i="${i}" class="${i===sel?'sel':''}"><td>${id2(i)}</td><td>${p[0]}</td><td>${p[1]}</td><td>${f1(pred(q,p[0]))}</td><td>${f1(e[i])}</td><td class="own">${f1(e[i]**2)}</td></tr>`).join('')}</tbody>`;
+  $('log').innerHTML=`<thead><tr><th>回合</th><th>w（每 5 度）</th><th>b（27 度時）</th><th>SSE</th><th class="l">換回氣溫的直線</th></tr></thead><tbody>${S.filter(r=>r.t==='init'||r.t==='update').map((r,i)=>`<tr><td>${i||'起始'}</td><td>${f2(r.q.w)}</td><td>${f2(r.q.b)}</td><td>${f1(r.s)}</td><td class="l">${eqT(r.q)}</td></tr>`).join('')}</tbody>`}
+$('ins').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;reset(INIT[mode][1]||{w:Math.round(Math.random()*80-40),b:Math.round(Math.random()*120)});$('ins').querySelector('[aria-pressed=true]').focus()}};
+$('rs').onclick=e=>{const b=e.target.closest('button');if(b){lr=+b.dataset.r;reset();$('rs').querySelector('[aria-pressed=true]').focus()}};
+$('sqr').onchange=()=>labPlot(S[at],S[at].q);
+$('prev').onclick=()=>{stop();go(at-1)};$('next').onclick=()=>{stop();go(at+1)};$('end').onclick=()=>{stop();go(S.length-1)};$('rst').onclick=()=>{stop();go(0)};
+$('play').onclick=()=>{if(timer)return stop();if(at===S.length-1)at=0;$('play').textContent='暫停';go(at+1);if(at<S.length-1)timer=setInterval(()=>go(at+1),1800)};
+$('dt').onclick=e=>{const r=e.target.closest('tr[data-i]');if(r){sel=+r.dataset.i;draw()}};
+// 拖曳兩端圓鈕，或用方向鍵移動起始直線
+let dragging=null;
+const setEnd=(x,v)=>{const o=x===18?36:18,vo=pred(start,o);v=Math.max(0,Math.min(140,v));const m=(v-vo)/(x-o);mode='manual';reset({w:m*UNIT,b:v+m*(MID-x)})};
+$('plot').addEventListener('pointerdown',e=>{const c=e.target.closest('.drag');if(c){dragging=+c.dataset.x;e.preventDefault();return}
+  const p=e.target.closest('.pt');if(p){sel=+p.dataset.i;draw();const w=$('dtw'),r=w.querySelector('.sel');w.scrollTop=r.offsetTop-w.clientHeight/2}});
+addEventListener('pointermove',e=>{if(dragging===null)return;const r=$('plot').firstChild.getBoundingClientRect();setEnd(dragging,Math.round((420-((e.clientY-r.top)*485/r.width-8))/2.7))});
+addEventListener('pointerup',()=>dragging=null);addEventListener('pointercancel',()=>dragging=null);
+$('plot').addEventListener('touchstart',e=>{if(e.target.closest('.drag'))e.preventDefault()},{passive:false});
+$('plot').addEventListener('keydown',e=>{const c=e.target.closest('.drag'),d={ArrowUp:2,ArrowDown:-2}[e.key];if(!c||!d)return;e.preventDefault();const x=+c.dataset.x;setEnd(x,pred(start,x)+d);$('plot').querySelector(`[data-x="${x}"]`).focus()});
+
+// ---------- 第 4 節：決定直線 ----------
+// 13 個步驟：1–5 嘗試斜率，6–8 找出谷底點，9–11 R²，12–13 檢查與決定
+const TRYM=[0,2,4,6,8],STG=[['逐一嘗試斜率',TRYM.map(String)],['找出谷底點（Minimum Point）',['連成曲線','算斜率','算截距']],['用 R² 驗證',['只猜平均','改用直線','算出 R²']],['檢查後決定',['看殘差','採用']]],LAST=13;
+const SM=m=>sse(thru(m)),TOP=2*M;
+let ek=1,eraf=0,etm=null,eplay=false;
+const ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2,bx=m=>70+m/TOP*370,by=v=>245-v/SST*195;
+function bowl(mNow,t){ // 斜率與 SSE 的碗形曲線
+  const full=ek>=6,to=ek===6?TOP*t:TOP,cur=[];if(full)for(let i=0;i<=80;i++){const m=to*i/80;cur.push(bx(m)+','+by(SM(m)))}
+  const n=Math.min(ek,5),low=ek>=7||(ek===6&&t>=1);
+  return`<svg viewBox="0 0 470 300" role="img" aria-label="斜率與 SSE 的關係"><path d="M60 245H455" stroke="var(--ln)"/><text x="54" y="249" text-anchor="end">0</text>${[0,2,4,6,8,10].map(v=>`<text x="${bx(v)}" y="264" text-anchor="middle">${v}</text>`).join('')}<text x="255" y="290" text-anchor="middle">斜率（每升高 1 度多賣幾杯）</text>${full?`<polyline points="${cur.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2"/>`:''}${low?`<path d="M${bx(M)} ${by(SMIN)}V245" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${bx(M)}" cy="${by(SMIN)}" r="10" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="${bx(M)}" cy="${by(SMIN)}" r="5" fill="var(--ink)"/><text class="strong halo" x="${bx(M)}" y="${by(SMIN)-18}" text-anchor="middle">谷底 ${f2(M)}</text>`:''}${TRYM.slice(0,n).map((m,i)=>{const now=i===n-1&&ek<=5,mm=now?mNow:m,v=SM(mm);return`<g data-tip="斜率 ${m}：SSE ${f1(SM(m))}"><circle cx="${bx(mm)}" cy="${by(v)}" r="14" fill="transparent"/>${now?`<circle cx="${bx(mm)}" cy="${by(v)}" r="10" fill="none" stroke="var(--ink)" stroke-width="2"/>`:''}<circle cx="${bx(mm)}" cy="${by(v)}" r="5" fill="${full?'var(--mut)':'var(--ink)'}"/></g>${full&&(m===4||m===6)?'':`<text class="${full?'':'strong'} halo" x="${bx(mm)+(m===4||m===8?-13:13)}" y="${by(v)-6}" text-anchor="${m===4||m===8?'end':'start'}">${num(v,0)}</text>`}`}).join('')}</svg>`}
+function bars(a,b,ex){const w=v=>v/SST*330,row=(y,v,l,c)=>`<text x="10" y="${y-10}">${l}</text><rect x="10" y="${y}" width="${Math.max(0,w(v))}" height="30" rx="4" style="fill:${c}"/><text class="strong" x="${w(v)+20}" y="${y+20}">${num(v,0)}</text>`;
+  return`<svg viewBox="0 0 470 ${ex===null?170:260}" role="img" aria-label="只猜平均與使用直線的 SSE 比較">${row(34,a,'只猜平均的 SSE（稱為 SST）','var(--mut)')}${b===null?'':row(116,b,'使用直線後剩下的 SSE','var(--c1)')}${ex===null?'':`<text x="10" y="188">SST 中被直線解釋掉的部分</text><rect x="10" y="198" width="330" height="30" rx="4" style="fill:var(--c1)"/><rect x="10" y="198" width="${330*ex}" height="30" rx="4" style="fill:var(--c2)" stroke="var(--sf)" stroke-width="2"/><text class="strong" x="350" y="218">${(ex*100).toFixed(1)}%</text>`}</svg>`}
+function residPlot(t){const y=v=>140-v*3.4*t;return`<svg viewBox="0 0 470 300" role="img" aria-label="殘差圖">${[-30,-15,0,15,30].map(v=>`<path d="M55 ${140-v*3.4}H455" stroke="${v?'var(--grid)':'var(--ink)'}" stroke-width="${v?1:2}"/><text x="48" y="${144-v*3.4}" text-anchor="end">${num(v,0)}</text>`).join('')}${[15,20,25,30,35,40].map(v=>`<text x="${55+(v-15)*16}" y="266" text-anchor="middle">${v}</text>`).join('')}<text x="255" y="290" text-anchor="middle">最高氣溫（度）</text>${P.map((p,i)=>{const e=p[1]-pred(BEST,p[0]);return`<circle data-tip="第 ${i+1} 天：誤差 ${f1(e)} 杯" cx="${55+(p[0]-15)*16}" cy="${y(e)}" r="5" style="fill:var(--c0);stroke:var(--sf)"/>`}).join('')}</svg>`}
+const CLOSER=P.filter(p=>Math.abs(p[1]-pred(BEST,p[0]))<Math.abs(p[1]-MY)).length;
+const inS=P.filter(p=>Math.abs(p[1]-pred(BEST,p[0]))<=SD).length,big=Math.max(...P.map(p=>Math.abs(p[1]-pred(BEST,p[0]))));
+function eText(){
+  if(ek<=5){const m=TRYM[ek-1],v=SM(m),pv=ek>1?SM(TRYM[ek-2]):0;return`<p>${m===0?'斜率 0 是一條水平線：不管幾度都猜平均 60.45 杯。這是比較的起點。':v<pv?`斜率加到 ${m}，直線更貼近資料，SSE 少了 ${f1(pv-v)}。`:`斜率加到 ${m}，SSE ${pv===SM(6)&&m===8?'大幅':''}回升 ${f1(v-pv)}，代表已經<b>太陡</b>。`}</p>${calc([`斜率 ${m} → SSE = <b>${f1(v)}</b>`])}`}
+  if(ek===6)return`<p>把每個斜率的 SSE 連起來，會得到一個碗形。<b>碗底就是 SSE 最小的斜率</b>，兩側不管往哪邊走都會變差。</p><p class="small" lang="en">SSE forms a bowl-shaped curve. The bottom of the bowl is the minimum point: the slope with the least error.</p>${calc([`谷底在 4 和 6 之間，SSE = <b>${f1(SMIN)}</b>`])}`;
+  if(ek===7)return`<p>不必一個一個試，<b>最小平方法</b>可以直接算出谷底。以平均點為中心，看每一天的氣溫和銷量是否同方向偏離。</p>${calc([`Σ(x − <span class="ov">x</span>)(y − <span class="ov">y</span>) = ${f1(SXY)}`,`Σ(x − <span class="ov">x</span>)² = ${f1(SXX)}`,`斜率 = ${f1(SXY)} ÷ ${f1(SXX)} = <b>${f2(M)}</b>`])}<p class="small" lang="en">The least squares method gives the slope at the minimum point directly.</p>`;
+  if(ek===8)return`<p>最好的直線一定通過平均點（27 度、${f2(MY)} 杯），所以知道斜率後就能反推截距。</p>${calc([`截距 = <span class="ov">y</span> − 斜率 × <span class="ov">x</span>`,`= ${f2(MY)} − ${f2(M)} × ${f2(MX)} = <b>${f2(B0)}</b>`])}<p>截距是 0 度時的預測值。負的杯數沒有意義，因為資料裡沒有這麼冷的日子。</p>`;
+  if(ek===9)return`<p>SSE 剩 ${f1(SMIN)}，算好還是不好？需要一個比較對象：<b>如果不看氣溫，每天都猜平均</b>，誤差有多大？</p>${calc([`SST = Σ(y − ${f2(MY)})² = <b>${f1(SST)}</b>`])}`;
+  if(ek===10)return`<p>改用直線後，40 天中有 ${CLOSER} 天的誤差變小，剩下的 SSE 小得多。</p>${calc([`SSE = Σ(y − ŷ)² = <b>${f1(SMIN)}</b>`,`減少 ${f1(SST)} − ${f1(SMIN)} = ${f1(SST-SMIN)}`])}`;
+  if(ek===11)return`<p><b>銷量的變動，有 ${(R2*100).toFixed(1)}% 可以用氣溫解釋。</b>剩下的部分來自其他因素，例如假日或下雨。</p>${calc([`R² = 1 − ${f1(SMIN)} ÷ ${f1(SST)} = <b>${R2.toFixed(3)}</b>`])}<p class="small" lang="en">R² = ${R2.toFixed(3)}: temperature explains ${(R2*100).toFixed(1)}% of the variation in sales.</p>`;
+  if(ek===12)return`<p>最後檢查殘差，也就是每天的誤差。點在 0 的上下散開，沒有明顯彎曲，表示<b>用直線描述是合理的</b>。</p>${calc([`典型誤差 = √(SSE ÷ (40 − 2)) = <b>${f1(SD)} 杯</b>`,`${inS} 天的誤差在 ±${f1(SD)} 杯以內`,`最大誤差 ${f1(big)} 杯`])}`;
+  return`<p><b>採用這條直線。</b>三項檢查都通過，可以用來估計備料。</p>${calc([`<b>ŷ = ${f2(M)} × 氣溫 ${sg(B0)}</b>`,`SSE：${f1(SMIN)}，是所有直線中最小`,`R²：${R2.toFixed(3)}`,`殘差：沒有明顯規律，典型誤差約 ${f1(SD)} 杯`,`適用範圍：18 到 36 度`])}`}
+function eTable(done){const m0='<span class="small">…</span>',fin=ek>6||(ek===6&&done);$('kt').innerHTML=`<thead><tr><th>斜率</th><th>SSE</th><th>比谷底多</th><th>R²</th></tr></thead><tbody>${[0,2,4,M,6,8].map(m=>{const b=m===M,i=TRYM.indexOf(m)+1,on=b?fin:i<ek||(i===ek&&done);return`<tr class="${b&&fin?'pick':''}"><td>${b?(fin?`${f2(M)}（谷底）`:'谷底在哪？'):m}</td><td>${on?f1(SM(m)):m0}</td><td>${fin?f1(SM(m)-SMIN):m0}</td><td>${ek>11||(ek===11&&done)?num(1-SM(m)/SST,3):m0}</td></tr>`}).join('')}</tbody>`}
+function eFrame(t){
+  let q=BEST,m=M;if(ek<=5){const a=ek>1?TRYM[ek-2]:0;m=a+(TRYM[ek-1]-a)*t;q=thru(m)}
+  if(ek===9){q=thru(0)}if(ek===10)q=thru(M*t);
+  const mean=`<path d="M${X(MX)} 15V420M48 ${Y(MY)}H473" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="5 5"/>`,ctr=`<circle cx="${X(MX)}" cy="${Y(MY)}" r="8" fill="var(--sf)" stroke="var(--ink)" stroke-width="3"/><text class="strong halo" x="${X(MX)+14}" y="${Y(MY)+22}">平均點</text>`;
+  const dev=P.map(p=>{const a=(p[0]-MX)*(p[1]-MY)>=0;return`<rect x="${Math.min(X(p[0]),X(MX))}" y="${Math.min(Y(p[1]),Y(MY))}" width="${Math.abs(X(p[0])-X(MX))}" height="${Math.abs(Y(p[1])-Y(MY))}" style="fill:var(--${a?'c2':'c1'})" opacity="${.09*t}"/>`}).join('');
+  $('eplot').innerHTML=plot((ek===7?dev+mean:ek===8?mean:'')+(ek===7?'':resid(q,ek===9||ek===10))+line(q)+dots()+(ek===7||ek===8||ek<=5?ctr:''),'直線與每天的資料','k2');
+  $('eh').textContent=ek<=5?`斜率 ${TRYM[ek-1]} 的直線`:ek===6?'谷底點對應的直線':ek===7?'同方向偏離（綠）與反方向偏離（橘）':ek===8?'最好的直線通過平均點':ek===9?'只猜平均的誤差':ek===10?'使用直線後的誤差':ek===13?'決定採用的直線':'最好的直線';
+  $('ct').textContent=ek<=8||ek===13?'每個斜率的 SSE':ek<=11?'誤差比較':'殘差圖：誤差有沒有規律？';
+  $('echart').innerHTML=ek<=8||ek===13?bowl(m,t):ek===9?bars(SST*t,null,null):ek===10?bars(SST,sse(q),null):ek===11?bars(SST,SMIN,R2*t):residPlot(t);
+  $('elive').textContent=ek<=5||ek===10?`SSE ${f1(sse(q))}`:''}
+function stage(n,anim=true){
+  cancelAnimationFrame(eraf);clearTimeout(etm);ek=Math.max(1,Math.min(LAST,n));
+  let i=0;$('es').innerHTML=STG.map(([g,l])=>`<div><span class="lab">${g}</span><div class="row">${l.map(t=>{i++;return`<button data-e="${i}" aria-pressed="${i===ek}" aria-label="${g}：${t}">${t}</button>`}).join('')}</div></div>`).join('');
+  $('eprev').disabled=ek===1;$('enext').disabled=ek===LAST;$('eno').textContent=`步驟 ${ek} / ${LAST}`;
+  const end=()=>{eFrame(1);eTable(true);$('ecalc').innerHTML=eText();if(eplay){if(ek===LAST)estop();else etm=setTimeout(()=>stage(ek+1),ek<=5?2800:6000)}};
+  if(!anim||calm())return end();
+  eTable(false);$('ecalc').innerHTML=ek<=5?'<p>直線正在轉動，SSE 跟著即時重算。</p>':eText();
+  const dur=ek===6?2000:1300,t0=performance.now();
+  (function f(now){const t=Math.min(1,Math.max(0,(now-t0)/dur));if(t>=1)return end();eFrame(ease(t));eraf=requestAnimationFrame(f)})(t0)}
+function estop(){eplay=false;clearTimeout(etm);$('eplay').textContent='播放動畫'}
+$('es').onclick=e=>{const b=e.target.closest('button');if(b){estop();stage(+b.dataset.e);$('es').querySelector('[aria-pressed=true]').focus()}};
+$('eprev').onclick=()=>{estop();stage(ek-1)};$('enext').onclick=()=>{estop();stage(ek+1)};
+$('eplay').onclick=()=>{if(eplay)return estop();eplay=true;$('eplay').textContent='暫停';stage(ek===LAST?1:ek)};
+addEventListener('beforeprint',()=>{estop();stage(LAST,false);stop();go(S.length-1)}); // 匯出 PDF 時顯示完整結果
+stage(1,false);
+$('terms').innerHTML=[['線性回歸','linear regression'],['斜率／截距','slope / intercept'],['預測值','predicted value (ŷ)'],['殘差（誤差）','residual (error)'],['誤差平方和','Sum of Squared Errors (SSE)'],['最小平方法','least squares method'],['梯度下降','gradient descent'],['學習率','learning rate'],['決定係數','coefficient of determination (R²)'],['外推','extrapolation']].map(([a,b])=>`<tr><td>${a}</td><td class="l" lang="en">${b}</td></tr>`).join('');
+// 離群值比較
+const OUT=[35,8],F2=fitOf([...P,OUT]),asQ=f=>({w:f.m*UNIT,b:f.c+f.m*MID});
+$('outnote').textContent=`假設某天 ${OUT[0]} 度，但製冰機故障，只賣出 ${OUT[1]} 杯。只多這一天，斜率就從 ${f2(M)} 變成 ${f2(F2.m)}，${OUT[0]} 度的預測也從 ${f1(M*OUT[0]+B0)} 杯降到 ${f1(F2.m*OUT[0]+F2.c)} 杯。平方會放大大誤差，所以計算前要先檢查異常的日子。`;
+$('outs').innerHTML=`<div class="box"><h3>原本的 40 天</h3>${plot(line(BEST)+dots(),'原始資料的回歸線','k3')}</div><div class="box"><h3>加入故障那一天</h3>${plot(line(BEST,'var(--mut)','stroke-dasharray="6 6"')+line(asQ(F2))+dots()+`<circle cx="${X(OUT[0])}" cy="${Y(OUT[1])}" r="8" style="fill:var(--c1);stroke:var(--ink);stroke-width:2"/><text class="strong halo" x="${X(OUT[0])-14}" y="${Y(OUT[1])+4}" text-anchor="end">故障日</text>`,'加入離群值後的回歸線','k4')}<p class="small" style="margin:8px 0 0">虛線是原本的直線，實線是加入後的直線。</p></div>`;
+
+// ---------- 第 5 節：和數學課的方向相反 ----------
+const MST=['1 數學課：方程式 → 點','2 兩天：剛好一條線','3 換兩天：答案就變了','4 四十天：找最合適的線'];
+let mk=1,pairs=[[1,3],[8,9],[5,30],[14,10],[12,6]];
+const two=([i,j])=>{const[a,b]=[P[i],P[j]],m=(b[1]-a[1])/(b[0]-a[0]);return{m,c:a[1]-m*a[0]}},asU=f=>({w:f.m*UNIT,b:f.c+f.m*MID});
+const SX=sum(p=>p[0]),SY=sum(p=>p[1]),SX2=sum(p=>p[0]**2),SPXY=sum(p=>p[0]*p[1]);
+function mdraw(){
+  $('ms').innerHTML=MST.map((t,i)=>`<button data-s="${i+1}" aria-pressed="${mk===i+1}">${t}</button>`).join('');
+  $('mh').textContent=['y = 5x − 80 上的點','通過兩天的直線','每兩天就有一條不同的直線','最合適的直線與誤差'][mk-1];$('mnew').hidden=mk!==2&&mk!==3;
+  const pr=pairs[0],f=two(pr),[a,b]=pr.map(i=>P[i]),big=p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="8" style="fill:var(--c1);stroke:var(--ink);stroke-width:2"/>`;
+  const faint=`<g opacity=".25">${dots()}</g>`,ex=[20,25,30,35].map(x=>[x,5*x-80]);
+  $('mplot').innerHTML=plot(mk===1?line(asU({m:5,c:-80}))+ex.map(p=>big(p)+`<text class="strong halo" x="${X(p[0])+13}" y="${Y(p[1])+16}">(${p})</text>`).join(''):mk===2?faint+line(asU(f))+big(a)+big(b):mk===3?faint+pairs.slice(1).map(q=>line(asU(two(q)),'var(--mut)','opacity=".55"')).join('')+line(asU(f))+big(a)+big(b):resid(BEST)+line(BEST)+dots(),'方程式與資料點的關係','k5');
+  const dx=b[0]-a[0],dy=b[1]-a[1];
+  $('msay').innerHTML=[`<h3>規則已知，求結果</h3><p>題目直接給 m = 5、b = −80。代入 x 就得到 y，每個點都<b>剛好</b>落在線上，沒有誤差。</p>${calc(ex.map(p=>`x = ${p[0]} → y = 5 × ${p[0]} − 80 = <b>${p[1]}</b>`))}`,
+  `<h3>結果已知，求規則</h3><p>現在反過來：只知道兩天的氣溫和銷量，m 和 b 才是未知數。每一天提供一個方程式，兩個方程式解兩個未知數，正是數學課的<b>二元一次聯立方程式</b>。</p>${calc([`第 ${pr[0]+1} 天：${a[0]}m + b = ${a[1]}`,`第 ${pr[1]+1} 天：${b[0]}m + b = ${b[1]}`,`相減：${num(dx,0)}m = ${num(dy,0)}`,`<b>m = ${f2(f.m)}，b = ${f2(f.c)}</b>`])}<p>兩點決定一條線，所以沒有誤差。</p>`,
+  `<h3>換兩天，方程式就不同</h3><p>每天的銷量都受到其他因素影響，所以挑不同的兩天，會得到不同的直線（灰線）。目前選第 ${pr[0]+1} 天和第 ${pr[1]+1} 天：</p>${calc([`m = ${f2(f.m)}，b = ${f2(f.c)}`,`套用到 40 天的 SSE = <b>${f1(sse(asU(f)))}</b>`,`最合適直線的 SSE = ${f1(SMIN)}`])}<p>只看兩天，等於把偶然的誤差也當成規則。</p>`,
+  `<h3>40 個方程式，2 個未知數</h3><p>沒有一組 m 和 b 能同時滿足 40 天，所以承認每天都有誤差 e，改問：<b>哪一組 m 和 b 讓 Σe² 最小？</b></p>${calc(['每一天：y = mx + b + e',`條件一：${num(SX,0)}m + ${N}b = ${num(SY,0)}`,`條件二：${num(SX2,0)}m + ${num(SX,0)}b = ${num(SPXY,0)}`,`<b>m = ${f2(M)}，b = ${f2(B0)}</b>`])}<p>條件一來自「誤差總和為 0」，條件二來自「誤差 × x 的總和為 0」。最後要解的，還是一組<b>二元一次聯立方程式</b>，只是未知數換成 m 和 b。</p>`][mk-1]}
+$('ms').onclick=e=>{const b=e.target.closest('button');if(b){mk=+b.dataset.s;mdraw();$('ms').querySelector('[aria-pressed=true]').focus()}};
+$('mnew').onclick=()=>{let q;do q=[0,0].map(()=>Math.floor(Math.random()*N));while(P[q[0]][0]===P[q[1]][0]);pairs=[q,...pairs].slice(0,8);mdraw()};
+$('mn1').innerHTML=`第 1 天 ${P[0][0]} 度賣 ${P[0][1]} 杯，${P[0][1]} ÷ ${P[0][0]} = ${f2(P[0][1]/P[0][0])}，並不是斜率 ${f2(M)}。斜率看的是<b>變化量的比例</b>：x 每增加 1，y 平均增加多少。只有直線通過原點時，y ÷ x 才等於斜率。`;
+addEventListener('beforeprint',()=>{mk=4;mdraw()});
+mdraw();
+
+// ---------- 第 6 節：解釋 ----------
+$('eq').textContent=`冰飲杯數 = ${f2(M)} × 氣溫 ${sg(B0)}`;
+$('cards').innerHTML=[['斜率：多熱 1 度，多賣幾杯',`${f2(M)} 杯`,`最高氣溫每升高 1 度，平均多賣約 ${num(M,0)} 杯；升高 5 度就多約 ${num(M*5,0)} 杯。`],['R²：氣溫能解釋多少',`${(R2*100).toFixed(1)}%`,`氣溫是重要線索，但仍有 ${((1-R2)*100).toFixed(1)}% 的變動要靠其他資訊解釋。`],['典型誤差：會差多少',`±${num(SD,0)} 杯`,`40 天中有 ${inS} 天的誤差在這個範圍內，備料時可以預留這個數量。`]].map(([a,b,c])=>`<div class="box"><h3>${a}</h3><p class="big">${b}</p><p style="margin:0">${c}</p></div>`).join('');
+function guess(){const x=+$('nx').value,y=M*x+B0,out=x<18||x>36;$('nxv').textContent=x;
+  $('nres').innerHTML=calc([`${f2(M)} × ${x} ${sg(B0)} = <b>${f1(y)}</b>`])+(out?`<p class="big" style="margin:0">⚠ 不建議使用</p><p style="margin:0">${x} 度超出資料範圍（18 到 36 度），這叫外推，${y<0?'甚至算出負的杯數':'算得出數字但沒有根據'}。</p>`:`<p class="big" style="margin:0">約 ${num(y,0)} 杯</p><p style="margin:0">建議準備 ${num(y+SD,0)} 杯左右，已加上一個典型誤差當作緩衝。</p>`)}
+$('nx').oninput=guess;guess();
+
+// ---------- 第 7 節：流程圖與複製 ----------
+{const bxx=(y,t,r)=>`<rect x="140" y="${y}" width="280" height="46" rx="${r||6}" fill="var(--soft)" stroke="var(--mut)"/><text class="strong" x="280" y="${y+28}" text-anchor="middle" style="font-size:15px">${t}</text>`,ar=(a,b)=>`<path d="M280 ${a}V${b-2}" stroke="var(--mut)" stroke-width="2" marker-end="url(#ah)"/>`;
+$('flow').innerHTML=`<svg viewBox="0 0 560 500" role="img" aria-label="梯度下降流程圖：放一條線、算誤差、調整、檢查改善幅度後重複"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>${bxx(6,'選定學習率，放一條起始直線',23)}${ar(52,90)}${bxx(90,'A. 算每天的誤差與平均')}${ar(136,174)}${bxx(174,'B. 調整 w 和 b，重算 SSE')}${ar(220,260)}<path d="M280 260L420 310L280 360L140 310z" fill="var(--soft)" stroke="var(--mut)"/><text class="strong" x="280" y="315" text-anchor="middle" style="font-size:15px">改善不到 0.1%？</text><path d="M140 310H60V113H137" fill="none" stroke="var(--mut)" stroke-width="2" marker-end="url(#ah)"/><text x="68" y="302">否，下一回合</text>${ar(360,410)}<text x="290" y="390">是</text>${bxx(410,'輸出直線，與公式解比較',23)}</svg>`}
+document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const el=$(b.dataset.for);let ok=true;
+  try{await navigator.clipboard.writeText(el.textContent)}catch{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy')}
+  b.textContent=ok?'已複製':'請手動複製';setTimeout(()=>b.textContent='複製',1600)});
+addEventListener('pointerover',e=>{const t=e.target.closest?.('[data-tip]');$('tip').style.display=t&&dragging===null?'block':'none';if(t)$('tip').textContent=t.dataset.tip});
+addEventListener('pointermove',e=>{const t=$('tip');t.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-t.offsetWidth-8))+'px';t.style.top=(e.clientY>70?e.clientY-46:e.clientY+18)+'px'});
+draw();
+
+</script>
+</body>
+</html>
